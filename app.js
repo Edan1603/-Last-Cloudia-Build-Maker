@@ -1,0 +1,437 @@
+/* Armador de builds · Last Cloudia — interfaz. Usa LCE (engine.js) e I18N (i18n.js). */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const T = I18N, t = (k, ...a) => T.t(k, ...a);
+  const ELX = ['Fire', 'Ice', 'Earth', 'Thunder', 'Light', 'Dark', 'None'];
+  const MODES = LCE.ALL_MODES;
+  const KEY = 'lcbm1';
+  let DB = null, KEYS = null, S = { u: {}, a: [], i: [], c: [], saved: [], team: null, lastBk: 0 };
+  let kind = 'u', shown = 150, cur = [], role = null, curUnit = null, lock = {}, last = null, pinned = null;
+
+  // ---------- guardado local ----------
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} totals(); }
+  function loadState() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.u) S = Object.assign(S, v, { saved: v.saved || [], a: v.a || [], i: v.i || [], c: v.c || [] }); } catch (e) {} }
+  const own = () => ({ arks: new Set(S.a), items: new Set(S.i), crests: new Set(S.c) });
+  const elDot = e => e ? `<span class="dot" style="background:var(--${e})" title="${esc(T.el(e, LCE))}"></span>` : '';
+  const rarB = r => r ? `<span class="rar" style="background:var(--${typeof r === 'number' ? (r >= 7 ? 'UR' : r >= 6 ? 'LR' : 'SSR') : r})">${esc(typeof r === 'number' ? r + '★' : r)}</span>` : '';
+
+  // ---------- carga ----------
+  async function getJSON(path, onBytes) {
+    const r = await fetch(path); if (!r.ok) throw new Error(path);
+    const rd = r.body.getReader(); const parts = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onBytes(value.length); }
+    const buf = new Uint8Array(n); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+  async function boot() {
+    loadState(); applyLang();
+    let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
+    try {
+      const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json', tick)).concat([getJSON('data/keys.json', tick)]));
+      const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
+      DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
+    } catch (e) { $('load').textContent = t('loadFail'); return; }
+    $('load').remove();
+    $('dataDate').textContent = t('dataDate', new Date(DB.meta.exported).toLocaleDateString(T.lang === 'en' ? 'en' : 'es'));
+    $('allUnits').innerHTML = DB.units.map(u => `<option value="${esc(u.n)}"></option>`).join('');
+    fillSelects(); setupFilters(); renderList(); totals(); renderTeamSlots(); renderSaved(); remind();
+    $('stickyGo').hidden = false;
+    await handleHash(); route();
+  }
+
+  // ---------- idioma ----------
+  function applyLang() {
+    document.documentElement.lang = T.lang;
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+    $('langBtn').textContent = t('lang');
+    $('q').placeholder = t('search'); $('unit').placeholder = t('unitPh'); $('bk').placeholder = t('pasteCode');
+    $('all').textContent = t('markAll'); $('none').textContent = t('unmarkAll');
+    document.querySelectorAll('.info .card[lang]').forEach(c => c.classList.toggle('on', c.lang === T.lang));
+    if (DB) { fillSelects(); setupFilters(); renderList(); totals(); renderTeamSlots(); renderSaved(); remind(); if (curUnit) { showRoles(); if (last) go(); } }
+  }
+  $('langBtn').addEventListener('click', () => { T.set(T.lang === 'es' ? 'en' : 'es'); applyLang(); });
+  function fillSelects() {
+    const elOpts = `<option value="">${esc(t('dunno'))}</option>` + ELX.map(e => `<option value="${e}">${esc(T.el(e, LCE))}</option>`).join('');
+    const raceOpts = `<option value="">${esc(t('dunno'))}</option>` + LCE.RACES.map(r => [r, T.race(r)]).sort((a, b) => a[1].localeCompare(b[1])).map(([r, l]) => `<option value="${r}">${esc(l)}${T.lang === 'es' ? ' (' + r + ')' : ''}</option>`).join('');
+    for (const id of ['eel', 'teel']) { const v = $(id).value; $(id).innerHTML = elOpts; $(id).value = v; }
+    for (const id of ['erace', 'trace']) { const v = $(id).value; $(id).innerHTML = raceOpts; $(id).value = v; }
+    if (!$('el').options.length) $('el').innerHTML = `<option value="">${esc(t('allMine'))}</option>`;
+  }
+
+  // ---------- colección ----------
+  const F = {};
+  function setupFilters() {
+    const sel = (id, opts) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`;
+    const els = [['', t('allEls')], ...ELX.map(e => [e, T.el(e, LCE)])];
+    let h = '';
+    if (kind === 'u') h = sel('f1', [['', t('allRoles')], ...MODES.map(m => [m, T.role(m, LCE)])]) + sel('f2', els);
+    if (kind === 'a') h = sel('f1', [['', t('allRar')], ['UR', 'UR'], ['LR', 'LR'], ['SSR', 'SSR'], ['SR', 'SR'], ['R', 'R']]);
+    if (kind === 'i') h = sel('f1', [['', t('allGear')], ['weapon', t('weapons')], ['attire', t('attire')], ['accessory', t('accessories')], ...['sword', 'axe', 'spear', 'hammer', 'bow', 'machine', 'claw', 'staff', 'armor', 'cloth', 'robe'].map(x => ['t:' + x, T.type(x, LCE)])])
+      + sel('f2', [['', t('allRar')], ...[8, 7, 6, 5, 4, 3].map(n => [String(n), n + '★'])]) + sel('f3', els);
+    $('filters').innerHTML = h;
+    $('filters').querySelectorAll('select').forEach(s => s.addEventListener('input', () => { shown = 150; renderList(); }));
+  }
+  const fv = id => ($(id) || {}).value || '';
+  function items() {
+    const q = norm($('q').value), mine = $('mine').checked, f1 = fv('f1'), f2 = fv('f2'), f3 = fv('f3');
+    const hit = s => !q || q.split(' ').every(w => norm(s).includes(w));
+    if (kind === 'u') return DB.units.filter(u => hit(u.n + ' ' + (u.c || '')) && (!f1 || u.modes.includes(f1)) && (!f2 || u.els.includes(f2)) && (!mine || S.u[u.n]));
+    if (kind === 'a') return DB.arks.filter(a => hit(a[0]) && (!f1 || a[1] === f1) && (!mine || S.a.includes(a[0])));
+    if (kind === 'i') return DB.items.filter(it => it[2] !== 'crest' && hit(it[1]) && (!f1 || (f1.startsWith('t:') ? it[3] === f1.slice(2) : it[2] === f1)) && (!f2 || String(it[4]) === f2) && (!f3 || it[5] === f3) && (!mine || S.i.includes(it[0])));
+    return DB.crestNames.filter(c => hit(c) && (!mine || S.c.includes(c)));
+  }
+  const isOwn = x => kind === 'u' ? !!S.u[x.n] : kind === 'a' ? S.a.includes(x[0]) : kind === 'i' ? S.i.includes(x[0]) : S.c.includes(x);
+  function rowHTML(x, k) {
+    const o = isOwn(x), cb = `<input type="checkbox" data-k="${k}" ${o ? 'checked' : ''} aria-label="${esc(t('iHave'))}">`;
+    if (kind === 'u') {
+      const sc = (S.u[x.n] && S.u[x.n].sc) || 100;
+      return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${x.els.map(elDot).join('')}${esc(x.n)}</b><small>${esc(x.modes.slice(0, 3).map(m => T.role(m, LCE)).join(' · '))}</small></span><select data-sc="${k}" aria-label="SC">${[70, 80, 90, 100, 110, 120, 130].map(v => `<option ${v === sc ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
+    }
+    if (kind === 'a') return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${esc(x[0])}</b><small>${esc(x[2].slice(0, 140))}</small></span>${rarB(x[1])}</div>`;
+    if (kind === 'i') return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${elDot(x[5])}${esc(x[1])}</b><small>${esc(T.type(x[3], LCE) + (x[7] ? ' · ' + (T.lang === 'en' ? 'exclusive to ' : 'exclusivo de ') + x[7] : '') + ' · ' + x[10].slice(0, 120))}</small></span>${rarB(x[4])}</div>`;
+    return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${esc(x)}</b><small>${esc(DB.crests.stats[x] || '')}</small></span><span></span></div>`;
+  }
+  function renderList() {
+    cur = items();
+    $('cnt').textContent = cur.length + ' ' + t('results');
+    $('list').innerHTML = cur.slice(0, shown).map((x, k) => rowHTML(x, k)).join('');
+    $('more').style.display = cur.length > shown ? '' : 'none';
+    $('all').textContent = `${t('markAll')} (${cur.length})`; $('none').textContent = `${t('unmarkAll')} (${cur.length})`;
+  }
+  function toggle(x, on) {
+    if (kind === 'u') { if (on) S.u[x.n] = S.u[x.n] || { sc: 100 }; else delete S.u[x.n]; return; }
+    const key = kind === 'c' ? x : x[0]; const arr = S[kind === 'a' ? 'a' : kind === 'i' ? 'i' : 'c'];
+    const p = arr.indexOf(key); if (on && p < 0) arr.push(key); if (!on && p >= 0) arr.splice(p, 1);
+  }
+  $('list').addEventListener('change', e => {
+    const tg = e.target;
+    if (tg.dataset.k !== undefined) { toggle(cur[+tg.dataset.k], tg.checked); tg.closest('.row').classList.toggle('own', tg.checked); save(); }
+    if (tg.dataset.sc !== undefined) { const x = cur[+tg.dataset.sc]; S.u[x.n] = S.u[x.n] || { sc: 100 }; S.u[x.n].sc = +tg.value; tg.closest('.row').classList.add('own'); tg.closest('.row').querySelector('input').checked = true; save(); }
+  });
+  $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; shown = 150; [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); $('q').value = ''; setupFilters(); renderList(); });
+  ['q', 'mine'].forEach(id => $(id).addEventListener('input', () => { shown = 150; renderList(); }));
+  $('more').addEventListener('click', () => { shown += 150; renderList(); });
+  $('all').addEventListener('click', () => { cur.forEach(x => toggle(x, true)); save(); renderList(); });
+  $('none').addEventListener('click', () => { cur.forEach(x => toggle(x, false)); save(); renderList(); });
+  function totals() { if (DB) $('tot').textContent = t('totals', Object.keys(S.u).length, S.a.length, S.i.length, S.c.length); }
+
+  // ---------- buscador de personajes ----------
+  function matches(v) {
+    const words = norm(v).split(' ').filter(Boolean); if (!words.length) return [];
+    return DB.units.filter(u => { const tx = norm(u.n + ' ' + (u.c || '')); return words.every(w => tx.includes(w)); }).sort((a, b) => (!!S.u[b.n] - !!S.u[a.n]) || a.n.localeCompare(b.n));
+  }
+  function findUnit(v) { const q = norm(v); if (!q) return null; const ex = DB.units.find(u => norm(u.n) === q); if (ex) return ex; const m = matches(v); return m.length === 1 ? m[0] : null; }
+  let sugList = [], sugHi = -1;
+  function fillSug() {
+    const v = $('unit').value, box = $('sug');
+    sugList = matches(v).slice(0, 40); sugHi = -1;
+    const show = sugList.length && !(sugList.length === 1 && norm(sugList[0].n) === norm(v));
+    box.hidden = !show; $('unit').setAttribute('aria-expanded', show ? 'true' : 'false');
+    box.innerHTML = sugList.map((u, k) => `<button type="button" role="option" data-i="${k}"><span>${u.els.map(elDot).join('')}${esc(u.n)}</span><small>${S.u[u.n] ? '✓' : ''}</small></button>`).join('');
+  }
+  function pickUnit(u) { $('unit').value = u.n; $('sug').hidden = true; role = null; lock = {}; showRoles(); go(); }
+  $('sug').addEventListener('mousedown', e => e.preventDefault());
+  $('sug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickUnit(sugList[+b.dataset.i]); });
+  $('unit').addEventListener('keydown', e => {
+    if ($('sug').hidden) { if (e.key === 'Enter') go(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugHi = (sugHi + (e.key === 'ArrowDown' ? 1 : -1) + sugList.length) % sugList.length; [...$('sug').children].forEach((b, k) => b.classList.toggle('hi', k === sugHi)); $('sug').children[sugHi].scrollIntoView({ block: 'nearest' }); }
+    if (e.key === 'Enter') { e.preventDefault(); const u = sugHi >= 0 ? sugList[sugHi] : (sugList.length === 1 ? sugList[0] : findUnit($('unit').value)); if (u) pickUnit(u); }
+    if (e.key === 'Escape') $('sug').hidden = true;
+  });
+  $('unit').addEventListener('focus', fillSug);
+  $('unit').addEventListener('blur', () => setTimeout(() => { $('sug').hidden = true; }, 150));
+  $('unit').addEventListener('input', () => { role = null; fillSug(); showRoles(); });
+
+  // ---------- armar build ----------
+  function showRoles() {
+    const U = findUnit($('unit').value); if (U && U !== curUnit) lock = {};
+    curUnit = U || null;
+    if (!U) { $('roles').innerHTML = ''; return; }
+    if (S.u[U.n]) $('sc').value = String(S.u[U.n].sc || 100);
+    if (!role || !U.md[role]) role = U.modes[0];
+    const pe = $('el').value;
+    $('el').innerHTML = `<option value="">${esc(t('allMine'))}${U.els.length ? ' (' + U.els.map(e => T.el(e, LCE)).join(', ') + ')' : ''}</option>` + ELX.slice().sort((x, y) => U.els.includes(y) - U.els.includes(x)).map(e => `<option value="${e}" ${e === pe ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}${U.els.includes(e) ? ' ★' : ''}</option>`).join('');
+    const order = U.modes.concat(MODES.filter(m => !U.modes.includes(m)));
+    $('roles').innerHTML = order.map(m => `<button data-m="${m}" class="${m === role ? 'on ' : ''}${U.modes.slice(0, 2).includes(m) ? 'star' : ''}">${esc(T.role(m, LCE))}</button>`).join('');
+  }
+  $('roles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; role = b.dataset.m; lock = {}; showRoles(); go(); });
+  $('go').addEventListener('click', () => go());
+  $('stickyGo').addEventListener('click', () => go());
+  ['el', 'focus', 'etype', 'eel', 'erace', 'ins'].forEach(id => $(id).addEventListener('change', () => { if (curUnit) go(); }));
+  $('sc').addEventListener('change', () => { if (curUnit) { if (S.u[curUnit.n]) { S.u[curUnit.n].sc = +$('sc').value; save(); } go(); } });
+  function optsNow() { return { sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked, lock: JSON.parse(JSON.stringify(lock)) }; }
+
+  function go() {
+    const U = findUnit($('unit').value);
+    if (!U) { const m = matches($('unit').value); $('res').innerHTML = `<div class="card warn"><ul><li>${esc(m.length ? t('many', m.length) : t('pickUnit'))}</li></ul></div>`; if (m.length) fillSug(); return; }
+    $('unit').value = U.n; curUnit = U; if (!role || !U.md[role]) role = U.modes[0]; showRoles();
+    const o = optsNow();
+    const r = LCE.build(DB, U.n, role, own(), o);
+    last = { r, o, unit: U.n, mode: role };
+    render(r, o);
+    renderCompare();
+  }
+  function gearCell(it, slot, subs, why, extraOpts) {
+    const locked = slot === 'acc0' || slot === 'acc1' ? lock.acc && lock.acc[+slot.slice(3)] : lock[slot];
+    const name = it ? (Array.isArray(it) ? it : null) : null;
+    const main = slot === 'ark'
+      ? (it ? `<b>${esc(it[0])}</b> ${rarB(it[1])}<small class="desc">${esc(it[2].slice(0, 200))}</small>` : `<small>${esc(t('noArks'))}</small>`)
+      : (name ? `<b>${elDot(it[5])}${esc(it[1])}</b> ${rarB(it[4])}<small class="desc">${esc(T.type(it[3], LCE) + ' · ' + it[10].slice(0, 160))}</small>` : `<small>${esc(t('noneOwned'))}</small>`);
+    const whyTxt = why ? `<span class="why">${esc(t('why'))}: ${esc(T.why(why))}</span>` : '';
+    const opts = (subs || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${s.pct}%${s.why ? ' · ' + esc(T.why(s.why)) : ''}</option>`).join('') + (extraOpts || '');
+    const sel = opts ? `<select class="swap" data-slot="${slot}" aria-label="${esc(t('change'))}"><option value="">${esc(t('change'))}…</option>${locked ? `<option value="__auto">${esc(t('auto'))}</option>` : ''}${opts}</select>` : '';
+    return main + whyTxt + (locked ? ` <span class="lock">🔒 ${esc(t('locked'))}</span>` : '') + sel;
+  }
+  function render(r, o) {
+    const U = r.unit;
+    const warn = r.warn.slice();
+    if (!S.u[U.n]) warn.unshift(t('notMine'));
+    if (!S.a.length) warn.unshift(t('noArks'));
+    const rows = [[t('ark'), gearCell(r.ark, 'ark', r.subs.ark, r.why.ark)], [t('weapon'), gearCell(r.w1, 'w1', r.subs.w1, r.why.w1)]];
+    if (r.w2) rows.push([t('weapon2'), gearCell(r.w2, 'w2', r.subs.w2, r.why.w2, `<option value="none">${esc(t('useArmor'))}</option>`)]);
+    else rows.push([t('armor'), gearCell(r.armor, 'armor', r.subs.armor, r.why.armor)]);
+    [0, 1].forEach(k => rows.push([t('acc') + ' ' + (k + 1), gearCell(r.accs[k], 'acc' + k, r.subs.acc, r.why.acc[k])]));
+    const c = r.crest;
+    rows.push([t('crest'), `<b>${esc(c.name)}</b>${c.owned ? '' : ' <small>' + esc(t('notOwnedCrest')) + '</small>'}<small>${esc(t('crestTraits', c.traits.join(', '), c.stats))}</small>`]);
+    rows.push([t('ins'), U.ins.length ? `<small>${esc(t('insGives'))}: ${esc(U.ins.slice(0, 8).join(', '))}${U.ins.length > 8 ? '…' : ''}.${r.insight.length && !o.insight ? ' ' + esc(t('insRemove')) + ': ' + esc(r.insight.join(', ')) + '.' : ''}</small>` : `<small>${esc(t('noIns'))}</small>`]);
+    const elTxt = r.els.map(e => T.el(e, LCE)).join(', ') || t('weaponEl');
+    const dTxt = r.dmg === 'mag' ? t('dMag') : r.dmg === 'hyb' ? t('dHyb') : t('dPhys');
+    const skRows = r.rows.map((x, k) => `<tr data-n="${esc(x.n)}"><td class="num">${k + 1}</td><td>${esc(x.n)}${(lock.skills || []).includes(x.n) ? ' <span class="lock">🔒</span>' : ''}<small class="desc">${esc(x.d.slice(0, 110))}</small></td><td class="num">${x.sc}</td><td class="num">${x.acc}</td><td><small>${esc(x.arks.join('; '))}</small></td><td><button class="x" data-ban="${esc(x.n)}" aria-label="${esc(t('remove'))} ${esc(x.n)}">✕</button></td></tr>`).join('');
+    const cutTxt = r.limit < 130 && r.cut.remove.length ? `<div class="cut"><b>${esc(t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left))}</b></div>` : (r.limit < 130 ? `<div class="cut">${esc(t('allFits', r.limit, r.total))}</div>` : '');
+    const skip = r.skip.length ? `<p><b>${esc(t('noVan'))}</b> ${esc(t('noVanWhy'))}: ${esc(r.skip.map(([n, w]) => n + ' — ' + T.msg(w)).join('; '))}.</p>` : '';
+    const drop = r.dropped.length ? `<p><b>${esc(t('dropped'))}</b> ${esc(t('droppedWhy'))}: ${esc(r.dropped.join(', '))}.</p>` : '';
+    const want = r.want.length ? `<div class="card"><h3>${esc(t('want'))}</h3><ul>${r.want.map(w => `<li><b>${esc(w.name)}</b> ${rarB(w.r)} — ${esc(w.slot === 'Arca' ? t('ark') : w.slot === 'Arma' ? t('weapon') : w.slot === 'Armadura' ? t('armor') : t('acc'))}${esc(t('wantGain', w.gain))}${w.why ? '<small>' + esc(T.why(w.why)) + '</small>' : ''}</li>`).join('')}</ul></div>` : '';
+    const teachable = [...new Set(DB.arks.filter(a => S.a.includes(a[0])).flatMap(a => a[3]))].map(i => DB.skills[i][0]).filter(n => !r.rows.some(x => x.n === n)).sort();
+    const notes = r.notes.concat(warn).map(x => T.msg(x));
+    $('res').innerHTML = `<div class="card"><h3>${esc(U.n)} · ${esc(T.role(r.mode, LCE))}${o.el ? ' · ' + esc(t('only') + ' ' + T.el(o.el, LCE)) : ''}</h3>
+      <p class="count">${esc(t('dmgLine', elTxt, dTxt, r.soloDmg ? t('fSolo') : t('fWith'), o.race ? T.race(o.race) : ''))}</p>
+      <table class="eq"><thead><tr><th>${esc(t('slot'))}</th><th>${esc(t('what'))}</th></tr></thead><tbody>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join('')}</tbody></table>
+      ${Object.keys(lock).length ? `<button class="sm" id="unlock" style="margin-top:8px">${esc(t('resetAll'))}</button>` : ''}</div>
+      ${notes.length ? `<div class="card warn"><ul>${notes.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+      <div class="card"><h3>${esc(t('skills'))} (${r.total})</h3>${cutTxt}
+      <div class="scroll"><table class="stack sk"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th><th>${esc(t('teaches'))}</th><th></th></tr></thead><tbody>${skRows}</tbody></table></div>
+      <div class="bar" style="margin-top:10px"><input type="search" id="addSk" list="teachList" placeholder="${esc(t('addPh'))}" style="flex:1 1 240px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px"><datalist id="teachList">${teachable.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist><button class="sm" id="addBtn">${esc(t('add'))}</button></div>
+      ${drop}${skip}
+      <div class="bar" style="margin-top:12px"><button class="sm" id="bSave">${esc(t('save'))}</button><button class="sm" id="bCmp">${esc(pinned ? t('stopCompare') : t('compare'))}</button><button class="sm" id="bCopy">${esc(t('copy'))}</button><button class="sm" id="bShare">${esc(t('share'))}</button><button class="sm" id="bImg">${esc(t('image'))}</button><a class="sm" id="bRep" target="_blank" rel="noopener">${esc(t('report'))}</a><span id="cpm" class="count"></span></div></div>
+      ${want}`;
+    $('bRep').href = issueURL(r, o);
+  }
+  // acciones dentro del resultado
+  $('res').addEventListener('change', e => {
+    const s = e.target.closest('select.swap'); if (!s || !s.value) return;
+    const slot = s.dataset.slot, v = s.value;
+    if (slot.startsWith('acc')) { const k = +slot.slice(3); lock.acc = lock.acc || [last.r.accs[0] && last.r.accs[0][0], last.r.accs[1] && last.r.accs[1][0]]; if (v === '__auto') delete lock.acc; else lock.acc[k] = v; }
+    else if (v === '__auto') delete lock[slot]; else lock[slot] = v;
+    if (slot === 'w2' && v === 'none') delete lock.armor;
+    go();
+  });
+  $('res').addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    const tr = e.target.closest('tr[data-n]'); if (tr && !b) tr.classList.toggle('open');
+    if (!b) return;
+    if (b.dataset.ban) { const n = b.dataset.ban; lock.ban = [...new Set([...(lock.ban || []), n])]; lock.skills = (lock.skills || []).filter(x => x !== n); go(); return; }
+    if (b.id === 'unlock') { lock = {}; go(); return; }
+    if (b.id === 'addBtn') { const n = $('addSk').value.trim(); if (!DB.skillIdx.has(n)) return; lock.skills = [...new Set([...(lock.skills || []), n])]; lock.ban = (lock.ban || []).filter(x => x !== n); go(); return; }
+    if (b.id === 'bSave') { S.saved.unshift({ name: `${last.unit} · ${T.role(last.mode, LCE)}`, unit: last.unit, mode: last.mode, o: last.o, date: Date.now() }); S.saved = S.saved.slice(0, 100); save(); renderSaved(); $('cpm').textContent = t('saved'); return; }
+    if (b.id === 'bCmp') { pinned = pinned ? null : { ...last }; go(); return; }
+    if (b.id === 'bCopy') { copyText(buildText(last.r, last.o), t('copied')); return; }
+    if (b.id === 'bShare') { const code = await pack(sharePayload(last.r, last.o)); copyText(location.href.split('#')[0] + '#b=' + code, t('shareOk')); return; }
+    if (b.id === 'bImg') { showImage(last.r, last.o); return; }
+  });
+  $('res').addEventListener('keydown', e => { if (e.target.id === 'addSk' && e.key === 'Enter') $('addBtn').click(); });
+  async function copyText(txt, ok) { try { await navigator.clipboard.writeText(txt); $('cpm') && ($('cpm').textContent = ok); return true; } catch (e) { $('cpm') && ($('cpm').textContent = t('copyFail')); prompt('', txt); return false; } }
+  function buildText(r, o) {
+    return [`${r.unit.n} — ${T.role(r.mode, LCE)}${o.el ? ' (' + T.el(o.el, LCE) + ')' : ''}`, `${t('ark')}: ${r.ark ? r.ark[0] : '-'}`, `${t('weapon')}: ${r.w1 ? r.w1[1] : '-'}`,
+      r.w2 ? `${t('weapon')} 2: ${r.w2[1]}` : `${t('armor')}: ${r.armor ? r.armor[1] : '-'}`, `${t('acc')}: ${r.accs.map(a => a[1]).join(' + ') || '-'}`,
+      `${t('crest')}: ${r.crest.name} (${r.crest.traits.join(', ')})`, `${t('skills')} (${r.total}): ` + r.rows.map(x => `${x.n} ${x.sc}`).join(', '),
+      r.limit < 130 && r.cut.remove.length ? t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left) : ''].filter(Boolean).join('\n');
+  }
+  function issueURL(r, o) {
+    const title = `Build: ${r.unit.n} · ${r.mode}`;
+    const body = `**Qué está mal / What's wrong:**\n\n\n---\n${buildText(r, o)}\n\nOpciones: ${JSON.stringify({ sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight })}\nDatos: ${DB.meta.exported}`;
+    return 'https://github.com/Edan1603/armador-builds/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body.slice(0, 6000));
+  }
+
+  // ---------- comparar ----------
+  function renderCompare() {
+    if (!pinned || !last) { $('cmp').innerHTML = ''; return; }
+    const A = pinned.r, B = last.r;
+    const gear = r => [[t('ark'), r.ark && r.ark[0]], [t('weapon'), r.w1 && r.w1[1]], [r.w2 ? t('weapon') + ' 2' : t('armor'), r.w2 ? r.w2[1] : r.armor && r.armor[1]], [t('acc'), r.accs.map(a => a[1]).join(' + ')], [t('crest'), r.crest.name]];
+    const ga = gear(A), gb = gear(B);
+    const sa = new Set(A.rows.map(x => x.n)), sb = new Set(B.rows.map(x => x.n));
+    const col = (r, g, mine, other, cls, label) => `<div class="card"><h3>${esc(label)}</h3><p class="count">${esc(r.unit.n)} · ${esc(T.role(r.mode, LCE))}</p><table class="eq"><tbody>${g.map(([k, v], i) => `<tr><td><b>${esc(k)}</b></td><td class="${v !== (i < ga.length && (cls === 'onlyA' ? gb : ga)[i][1]) ? cls : ''}">${esc(v || '-')}</td></tr>`).join('')}</tbody></table><p>${r.rows.map(x => `<span class="${other.has(x.n) ? '' : cls}">${esc(x.n)} ${x.sc}</span>`).join(', ')}</p></div>`;
+    $('cmp').innerHTML = `<h3 style="margin-top:16px">${esc(t('comparing'))}</h3><div class="cols">${col(A, ga, sa, sb, 'onlyA', 'A')}${col(B, gb, sb, sa, 'onlyB', 'B')}</div>`;
+  }
+
+  // ---------- equipo ----------
+  function teamCfg() { if (!S.team) S.team = { n: 1, sq: [[{}, {}, {}, {}]] }; while (S.team.sq.length < 4) S.team.sq.push([{}, {}, {}, {}]); return S.team; }
+  function renderTeamSlots() {
+    const T0 = teamCfg(); $('nsq').value = String(T0.n || 1);
+    let h = '';
+    for (let s = 0; s < (T0.n || 1); s++) {
+      h += `<div class="card"><h3>${esc(t('squad', s + 1))}</h3><div class="squad">` + T0.sq[s].map((m, k) => `<div class="slot"><b>${esc(t('slotN', k + 1))}</b><input list="allUnits" data-s="${s}" data-k="${k}" data-f="unit" value="${esc(m.unit || '')}" placeholder="${esc(t('unitPh'))}" autocomplete="off"><select data-s="${s}" data-k="${k}" data-f="mode"><option value="">${esc(t('autoRole'))}</option>${MODES.map(x => `<option value="${x}" ${m.mode === x ? 'selected' : ''}>${esc(T.role(x, LCE))}</option>`).join('')}</select><select data-s="${s}" data-k="${k}" data-f="el"><option value="">${esc(t('allMine'))}</option>${ELX.map(e => `<option value="${e}" ${m.el === e ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}</option>`).join('')}</select></div>`).join('') + `</div></div>`;
+    }
+    $('sqs').innerHTML = h;
+  }
+  $('nsq').addEventListener('change', () => { teamCfg().n = +$('nsq').value; save(); renderTeamSlots(); });
+  $('sqs').addEventListener('change', e => {
+    const el = e.target; if (el.dataset.s === undefined) return;
+    const m = teamCfg().sq[+el.dataset.s][+el.dataset.k];
+    if (el.dataset.f === 'unit') { const U = findUnit(el.value); m.unit = U ? U.n : el.value; if (U) el.value = U.n; } else m[el.dataset.f] = el.value;
+    save();
+  });
+  $('tgo').addEventListener('click', () => {
+    const T0 = teamCfg();
+    const squads = T0.sq.slice(0, T0.n || 1).map(sq => sq.filter(m => m.unit && DB.unitBy.get(m.unit)).map(m => { const U = DB.unitBy.get(m.unit); return { unit: U.n, mode: m.mode || U.modes[0], opts: { el: m.el || undefined, sc: (S.u[U.n] && S.u[U.n].sc) || 100 } }; }));
+    const common = { focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
+    const res = LCE.buildTeam(DB, squads, own(), common);
+    let h = res.warn.length ? `<div class="card warn"><ul>${res.warn.map(w => `<li>${esc(T.msg(w))}</li>`).join('')}</ul></div>` : '';
+    res.squads.forEach((sq, si) => {
+      h += `<div class="card"><h3>${esc(t('squad', si + 1))}</h3>`;
+      if (sq.warn.length) h += `<ul class="warn">${sq.warn.map(w => `<li style="color:var(--warn)">${esc(T.msg(w))}</li>`).join('')}</ul>`;
+      if (sq.notes.length) h += `<p><b>${esc(t('groupSk'))}:</b> ${esc(sq.notes.map(T.msg).join(' '))}</p>`;
+      if (sq.shared.length) h += `<p class="count">${esc(t('shared'))}: ${esc(sq.shared.join(', '))}</p>`;
+      sq.members.forEach(r => {
+        h += `<div class="member"><b>${r.els.map(elDot).join('')}${esc(r.unit.n)}</b> · ${esc(T.role(r.mode, LCE))} <button class="sm" data-open="${esc(r.unit.n)}" data-mode="${r.mode}">${esc(t('open'))}</button>
+          <small>${esc(t('ark'))}: ${esc(r.ark ? r.ark[0] : '-')} · ${esc(t('weapon'))}: ${esc(r.w1 ? r.w1[1] : '-')}${r.w2 ? ' + ' + esc(r.w2[1]) : ' · ' + esc(t('armor')) + ': ' + esc(r.armor ? r.armor[1] : '-')} · ${esc(t('acc'))}: ${esc(r.accs.map(a => a[1]).join(' + '))} · ${esc(t('crest'))}: ${esc(r.crest.name)}</small>
+          <small>${esc(t('skills'))} (${r.total}): ${esc(r.rows.map(x => x.n + ' ' + x.sc).join(', '))}</small>${r.limit < 130 && r.cut.remove.length ? `<small>${esc(t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left))}</small>` : ''}</div>`;
+      });
+      h += '</div>';
+    });
+    $('tres').innerHTML = h;
+  });
+  $('tres').addEventListener('click', e => { const b = e.target.closest('button[data-open]'); if (!b) return; $('unit').value = b.dataset.open; role = b.dataset.mode; lock = {}; location.hash = '#armar'; showRoles(); go(); });
+
+  // ---------- mis builds ----------
+  function renderSaved() {
+    $('savedList').innerHTML = S.saved.length ? S.saved.map((s, k) => `<div class="row"><span></span><span><b>${esc(s.name)}</b><small>${esc(new Date(s.date).toLocaleString(T.lang))}${s.o && s.o.el ? ' · ' + esc(T.el(s.o.el, LCE)) : ''}${s.o && s.o.lock && Object.keys(s.o.lock).length ? ' · 🔒' : ''}</small></span><span class="bar" style="margin:0"><button class="sm" data-so="${k}">${esc(t('open'))}</button><button class="sm" data-sd="${k}">${esc(t('del'))}</button></span></div>`).join('') : `<p class="count">${esc(t('noSaved'))}</p>`;
+  }
+  $('savedList').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sd !== undefined) { S.saved.splice(+b.dataset.sd, 1); save(); renderSaved(); return; }
+    const s = S.saved[+b.dataset.so]; if (!s) return;
+    loadOpts(s.unit, s.mode, s.o); location.hash = '#armar'; go();
+  });
+  function loadOpts(unit, mode, o) {
+    $('unit').value = unit; role = mode; curUnit = null; showRoles();
+    $('sc').value = String(o.sc || 100); $('el').value = o.el || ''; $('focus').value = o.focus || 'dmg'; $('ins').checked = !!o.insight;
+    $('etype').value = o.enemyType || ''; $('eel').value = o.enemyEl || ''; $('erace').value = o.race || '';
+    lock = JSON.parse(JSON.stringify(o.lock || {}));
+  }
+
+  // ---------- compresión y códigos ----------
+  const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+  async function deflate(bytes) { if (!window.CompressionStream) return null; const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); return new Uint8Array(await new Response(cs).arrayBuffer()); }
+  async function inflate(bytes) { const ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new Uint8Array(await new Response(ds).arrayBuffer()); }
+  async function pack(obj) { const raw = new TextEncoder().encode(JSON.stringify(obj)); const z = await deflate(raw); return z ? 'z' + b64u(z) : 'j' + b64u(raw); }
+  async function unpack(code) { const b = unb64u(code.slice(1)); return JSON.parse(new TextDecoder().decode(code[0] === 'z' ? await inflate(b) : b)); }
+  // colección en bits (cada cosa = 1 bit en el orden fijo de keys.json): el código queda corto
+  function bits(list, set) { const out = new Uint8Array(Math.ceil(list.length / 8)); list.forEach((k, i) => { if (set.has(k)) out[i >> 3] |= 1 << (i & 7); }); return out; }
+  function unbits(list, bytes) { const r = []; list.forEach((k, i) => { if (bytes[i >> 3] & (1 << (i & 7))) r.push(k); }); return r; }
+  async function collCode() {
+    const parts = [bits(KEYS.u, new Set(Object.keys(S.u))), bits(KEYS.a, new Set(S.a)), bits(KEYS.i, new Set(S.i)), bits(KEYS.c, new Set(S.c))];
+    const sc = KEYS.u.filter(n => S.u[n]).map(n => Math.round((S.u[n].sc || 100) / 10));
+    const head = [KEYS.u.length, KEYS.a.length, KEYS.i.length, KEYS.c.length].flatMap(n => [n >> 8, n & 255]);
+    const all = new Uint8Array(head.length + parts.reduce((t2, p) => t2 + p.length, 0) + sc.length);
+    let o = 0; all.set(head, o); o += head.length; for (const p of parts) { all.set(p, o); o += p.length; } all.set(sc, o);
+    const z = await deflate(all);
+    return 'LC2.' + (z ? 'z' + b64u(z) : 'r' + b64u(all));
+  }
+  async function importAny(txt) {
+    txt = txt.trim();
+    if (txt.includes('#c=')) txt = decodeURIComponent(txt.split('#c=')[1]);
+    if (txt.startsWith('LC2.')) {
+      const body = txt.slice(4); let b = unb64u(body.slice(1)); if (body[0] === 'z') b = await inflate(b);
+      const n = [0, 2, 4, 6].map(i => (b[i] << 8) | b[i + 1]); let o = 8;
+      const take = (len, list) => { const r = unbits(list.slice(0, len), b.subarray(o, o + Math.ceil(len / 8))); o += Math.ceil(len / 8); return r; };
+      const u = take(n[0], KEYS.u), a = take(n[1], KEYS.a), i = take(n[2], KEYS.i), c = take(n[3], KEYS.c);
+      const U = {}; u.forEach((name, k) => U[name] = { sc: (b[o + k] || 10) * 10 });
+      return { u: U, a, i, c };
+    }
+    const raw = txt.startsWith('LCBM1:') ? decodeURIComponent(escape(atob(txt.slice(6)))) : txt;
+    const v = JSON.parse(raw); if (!v || typeof v !== 'object' || !v.u) throw 0;
+    return { u: v.u || {}, a: v.a || [], i: v.i || [], c: v.c || [] };
+  }
+  function applyImport(v) { S.u = v.u; S.a = v.a; S.i = v.i; S.c = v.c; save(); renderList(); }
+  $('copy').addEventListener('click', async () => { const code = await collCode(); $('bk').value = code; try { await navigator.clipboard.writeText(code); $('copied').textContent = t('codeCopied'); } catch (e) { $('copied').textContent = t('copyFail'); } S.lastBk = Date.now(); save(); remind(); });
+  $('copyLink').addEventListener('click', async () => { const link = location.href.split('#')[0] + '#c=' + (await collCode()); try { await navigator.clipboard.writeText(link); $('copied').textContent = t('linkCopied'); } catch (e) { $('bk').value = link; $('copied').textContent = t('copyFail'); } S.lastBk = Date.now(); save(); remind(); });
+  $('qrBtn').addEventListener('click', async () => {
+    const link = location.href.split('#')[0] + '#c=' + (await collCode());
+    const draw = () => { try { const q = qrcode(0, 'L'); q.addData(link); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { $('qr').textContent = t('copyFail'); } };
+    if (window.qrcode) draw(); else { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = draw; s.onerror = () => { $('qr').textContent = 'QR no disponible'; }; document.head.appendChild(s); }
+    S.lastBk = Date.now(); save(); remind();
+  });
+  $('load2').addEventListener('click', async () => { try { applyImport(await importAny($('bk').value)); $('bkmsg').textContent = t('codeOk'); } catch (e) { $('bkmsg').textContent = t('codeBad'); } });
+  $('file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(async x => { try { applyImport(await importAny(x)); $('bkmsg').textContent = t('codeOk'); } catch (er) { $('bkmsg').textContent = t('codeBad'); } }); });
+  function remind() {
+    const has = Object.keys(S.u).length + S.a.length + S.i.length > 0;
+    const old = !S.lastBk || Date.now() - S.lastBk > 7 * 864e5;
+    $('remind').innerHTML = has && old ? `<div class="banner"><span>${esc(t('remind'))}</span><a href="#respaldo" class="sm" style="font-weight:800">${esc(t('remindGo'))}</a></div>` : '';
+  }
+
+  // ---------- build compartida por link ----------
+  function sharePayload(r, o) {
+    return { u: r.unit.n, m: r.mode, o: { sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight }, ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
+  }
+  async function handleHash() {
+    const h = location.hash;
+    if (h.startsWith('#c=')) {
+      try { const v = await importAny(decodeURIComponent(h.slice(3))); if (confirm(t('importAsk'))) { applyImport(v); S.lastBk = Date.now(); save(); remind(); } } catch (e) { alert(t('codeBad')); }
+      history.replaceState(null, '', location.pathname + '#coleccion');
+    } else if (h.startsWith('#b=')) {
+      try {
+        const p = await unpack(h.slice(3));
+        let acc = 0;
+        $('sharedView').innerHTML = `<div class="card" style="border-color:var(--gold)"><h3>${esc(t('sharedBuild'))}: ${esc(p.u)} · ${esc(T.role(p.m, LCE))}</h3><p class="count">${esc(t('sharedBy'))}</p>
+          <table class="eq"><tbody><tr><td><b>${esc(t('ark'))}</b></td><td>${esc(p.ark || '-')}</td></tr><tr><td><b>${esc(t('weapon'))}</b></td><td>${esc(p.w1 || '-')}</td></tr><tr><td><b>${esc(p.w2 ? t('weapon2') : t('armor'))}</b></td><td>${esc(p.w2 || p.ar || '-')}</td></tr><tr><td><b>${esc(t('acc'))}</b></td><td>${esc((p.acc || []).join(' + '))}</td></tr><tr><td><b>${esc(t('crest'))}</b></td><td>${esc(p.cr[0])} (${esc(p.cr[1].join(', '))})</td></tr></tbody></table>
+          <table class="stack" style="margin-top:10px"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th></tr></thead><tbody>${p.sk.map(([n, sc], k) => `<tr><td class="num">${k + 1}</td><td>${esc(n)}</td><td class="num">${sc}</td><td class="num">${acc += sc}</td></tr>`).join('')}</tbody></table>
+          ${p.cut && p.cut[1].length ? `<div class="cut">${esc(t('cutFor', p.cut[0], p.cut[1].join(', '), ''))}</div>` : ''}
+          <button class="main" id="rebuildMine" style="margin-top:10px">${esc(t('rebuildMine'))}</button></div>`;
+        $('rebuildMine').addEventListener('click', () => { loadOpts(p.u, p.m, p.o); $('sharedView').innerHTML = ''; go(); });
+      } catch (e) {}
+      history.replaceState(null, '', location.pathname + '#armar');
+    }
+  }
+
+  // ---------- imagen de la build ----------
+  function showImage(r, o) {
+    const W = 900, pad = 28, lh = 26;
+    const gear = [[t('ark'), r.ark && r.ark[0]], [t('weapon'), r.w1 && r.w1[1]], [r.w2 ? t('weapon') + ' 2' : t('armor'), r.w2 ? r.w2[1] : r.armor && r.armor[1]], [t('acc') + ' 1', r.accs[0] && r.accs[0][1]], [t('acc') + ' 2', r.accs[1] && r.accs[1][1]], [t('crest'), r.crest.name + ' — ' + r.crest.traits.join(', ')]];
+    const half = Math.ceil(r.rows.length / 2);
+    const H = pad * 2 + 70 + gear.length * lh + 50 + half * 24 + (r.limit < 130 && r.cut.remove.length ? 60 : 0) + 30;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    g.fillStyle = '#0b1830'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f7fe0'; g.fillRect(0, 0, W, 64);
+    g.fillStyle = '#fff'; g.font = 'bold 26px system-ui, sans-serif'; g.fillText(`${r.unit.n} · ${T.role(r.mode, LCE)}`, pad, 42);
+    let y = 64 + pad + 6; g.font = '17px system-ui, sans-serif';
+    for (const [k, v] of gear) { g.fillStyle = '#9fb3cf'; g.fillText(k, pad, y); g.fillStyle = '#e7f0fc'; g.fillText(String(v || '-').slice(0, 70), pad + 150, y); y += lh; }
+    y += 20; g.fillStyle = '#ffc23d'; g.font = 'bold 19px system-ui, sans-serif'; g.fillText(`${t('skills')} (${r.total})`, pad, y); y += 28;
+    g.font = '15px system-ui, sans-serif'; g.fillStyle = '#e7f0fc';
+    r.rows.forEach((x, k) => { const col = k < half ? 0 : 1, row = k < half ? k : k - half; g.fillText(`${x.n} · ${x.sc}`.slice(0, 48), pad + col * (W / 2 - 10), y + row * 24); });
+    y += half * 24 + 10;
+    if (r.limit < 130 && r.cut.remove.length) { g.fillStyle = '#ffc23d'; g.font = '15px system-ui, sans-serif'; wrap(g, t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left), pad, y + 10, W - pad * 2, 20); }
+    g.fillStyle = '#9fb3cf'; g.font = '13px system-ui, sans-serif'; g.fillText('edan1603.github.io/armador-builds', pad, H - 12);
+    const url = cv.toDataURL('image/png');
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div><p>${esc(t('imgHint'))}</p><img src="${url}" alt="${esc(r.unit.n)}"><div class="bar"><a class="sm" download="build-${esc(r.unit.n.replace(/\W+/g, '-'))}.png" href="${url}">PNG</a><button class="sm" id="shImg">${esc(t('shareImg'))}</button><button class="sm" id="clImg">${esc(t('close'))}</button></div></div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m || e.target.id === 'clImg') m.remove(); });
+    $('shImg').addEventListener('click', () => cv.toBlob(async b => { const f = new File([b], 'build.png', { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: r.unit.n }); } catch (e) {} }));
+  }
+  function wrap(g, text, x, y, w, lh) { let line = ''; for (const word of text.split(' ')) { const tt = line + word + ' '; if (g.measureText(tt).width > w && line) { g.fillText(line, x, y); line = word + ' '; y += lh; } else line = tt; } g.fillText(line, x, y); }
+
+  // ---------- navegación ----------
+  const VIEWS = ['coleccion', 'armar', 'equipo', 'guardadas', 'respaldo', 'info'];
+  function route() {
+    const v = (location.hash || '#coleccion').slice(1);
+    const ok = VIEWS.includes(v) ? v : 'coleccion';
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ok));
+    document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
+  }
+  addEventListener('hashchange', async () => { if (/^#[cb]=/.test(location.hash)) await handleHash(); route(); });
+  route();
+  boot();
+})();

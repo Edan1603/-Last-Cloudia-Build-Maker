@@ -1,0 +1,14 @@
+name: Pruebas
+on:
+  push:
+  pull_request:
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Revisar las reglas en todas las builds
+        run: node tools/test.js

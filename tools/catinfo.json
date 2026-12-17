@@ -1,0 +1,4470 @@
+{
+"\"Rolling Ham Attack\"": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Skill damage +20%. Far away: chance to boost movement speed."
+},
+"Abyss Gate": {
+"sc": "8",
+"kind": "MAG",
+"ids": [],
+"desc": "Powerful Dark attack against all enemies."
+},
+"Accelerate": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Movement speed close to death."
+},
+"Accomplices": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "If only one other ally also has Accomplices: phys/magic dmg cap +2000."
+},
+"Advanced Aim: Vitals": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Critical hit power +50%."
+},
+"Adversity": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "With status ailment: physical/Special damage +20%."
+},
+"Aim: Vitals": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Critical hit power +30%."
+},
+"Aldana Iron Wall": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Party 2+ all alive: physical damage taken -10%."
+},
+"Ale of Glory": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Battle End: Restore SCT 10 sec."
+},
+"Ale of Honor": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Battle end: MP +10%."
+},
+"Ale of Victory": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Battle end: HP +20%."
+},
+"Angelic Blessing": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "HP recovery taken from allies' active skills +10%."
+},
+"Annula Melth": {
+"sc": "10",
+"kind": "MAG",
+"ids": [
+"D30650"
+],
+"desc": "Decrease status ailment resistance for all enemies."
+},
+"Anti- Type Breakthrough": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Anti-type dmg cap +1000 (one weapon: +2000)."
+},
+"Anti- Type Shield": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Anti-type attack damage taken -10%."
+},
+"Anti- Type Shield II": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Anti-type attack damage taken -20%."
+},
+"Aragami Mitama": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "HP -15%; physical dmg cap vs bosses +3000 (+3000 more with one/no weapon)."
+},
+"Arcane Up": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "INT and MP +3%."
+},
+"Arcane Up II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "INT and MP +5%."
+},
+"Archangel's Blessing": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Battle end: MP +30%."
+},
+"Ardor": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Critical rate +10% at max HP."
+},
+"Armor Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Armor: DEF +7%; boss damage taken -5%."
+},
+"Armor High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Armor: DEF +20%; boss damage taken -10%."
+},
+"Armor Mega Boost": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Armor: DEF +20%, physical taken -10%, boss taken -10%."
+},
+"Armor: Blind Resist": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Armor: Blind resistance +1."
+},
+"Armor: Curse Resist": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Armor: Curse resistance +1."
+},
+"Armor: Poison Resist": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Armor: Poison resistance +1."
+},
+"Armor: Silence Resist": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Armor: Silence resistance +1."
+},
+"Attack Up II": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "STR +5%."
+},
+"Attack Up III": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "STR +8%."
+},
+"Attack Up IV": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "STR +12%."
+},
+"Aura Phaser": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B30200"
+],
+"desc": "All allies' INT +20%."
+},
+"Auto Aura": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B30202"
+],
+"desc": "Continuous Aura (INT)."
+},
+"Auto Brave": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B30002"
+],
+"desc": "Continuous Brave (STR)."
+},
+"Auto Critical": {
+"sc": "9",
+"kind": "passive",
+"ids": [
+"B30401"
+],
+"desc": "Continuous Critical effect."
+},
+"Auto Fort": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B30101"
+],
+"desc": "Continuous Fort (DEF)."
+},
+"Auto Grand Aura": {
+"sc": "14",
+"kind": "passive",
+"ids": [
+"B30202"
+],
+"desc": "Continuous Grand Aura."
+},
+"Auto Grand Brave": {
+"sc": "14",
+"kind": "passive",
+"ids": [
+"B30002"
+],
+"desc": "Continuous Grand Brave."
+},
+"Auto High Magic Barrier": {
+"sc": "14",
+"kind": "passive",
+"ids": [
+"B50402"
+],
+"desc": "Continuous High Magic Barrier."
+},
+"Auto High Protection": {
+"sc": "14",
+"kind": "passive",
+"ids": [
+"B50401"
+],
+"desc": "Continuous High Protection."
+},
+"Auto Protection": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B50401"
+],
+"desc": "Continuous Protection."
+},
+"Auto Regeneration": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B20000"
+],
+"desc": "Continuous regeneration."
+},
+"Awaken": {
+"sc": "9",
+"kind": "passive",
+"ids": [
+"B30000",
+"B30100",
+"B30300",
+"B31000"
+],
+"desc": "Close to death: big heal, speed, STR/DEF/MND +50% (once per wave)."
+},
+"Axe Giga Boost": {
+"sc": "15",
+"kind": "passive",
+"ids": [],
+"desc": "Axe: physical +25%/cap +5000; Break +20%."
+},
+"Axe High Boost": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Axe: physical +25%; Break +20%."
+},
+"Backfire": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: INT +20%."
+},
+"Backfire II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: INT +30%."
+},
+"Backstab": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Physical damage from behind +30%."
+},
+"Beast Alliance": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "2+ allies with Beast Alliance: STR/DEF/INT/MND +5-15%."
+},
+"Beast Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic attacks anti-Beast."
+},
+"Beast Repellent": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Enemy attention drawn -1."
+},
+"Beast Saber": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Beast +10%/cap +5000."
+},
+"Beast Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Beast -10%."
+},
+"Beastly Feast": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Battle end: recover 1 SCT stock for all skills."
+},
+"Berserker": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical +30% but continual HP loss."
+},
+"Bird Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic attacks anti-Bird."
+},
+"Bird Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Bird."
+},
+"Bird Saber": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Bird +10%/cap +5000."
+},
+"Bird Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical attacks anti-Bird."
+},
+"Black Fang": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Dark weapon: Dark dmg cap +2000, STR +10%."
+},
+"Blind Nil": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Nullifies Blind."
+},
+"Blind Research": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may Blind."
+},
+"Blind Resist": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Blind resistance."
+},
+"Blizzard": {
+"sc": "4",
+"kind": "MAG",
+"ids": [],
+"desc": "Ice attack all enemies."
+},
+"Blood Force": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may drain 20% as HP."
+},
+"Bow Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Bows."
+},
+"Brave": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"B30000"
+],
+"desc": "Single ally STR +20%."
+},
+"Brave Phaser": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B30000"
+],
+"desc": "All allies STR +20%."
+},
+"Break Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Physical damage to enemies in Break +30%."
+},
+"Breaker": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Break +50%."
+},
+"Brute Killer": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-brute."
+},
+"C's World": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Ailment healing -20% but phys/magic taken -15%."
+},
+"Circulation": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "When Special activates: restore 1 SCT stock for one skill."
+},
+"Claw High Boost": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Claw: physical +20%, crit power +20%."
+},
+"Claw of the Dire Beast": {
+"sc": "15",
+"kind": "passive",
+"ids": [],
+"desc": "Skills give Laceration count; cut HP 15% of max."
+},
+"Cloak of Majesty II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from non-boss enemies -15%."
+},
+"Clothes Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Clothes: DEF/MND +5%, physical +5%."
+},
+"Clothes High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Clothes: DEF/MND +10%, physical +10%."
+},
+"Combat Operations": {
+"sc": "3",
+"kind": "passive",
+"ids": [
+"B50424",
+"B50309"
+],
+"desc": "Battle start: STR>=INT phys +20% buff else magic +20% buff."
+},
+"Combo Master": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "50+ hit combos: damage +20%."
+},
+"Corrosion Fang": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"D50451"
+],
+"desc": "Regular attacks may debuff: physical taken +20%."
+},
+"Counter": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Chance to counter physical attacks."
+},
+"Counter Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Counter damage +50%."
+},
+"Counter Boost II": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Counter damage +50%, cap +5000."
+},
+"Counter Shield": {
+"sc": "6",
+"kind": "?",
+"ids": [],
+"desc": "(no data)"
+},
+"Creature Buster": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special/Counter anti-Creature."
+},
+"Creature Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Creature."
+},
+"Creature Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Creature -10%."
+},
+"Creature Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Creature."
+},
+"Creepy March": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "All allies horror-type: physical +10%."
+},
+"Crisis Grin": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Skill/Special vs enemies with 2+ debuffs +15%."
+},
+"Critical Up": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Critical rate +2%."
+},
+"Cure All": {
+"sc": "6",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure all basic ailments."
+},
+"Cure Blazer": {
+"sc": "6",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure STR debuff one ally."
+},
+"Curse Research": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may Curse."
+},
+"Curse Resist": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Curse resistance."
+},
+"DEF Down Evasion": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Chance to nullify DEF down debuffs."
+},
+"DEF Plus": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "DEF +100."
+},
+"Dark Attack Raise III": {
+"sc": "13",
+"kind": "passive",
+"ids": [],
+"desc": "Dark attack damage +30%, cap +2000."
+},
+"Dark Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Dark magic +10%."
+},
+"Dark Drive": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Dark physical/Special +10%."
+},
+"Dark High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Dark magic +30%."
+},
+"Dark High Drive": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Dark physical/Special +30%."
+},
+"Dark Matter": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Dark attack wide area."
+},
+"Dark Shield II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Dark damage taken -20%."
+},
+"Dark WP Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Dark weakness damage +10%."
+},
+"Dark WP Breakthrough II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Dark weakness cap +2000 (one weapon +4000)."
+},
+"Death God": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Physical may instakill (not bosses)."
+},
+"Decoy": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Autorevive once per wave."
+},
+"Defense Up II": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "DEF +5%."
+},
+"Defense Up III": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "DEF +8%."
+},
+"Defense Up IV": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "DEF +12%."
+},
+"Defensive Casting": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "While casting: damage taken -10%."
+},
+"Demon Slayers": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "2+ allies with it: cap vs God/demonic +2500..7500."
+},
+"Determination": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Survive lethal once."
+},
+"Divine Rites: Skill": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"D81304"
+],
+"desc": "No skills first 30 s, but skill damage +30%."
+},
+"Dog Eat Dog": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Skill damage +10% vs non-boss."
+},
+"Double Impact": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks extra damage."
+},
+"Dragon Awakening": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Get Dragon type; boss waves STR +20%."
+},
+"Dragon Geyser": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Dragon."
+},
+"Dragon Killer": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Dragon."
+},
+"Dragon Shield": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Dragon -10%."
+},
+"Dragon Slayer": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Dragon."
+},
+"Dragonic Drive": {
+"sc": "20",
+"kind": "passive",
+"ids": [],
+"desc": "Dragon type: Special can crit; Special crit cap +100000."
+},
+"Dreadful Glare": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "When hit physically: enemy STR -5%."
+},
+"Dresser's Mindset": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Clothes: physical taken -10%, DEF +10%."
+},
+"Dual Wield": {
+"sc": "14",
+"kind": "passive",
+"ids": [],
+"desc": "Second weapon instead of armor; phys hits x2 at 60% each."
+},
+"Durability": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Slower, physical taken -10%."
+},
+"Dusk": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "At MAX MP: DEF/MND +20%."
+},
+"EXP Up II": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "EXP +35%."
+},
+"Earth Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Earth magic +10%."
+},
+"Earth Drive": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Earth physical/Special +10%."
+},
+"Earth High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Earth magic +30%."
+},
+"Fast Aura": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B30200"
+],
+"desc": "Battle start: Aura."
+},
+"Fast Brave": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B30000"
+],
+"desc": "Battle start: Brave."
+},
+"Fast Critical": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B30400"
+],
+"desc": "Battle start: Critical."
+},
+"Fast Fort": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B30100"
+],
+"desc": "Battle start: Fort."
+},
+"Fast Haste": {
+"sc": "3",
+"kind": "passive",
+"ids": [
+"B21000"
+],
+"desc": "Battle start: Haste."
+},
+"Fast Metis": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B30300"
+],
+"desc": "Battle start: Metis."
+},
+"Fast Recast": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B31200"
+],
+"desc": "Battle start: Recast."
+},
+"Fast Speed": {
+"sc": "1",
+"kind": "passive",
+"ids": [
+"B31000"
+],
+"desc": "Battle start: Speed."
+},
+"Fast Vitality": {
+"sc": "1",
+"kind": "passive",
+"ids": [
+"B30500"
+],
+"desc": "Battle start: Vitality."
+},
+"Fighting Spirit II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "STR/HP +5%."
+},
+"Fighting Spirit III": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "STR/HP +8%."
+},
+"Fighting Spirit IV": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "STR/HP +10%."
+},
+"Fire High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Fire magic +30%."
+},
+"Fire High Drive": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Fire physical/Special +30%."
+},
+"Fire Shield II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Fire damage taken -20%."
+},
+"Fort Phaser": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B30100"
+],
+"desc": "All allies DEF +20%."
+},
+"Giant Killing": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Skill/Special vs bosses +20%."
+},
+"Giant Killing II": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Skill/Special vs bosses +20%, cap +2000."
+},
+"Giant Shield": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from bosses -10%."
+},
+"God Buster": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special/Counter anti-God."
+},
+"God Killer": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-God."
+},
+"Grand Brave": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B30000"
+],
+"desc": "One ally STR +35%."
+},
+"Grand Fort": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B30100"
+],
+"desc": "One ally DEF +35%."
+},
+"Grand Protection": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B50401"
+],
+"desc": "All allies physical taken -20%."
+},
+"Guard Charge": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "With Guard: restore SCT 1 s when guarding."
+},
+"Guard: Vitals": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Critical damage taken -10%."
+},
+"HP Up II": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "HP +8%."
+},
+"HP Up III": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "HP +12%."
+},
+"Healing Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Unit's healing magic +10%."
+},
+"Healing High Boost": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Unit's healing magic +30%."
+},
+"High Magic Barrier": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B50402"
+],
+"desc": "One ally magic taken -35%."
+},
+"High Protection": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B50401"
+],
+"desc": "One ally physical taken -35%."
+},
+"High Regeneration": {
+"sc": "4",
+"kind": "MAG",
+"ids": [
+"B20000"
+],
+"desc": "One ally HP regeneration."
+},
+"High Resurrection": {
+"sc": "7",
+"kind": "MAG",
+"ids": [],
+"desc": "Revive an ally at 50% HP."
+},
+"Holy Wall": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B50433"
+],
+"desc": "Dark damage to all allies -20%."
+},
+"Ice Drive": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Ice physical/Special +10%."
+},
+"Ice High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Ice magic +30%."
+},
+"Ice High Drive": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Ice physical/Special +30%."
+},
+"Ice Shield II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Ice damage taken -20%."
+},
+"Ice Wall": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B50428"
+],
+"desc": "Fire damage to all allies -20%."
+},
+"Illness Resist": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Illness resistance."
+},
+"Illusion": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Chance to evade physical attacks."
+},
+"Immovable Object": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Caster not interrupted."
+},
+"Insect Saber": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Insect +10%/cap +5000."
+},
+"Knight's Mindset: Sword": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Sword AND Armor: sword STR and armor DEF +50%."
+},
+"Light Drive": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Light physical/Special +10%."
+},
+"Light High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Light magic +30%."
+},
+"MP Up II": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "MP +8%."
+},
+"MP Up III": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "MP +12%."
+},
+"Machine Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Machine: physical +7%, enemy DEF -5% on hit."
+},
+"Machine High Boost": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Machine: physical +20%, enemy DEF -10% on hit."
+},
+"Magic Castle": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B50402"
+],
+"desc": "All allies magic taken -20%."
+},
+"Magic Defense Up II": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "MND +5%."
+},
+"Magic Defense Up III": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "MND +8%."
+},
+"Earth Attack Raise": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Earth attack damage +20%."
+},
+"Earth Drive Breakthrough": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Earth physical/Special cap +2000 (one/no weapon +4000)."
+},
+"Earth Shield II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Earth damage taken -20%."
+},
+"Earth WP Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Earth weakness damage +10%."
+},
+"Earth WP Breakthrough": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Earth weakness cap +1000 (one weapon +2000)."
+},
+"Elemental Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Fire/Ice/Earth/Thunder magic +10%."
+},
+"Elemental Drive": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Fire/Ice/Earth/Thunder physical/Special +10%."
+},
+"Empty Brave": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "MP<=20: STR +15%."
+},
+"Empty Fort": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "MP<=20: DEF +15%."
+},
+"Ether Heal": {
+"sc": "8",
+"kind": "MAG",
+"ids": [],
+"desc": "Heal one ally + cure Poison/Blind/Silence/Curse/Illness/Stun."
+},
+"Ever Longed-for Bracer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special cap +5000 vs Brute types."
+},
+"Extra Attack Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Extra attack damage +10%."
+},
+"Extra Attack Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Extra-attack and Dual Wield 2nd hit damage taken -30%."
+},
+"Faint Resist": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Less likely to faint."
+},
+"Fair and Square": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Physical +20%/cap +2000 vs enemies without ailments."
+},
+"Faith": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Mysterial Power effects from God-type allies."
+},
+"Fast Flame Wall": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B50430"
+],
+"desc": "Battle start: Flame Wall."
+},
+"Fast Grand Brave": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30000"
+],
+"desc": "Battle start: Grand Brave."
+},
+"Fast High Magic Barrier": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B50402"
+],
+"desc": "Battle start: High Magic Barrier."
+},
+"Fast High Vitality": {
+"sc": "3",
+"kind": "passive",
+"ids": [
+"B30500"
+],
+"desc": "Battle start: High Vitality."
+},
+"Fast Holy Wall": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B50433"
+],
+"desc": "Battle start: Holy Wall."
+},
+"Fast Ice Wall": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B50428"
+],
+"desc": "Battle start: Ice Wall."
+},
+"Fast Magic Barrier": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B50402"
+],
+"desc": "Battle start: Magic Barrier."
+},
+"Fast Magic Circle": {
+"sc": "1",
+"kind": "passive",
+"ids": [
+"B21200"
+],
+"desc": "Battle start: Intermediate Magic Circle."
+},
+"Fast Protection": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B50401"
+],
+"desc": "Battle start: Protection."
+},
+"Fast Regeneration": {
+"sc": "3",
+"kind": "passive",
+"ids": [
+"B20000"
+],
+"desc": "Battle start: Regeneration."
+},
+"Fast Shadow Resist": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30706"
+],
+"desc": "Battle start: Dark resistance +20."
+},
+"Fast Shadow Wall": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B50432"
+],
+"desc": "Battle start: Shadow Wall."
+},
+"Fast Thunder Resist": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30704"
+],
+"desc": "Battle start: Thunder resistance +20."
+},
+"Fast Thunder Wall": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B50429"
+],
+"desc": "Battle start: Thunder Wall."
+},
+"Fast Vacation II": {
+"sc": "9",
+"kind": "passive",
+"ids": [
+"B30000",
+"B30200",
+"B50401",
+"B50402"
+],
+"desc": "Battle start: Grand Brave, Grand Aura, Protection, Magic Barrier."
+},
+"Fire Attack Raise II": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Fire attack damage +30%."
+},
+"Fire Chance": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Fire vs fainted/Break +20%."
+},
+"Fire Rush": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Fire physical cap +2000."
+},
+"Fire WP Breakthrough III": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Fire weakness cap +3000 (one weapon +6000)."
+},
+"Fist High Boost": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "No weapon: physical +30%."
+},
+"Flame Armor": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B50430"
+],
+"desc": "Continuous Flame Wall on unit."
+},
+"Flying Shadow": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Max HP: movement speed."
+},
+"For a Gentle World": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Battle start: add 7% of MND to DEF."
+},
+"Fort": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"B30100"
+],
+"desc": "One ally DEF +20%."
+},
+"Fury II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: STR +30%."
+},
+"Gain Holiness": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Light damage grows to +20% over 90 s."
+},
+"Giant Purge": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Magic vs bosses +20%."
+},
+"Giant Purge II": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic vs bosses +20%, cap +2000."
+},
+"Giant Shield II": {
+"sc": "14",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from bosses -20%."
+},
+"Giga Blazer": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D30050"
+],
+"desc": "All enemies STR -20%."
+},
+"Giga Curse": {
+"sc": "7",
+"kind": "MAG",
+"ids": [],
+"desc": "Chance to Curse all enemies."
+},
+"Giga Darkness": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Chance to Blind all enemies."
+},
+"Giga High Blazer": {
+"sc": "14",
+"kind": "MAG",
+"ids": [
+"D30050"
+],
+"desc": "All enemies STR -35%."
+},
+"Giga Lostoma": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D30250"
+],
+"desc": "All enemies INT -20%."
+},
+"Giga Nemesis": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D30350"
+],
+"desc": "All enemies MND -20%."
+},
+"Giga Silence": {
+"sc": "7",
+"kind": "MAG",
+"ids": [],
+"desc": "Chance to Silence all enemies."
+},
+"Giga Weak": {
+"sc": "7",
+"kind": "MAG",
+"ids": [
+"D30750"
+],
+"desc": "All enemies all attribute resistances down."
+},
+"God Geyser": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-God."
+},
+"God Heal": {
+"sc": "8",
+"kind": "MAG",
+"ids": [],
+"desc": "Big heal one ally."
+},
+"Goddess Kiss": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may absorb 2% as MP."
+},
+"Gold Rush": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Zell +20%."
+},
+"Gourmet Hunter": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Physical vs Beast/Fish/Bird +10%."
+},
+"Grand Cross": {
+"sc": "7",
+"kind": "MAG",
+"ids": [],
+"desc": "Powerful Earth attack all enemies."
+},
+"Grand Guard": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Guard break less likely."
+},
+"Grasping at Life": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: healing received +20%."
+},
+"Guardgod's Scaleplate": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "HP/DEF +7%, crit damage taken -10%."
+},
+"HP Plus II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "HP +1000."
+},
+"HP Up": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "HP +5%."
+},
+"Halloween Driving": {
+"sc": "4",
+"kind": "passive",
+"ids": [
+"B31000"
+],
+"desc": "2+ types: autocast Speed."
+},
+"Halloween Party": {
+"sc": "9",
+"kind": "passive",
+"ids": [
+"B30500",
+"B30100",
+"B30300",
+"B21000"
+],
+"desc": "On Special: Fort, Metis, Vitality, Haste on unit."
+},
+"Hammer Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Hammer: physical +7%, STR +5%."
+},
+"Happy Halloween": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30500",
+"B30100",
+"B30300",
+"B21000"
+],
+"desc": "Battle start: Fort, Metis, Vitality, Haste on unit."
+},
+"Head Bash": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Enemies faint easier."
+},
+"Healing Mega Boost": {
+"sc": "13",
+"kind": "passive",
+"ids": [],
+"desc": "Unit's healing magic +30%, cap +2000."
+},
+"Heat Live": {
+"sc": "8",
+"kind": "MAG",
+"ids": [
+"B21000"
+],
+"desc": "All allies skill recovery +25%."
+},
+"Heroes' Bonds": {
+"sc": "15",
+"kind": "passive",
+"ids": [],
+"desc": "2+ allies with it: STR/DEF/INT/MND +7..21%."
+},
+"High Blazer": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"D30050"
+],
+"desc": "One enemy STR -35%."
+},
+"High Drain": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"D30150"
+],
+"desc": "One enemy DEF -35%."
+},
+"High Lostoma": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"D30250"
+],
+"desc": "One enemy INT -35%."
+},
+"High Nemesis": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"D30350"
+],
+"desc": "One enemy MND -35%."
+},
+"Holy Armor": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B50433"
+],
+"desc": "Continuous Holy Wall on unit."
+},
+"Holy Armor II": {
+"sc": "13",
+"kind": "passive",
+"ids": [
+"B50433"
+],
+"desc": "Continuous Holy Wall II on unit."
+},
+"Holy Chance": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Light vs fainted/Break +20%."
+},
+"Holy Chance II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Light vs fainted/Break +20%, cap +3000."
+},
+"Holy Circle": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D10104"
+],
+"desc": "Light damage over time + lower Dark resistance."
+},
+"Holy Enhance": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Light attack +20%; recovery magic +30%."
+},
+"Holy Light on a Dark Night": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Light vs horror types +15%."
+},
+"Holy Rush": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Light physical cap +2000."
+},
+"INT Plus": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "INT +100."
+},
+"Ice Chance": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Ice vs fainted/Break +20%."
+},
+"Ice Circle": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D10101"
+],
+"desc": "Ice damage over time + lower Thunder resistance."
+},
+"Ice Enhance": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Ice attack +10%; magic damage taken -15%."
+},
+"Ice Rush": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Ice physical cap +2000."
+},
+"Ice WP Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Ice weakness +10%."
+},
+"Illness Nil": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Nullifies Illness."
+},
+"Independence": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Solo only: skill/Special +20%."
+},
+"Insect Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Insect."
+},
+"Insect Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Insect -10%."
+},
+"Integrated Staff Arts": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Spear: physical +20%, DEF +10%."
+},
+"Iron Wall Counter": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "During Counter: damage taken -35%."
+},
+"Iron Wall Counter II": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "During Counter: damage taken -50%."
+},
+"Knight Buster": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special/Counter anti-Knight."
+},
+"Knight Saber": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Knight +10%/cap +5000."
+},
+"Knight Shield": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Knight -10%."
+},
+"Knight Slayer": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Knight."
+},
+"Knight of Zero": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Two weapons: skill/Special +15%."
+},
+"Laceration Accelerator": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Laceration count +20%."
+},
+"Legend of Heroes": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "2+ allies with it: Special cap vs bosses up."
+},
+"Legendary Knighthood": {
+"sc": "20",
+"kind": "passive",
+"ids": [],
+"desc": "Armor DEF/MND +100%; boss damage taken -30%."
+},
+"Life Brave": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Lower HP = more STR (max +50%)."
+},
+"Life Fort": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Lower HP = more DEF (max +50%)."
+},
+"Light Attack Raise": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Light attack +20%."
+},
+"Light Critical": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Light MAGIC can crit."
+},
+"Light Shield II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Light damage taken -20%."
+},
+"Light WP Breakthrough": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Light weakness cap +1000 (one weapon +2000)."
+},
+"Lightning Gauge": {
+"sc": "4",
+"kind": "MAG",
+"ids": [],
+"desc": "Thunder attack wide area."
+},
+"Liones Princess' Blessing": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Healing magic casting speed +20%."
+},
+"Living on the Edge": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: skill damage +20%."
+},
+"Lougseus' Protection": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from non-God -7%."
+},
+"Lougseus' Revelation": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Damage to non-God +10%."
+},
+"MND Down Evasion": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Chance to nullify MND down debuffs."
+},
+"MaCure Blindness": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Blind all allies."
+},
+"MaCure Curse": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Curse all allies."
+},
+"MaCure Poison": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Poison all allies."
+},
+"MaCure Silence": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Silence all allies."
+},
+"MaCure Stun": {
+"sc": "6",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Stun all allies."
+},
+"Machine Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Machines."
+},
+"Machine Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Machine."
+},
+"Machine Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Machine -10%."
+},
+"Machine Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Machine."
+},
+"Mad Mage": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "HP drain, magic +30%."
+},
+"Magic Aura": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Attack magic MP +50%, damage +75%."
+},
+"Magic Defense Up IV": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "MND +12%."
+},
+"Magic Defense Up MAX": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "MND +15%."
+},
+"Magic Guard": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "With Guard: MP when guarding."
+},
+"Magic Snipe": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Attack magic anti-type damage +20%."
+},
+"Magic Up II": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "INT +5%."
+},
+"Magic Up III": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "INT +8%."
+},
+"Magic Weak Point Shield": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Weakness magic taken -20%."
+},
+"Magical Damage Healing": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Magic hit: chance heal 10%."
+},
+"Magical Damage Healing II": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Magic hit: chance heal 25%."
+},
+"Magleon": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Long-range physical: more damage with distance (max +50%)."
+},
+"Mana Counter": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Counter: recover 20 MP."
+},
+"Masquerade!": {
+"sc": "1",
+"kind": "passive",
+"ids": [
+"D81454"
+],
+"desc": "Battle start: random type."
+},
+"Meteor Rain": {
+"sc": "4",
+"kind": "MAG",
+"ids": [],
+"desc": "Fire attack all enemies."
+},
+"Metis": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"B30300"
+],
+"desc": "One ally MND +20%."
+},
+"Metis Phaser": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B30300"
+],
+"desc": "All allies MND +20%."
+},
+"Mimicry [Beast]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Beast type."
+},
+"Mimicry [Bird]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Bird type."
+},
+"Mimicry [Creature]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Creature type."
+},
+"Mimicry [Dragon]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Dragon type."
+},
+"Mimicry [Fish]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Fish type."
+},
+"Mimicry [God]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add God type."
+},
+"Mimicry [Insect]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Insect type."
+},
+"Mimicry [Knight]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Knight type."
+},
+"Mimicry [Machine]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Machine type."
+},
+"Mimicry [Sniper]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Sniper type."
+},
+"Mimicry [Soldier]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Soldier type."
+},
+"Mimicry [Spirit]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Spirit type."
+},
+"Mimicry [Undead]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Undead type."
+},
+"Moonlight": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Max HP: INT +20%."
+},
+"Mysterial Power: Defense": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "God type: gives Faith allies physical taken -10%."
+},
+"Naked Mind": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "No armor: MND +20%."
+},
+"Netherworld Nature": {
+"sc": "9",
+"kind": "passive",
+"ids": [
+"B30000",
+"B30200",
+"B30400"
+],
+"desc": "When revived: STR/INT +30%, crit +15%."
+},
+"No-Attribute Attack Raise II": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "No-attribute attack +30%."
+},
+"No-attribute High Drive": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "No-attribute physical/Special +30%."
+},
+"One-Blade Breaker": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "One weapon: physical Break +100%."
+},
+"Order of the Black Knights": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "2+ allies with it: skill cap +1000..."
+},
+"Orgone Up III": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "STR/INT +8%."
+},
+"Patience": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: DEF +20%."
+},
+"Patience II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: DEF +30%."
+},
+"Phase Change": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attack damage based on INT."
+},
+"Physical Damage Healing": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Physical hit: chance heal 10%."
+},
+"Physical Damage Healing II": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Physical hit: chance heal 25%."
+},
+"Piercing": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Physical attacks may greatly reduce enemy defenses."
+},
+"Pinky Swear": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Exactly one other ally with it: damage taken -10%."
+},
+"Plant Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Plant."
+},
+"Plant Saber": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Plant +10%/cap +5000."
+},
+"Plant Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Plant -10%."
+},
+"Poison Cloud": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Dark wide area + Poison."
+},
+"Poison Counter": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Counter may Poison."
+},
+"Poison Finesse": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Physical cap +3000 vs poisoned."
+},
+"Poison Nil": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Nullifies Poison."
+},
+"Poison Power": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Physical vs poisoned +30%."
+},
+"Poison Research": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may Poison."
+},
+"Pose of Glory": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "On kill: SCT 5 s."
+},
+"Pose of Victory": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "On kill: HP 10%."
+},
+"Power Circulation": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30000",
+"B30100"
+],
+"desc": "On Special: Brave + Fort."
+},
+"Power Heal": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Healing from active skills up by STR."
+},
+"Pride": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Max HP: STR +20%."
+},
+"Protection": {
+"sc": "1",
+"kind": "MAG",
+"ids": [
+"B50401"
+],
+"desc": "One ally physical taken -20%."
+},
+"Proud Force": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Crits recover HP."
+},
+"Quick Trigger": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Battle start: +1 skill stock."
+},
+"Radiant Wave Surger": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Fire skills: closer = more damage (+25%, cap +2000)."
+},
+"Rapid Recovery": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Faster ailment recovery."
+},
+"Reincarnation": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Battle start: revive at 50% (once per quest)."
+},
+"Reinforce": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Special gauge full: INT +30%."
+},
+"Resist Darkness": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B30604"
+],
+"desc": "All allies Blind resistance +1."
+},
+"Resist Virus": {
+"sc": "7",
+"kind": "MAG",
+"ids": [
+"B30603"
+],
+"desc": "All allies Illness resistance +1."
+},
+"Resolve Up": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "DEF/MND +3%."
+},
+"Resolve Up II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "DEF/MND +5%."
+},
+"Resolve Up III": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "DEF/MND +8%."
+},
+"Resonance Barrier": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Exactly one other ally with it: physical taken -10%."
+},
+"Revenge Virus": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Illness to enemy that kills unit."
+},
+"Rising Brave": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "STR grows to +20% (per wave)."
+},
+"Robe Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Robe: MND +7%, magic +5%."
+},
+"Robe Boost +": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Robe: magic +10%, physical taken -10%."
+},
+"Robe Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Robes."
+},
+"Robe High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Robe: MND +20%, magic +10%."
+},
+"Robe High Boost +": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Robe: magic +20%, physical taken -20%."
+},
+"Royal Armor": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Chance to nullify crits taken."
+},
+"Runner's High": {
+"sc": "2",
+"kind": "passive",
+"ids": [
+"B50218"
+],
+"desc": "Moving: skill damage up to +100% (ends on skill)."
+},
+"STR Down Evasion": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Chance to nullify STR down debuffs."
+},
+"Savage Strike": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Lower accuracy, physical +50%."
+},
+"Shadow Chance": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Dark vs fainted/Break +20%."
+},
+"Shadow Chance II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Dark vs fainted/Break +20%, cap +3000."
+},
+"Shadow Ensemble": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "2+ allies with it: Dark +10..30%."
+},
+"Shadow Raid": {
+"sc": "3",
+"kind": "passive",
+"ids": [
+"B50410"
+],
+"desc": "Battle start: Dark attack +20% buff."
+},
+"Shadow Rush": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Dark physical cap +2000."
+},
+"Shadow Rush II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Dark physical cap +4000."
+},
+"Shaker": {
+"sc": "3",
+"kind": "MAG",
+"ids": [
+"D30450"
+],
+"desc": "One enemy crit rate -15%."
+},
+"Sharp Eyes": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Attack skills use 3% max MP for damage +50%."
+},
+"Silence Nil": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Nullifies Silence."
+},
+"Silence Research": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may Silence."
+},
+"Silence Resist": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Silence resistance."
+},
+"Skald": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Near death: casting speed +20%."
+},
+"Skill 1 Breakthrough": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Skill 1 cap +2000 (one weapon +4000)."
+},
+"Skill 1 Breakthrough II": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Skill 1 cap +3000 (one weapon +6000)."
+},
+"Skill 2 Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Skill 2: SCT -10%, damage +20%, cap +2000."
+},
+"Skill 2 Breakthrough II": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Skill 2 cap +3000 (one weapon +6000)."
+},
+"Skill 3 Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Skill 3: SCT -10%, damage +20%, cap +2000."
+},
+"Skill Charge 1": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Battle start: Skill 1 SCT +20 s."
+},
+"Skill Charge 2": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Battle start: Skill 2 SCT +20 s."
+},
+"Skill Charge 3": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Battle start: Skill 3 SCT +20 s."
+},
+"Sky High": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Vs airborne +20%."
+},
+"Sky Lord": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Physical vs airborne up to +50%."
+},
+"Sky Shield II": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Airborne: physical taken -20%."
+},
+"Slow": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"D31050"
+],
+"desc": "One enemy movement down."
+},
+"Sniper Buster": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special/Counter anti-Sniper."
+},
+"Sniper Geyser": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Sniper."
+},
+"Sniper Saber": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Sniper +10%/cap +5000."
+},
+"Sniper Shield": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Sniper -10%."
+},
+"Sniper Slayer": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Sniper."
+},
+"Soldier Geyser": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Soldier."
+},
+"Soldier Killer": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Soldier."
+},
+"Soldier Saber": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Soldier +10%/cap +5000."
+},
+"Soldier Shield": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Soldier -10%."
+},
+"Soldier Slayer": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Soldier."
+},
+"Solid Counter": {
+"sc": "1",
+"kind": "passive",
+"ids": [],
+"desc": "During Counter: no faint."
+},
+"Sorcerer Saber": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Sorcerer +10%/cap +5000."
+},
+"Sorcerer Shield II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Sorcerer -20%."
+},
+"Sorcerer's Mindset": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Staff AND Robe: staff INT and robe MND +50%."
+},
+"Sorcery Awaken": {
+"sc": "9",
+"kind": "passive",
+"ids": [
+"B30200",
+"B30100",
+"B30300",
+"B31000"
+],
+"desc": "Close to death: big heal, INT/DEF/MND +50% (once per wave)."
+},
+"Spear Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Spears."
+},
+"Spear Giga Boost": {
+"sc": "15",
+"kind": "passive",
+"ids": [],
+"desc": "Spear: physical +15%, cap +5000, physical taken -15%."
+},
+"Spear High Boost": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Spear: physical +15%, physical taken -15%."
+},
+"Special Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Special +20%."
+},
+"Special Boost II": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Special +30%."
+},
+"Special Breakthrough II": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Special cap +5000."
+},
+"Special Shield": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Enemy Special damage -10%."
+},
+"Special Shield II": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Enemy Special damage -30%."
+},
+"Speed Phaser": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B31000"
+],
+"desc": "All allies movement speed."
+},
+"Spirit Breath": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "When healed by active skill: SCT +3 s."
+},
+"Spirit Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Spirit."
+},
+"Spirit Riot": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D21350"
+],
+"desc": "Periodic damage + halve enemy healing."
+},
+"Spirit Saber": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Spirit +10%/cap +5000."
+},
+"Staff Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Staff: attack magic +10%."
+},
+"Staff High Boost": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Staff: physical +10%, magic +20%."
+},
+"Star Heal": {
+"sc": "4",
+"kind": "MAG",
+"ids": [],
+"desc": "Heal one ally."
+},
+"Steel Guard": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "With Guard: less damage while guarding."
+},
+"Stock Skill 1": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Skill 1 max stock +1."
+},
+"Stock Skill 2": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Skill 2 max stock +1."
+},
+"Stone Armor": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B50431"
+],
+"desc": "Continuous Stone Wall on unit."
+},
+"Stone Chance": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Earth vs fainted/Break +20%."
+},
+"Stone Rush": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Earth physical cap +2000."
+},
+"Stone Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Stone -10%."
+},
+"Stone Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Stone."
+},
+"Strong Remedy": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "With ailment: MP regen + skill recovery."
+},
+"Stun Nil": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Nullifies Stun."
+},
+"Stun Resist": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Stun resistance."
+},
+"Surprise Attack": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "From behind +50%."
+},
+"Sword Giga Boost": {
+"sc": "15",
+"kind": "passive",
+"ids": [],
+"desc": "Sword: physical +30%, cap +5000."
+},
+"Sword High Boost": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Sword: physical +30%."
+},
+"Sword Mega Boost": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Sword: physical +30%, cap +2000."
+},
+"Swordman's Mindset": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Sword AND Clothes: sword STR +50%, clothes DEF/MND +30%."
+},
+"Terror Jail": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from enemies with ailments -10%."
+},
+"Terror Melth": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Vs enemies with ailment +20%."
+},
+"Terror Melth II": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Vs enemies with ailment +30%."
+},
+"Terror Melth III": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Vs enemies with ailment +30%, cap +2000."
+},
+"Thaumaturgy Ring": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Physical damage up by INT."
+},
+"Thaumaturgy Ring +": {
+"sc": "15",
+"kind": "passive",
+"ids": [],
+"desc": "Physical damage greatly up by INT."
+},
+"The Seven Deadly Sins Captain": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Captain + 2 Members: big bonus."
+},
+"The Seven Deadly Sins Member": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Needs exactly one Captain ally: phys/magic +20%."
+},
+"Thunder Attack Raise II": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder attack +30%."
+},
+"Thunder Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder magic +10%."
+},
+"Thunder Chance": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder vs fainted/Break +20%."
+},
+"Thunder Circle": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D10103"
+],
+"desc": "Thunder damage over time + lower Earth resistance."
+},
+"Thunder Drive": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder physical/Special +10%."
+},
+"Thunder Enhance": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder attack +10%, skill damage +15%."
+},
+"Thunder Ensemble": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "2+ allies with it: Thunder +10..30%."
+},
+"Thunder High Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder magic +30%."
+},
+"Thunder High Drive": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder physical/Special +30%."
+},
+"Thunder Mega Drive": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder physical/Special +30%, cap +2000."
+},
+"Thunder Raid": {
+"sc": "3",
+"kind": "passive",
+"ids": [
+"B50408"
+],
+"desc": "Battle start: Thunder attack +20% buff."
+},
+"Thunder Rush": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Thunder physical cap +2000."
+},
+"Thunder Shield II": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder damage taken -20%."
+},
+"Thunder WP Breakthrough": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder weakness cap +1000 (one weapon +2000)."
+},
+"Tornado Storm": {
+"sc": "4",
+"kind": "MAG",
+"ids": [],
+"desc": "Earth attack wide area."
+},
+"Torrent of Irresistible Force": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Attack skills use 15% max HP: cap +5000 (+5000 more one weapon)."
+},
+"Tranquility": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: MND +20%."
+},
+"Twin Dragons": {
+"sc": "11",
+"kind": "passive",
+"ids": [
+"B30400",
+"B31401"
+],
+"desc": "Battle start: crit +15% buff and Break +50% buff (until KO)."
+},
+"Twin Wield Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Two weapons of the same type: physical +5%, cap +1000."
+},
+"Twin Wield Boost II": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Two weapons of the same type: physical +10%, cap +2000."
+},
+"Two-Handed Bow": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Only one bow: physical +20%, crit +10%, cap +5000."
+},
+"Two-Handed Claw": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Only one claw: physical +20%, crit +10%, cap +5000."
+},
+"Two-Handed Hammer": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Only one hammer: physical +20%, crit +10%, cap +5000."
+},
+"Two-Handed Hammer Boost": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Only one hammer: physical/Special +10%, cap +3000."
+},
+"Two-Handed Spear": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Only one spear: physical +20%, crit +10%, cap +5000."
+},
+"Two-Handed Spear Boost": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Only one spear: physical/Special +10%, cap +3000."
+},
+"Two-Handed Sword": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Only one sword: physical +20%, crit +10%, cap +5000."
+},
+"Two-Handed Sword Boost": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Only one sword: physical/Special +10%, cap +3000."
+},
+"Unclad Brain": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "No armor: INT +20%."
+},
+"Unclad Power": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "No armor: STR +20%."
+},
+"Undead Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Undead."
+},
+"Undead Saber": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Physical/Special vs Undead +10%/cap +5000."
+},
+"Undead Shield": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from Undead -10%."
+},
+"Venomous Rainfall": {
+"sc": "8",
+"kind": "MAG",
+"ids": [],
+"desc": "Dark attack all enemies + Poison."
+},
+"Vigilance": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "With Guard: guard chance up."
+},
+"Vitality": {
+"sc": "1",
+"kind": "MAG",
+"ids": [
+"B30500"
+],
+"desc": "One ally max HP +1000 + heal."
+},
+"Vitality Phaser": {
+"sc": "4",
+"kind": "MAG",
+"ids": [
+"B30500"
+],
+"desc": "All allies max HP +1000 + heal."
+},
+"Whereabouts of Light": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B82606"
+],
+"desc": "Battle start: highest STR ally physical cap +5000 for 90 s."
+},
+"Wisdom's Protection": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Battle start: 5% of INT to DEF and MND."
+},
+"Wrath": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Ally KO: unit gets Rage."
+},
+"Allure": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Enemy attention +1.",
+"new": true
+},
+"Anti- Type Boost": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Anti-type effect damage +50%.",
+"new": true
+},
+"Armor Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Armor.",
+"new": true
+},
+"Astral Ray": {
+"sc": "3",
+"kind": "MAG",
+"ids": [],
+"desc": "Light attack medium area.",
+"new": true
+},
+"Attack Up": {
+"sc": "1",
+"kind": "passive",
+"ids": [],
+"desc": "STR +2%.",
+"new": true
+},
+"Attack Up MAX": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "STR +15%.",
+"new": true
+},
+"Aura": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"B30200"
+],
+"desc": "One ally INT +20%.",
+"new": true
+},
+"Auto Haste": {
+"sc": "11",
+"kind": "passive",
+"ids": [
+"B21000"
+],
+"desc": "Continuous Haste (SCT).",
+"new": true
+},
+"Auto Magic Barrier": {
+"sc": "7",
+"kind": "passive",
+"ids": [
+"B50402"
+],
+"desc": "Continuous Magic Barrier.",
+"new": true
+},
+"Axe Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Axe: physical +10%.",
+"new": true
+},
+"Axe Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Axes.",
+"new": true
+},
+"Beast Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Beast.",
+"new": true
+},
+"Beast Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Beast.",
+"new": true
+},
+"Blazer": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"D30050"
+],
+"desc": "One enemy STR -20%.",
+"new": true
+},
+"Blessed Speed": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Movement speed up.",
+"new": true
+},
+"Break Flurry": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: Break +30%.",
+"new": true
+},
+"Burning Strike": {
+"sc": "2",
+"kind": "MAG",
+"ids": [],
+"desc": "Fire medium area, anti-Plant.",
+"new": true
+},
+"Celestial Mass": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Physical hit: use 3 MP to halve damage.",
+"new": true
+},
+"Chance Drive": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Vs fainted/Break +20%.",
+"new": true
+},
+"Claw Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Claws.",
+"new": true
+},
+"Cloak of Majesty": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from non-boss -10%.",
+"new": true
+},
+"Clothes Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Clothes.",
+"new": true
+},
+"Combo Master II": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "50+ combo: damage +30%.",
+"new": true
+},
+"Concentration": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Shorter faint.",
+"new": true
+},
+"Counter Shield II": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Counter damage taken -20%.",
+"new": true
+},
+"Creature Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Creature.",
+"new": true
+},
+"Crimson Flare": {
+"sc": "7",
+"kind": "MAG",
+"ids": [],
+"desc": "Powerful Fire all enemies.",
+"new": true
+},
+"Critical": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"B30400"
+],
+"desc": "One ally crit +15%.",
+"new": true
+},
+"Critical Phaser": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B30400"
+],
+"desc": "All allies crit +15%.",
+"new": true
+},
+"Critical Up II": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Crit rate +5%.",
+"new": true
+},
+"Critical Up III": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Crit rate +8%.",
+"new": true
+},
+"Cure Blindness": {
+"sc": "1",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Blind one ally.",
+"new": true
+},
+"Cure Curse": {
+"sc": "2",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Curse one ally.",
+"new": true
+},
+"Cure Poison": {
+"sc": "1",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Poison one ally.",
+"new": true
+},
+"Cure Silence": {
+"sc": "2",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Silence one ally.",
+"new": true
+},
+"Cure Stun": {
+"sc": "3",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Stun one ally.",
+"new": true
+},
+"Cure Virus": {
+"sc": "3",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Illness one ally.",
+"new": true
+},
+"Curse": {
+"sc": "3",
+"kind": "MAG",
+"ids": [],
+"desc": "Chance to Curse one enemy.",
+"new": true
+},
+"Curse Nil": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Nullifies Curse.",
+"new": true
+},
+"Dark Attack Raise": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Dark attack +20%.",
+"new": true
+},
+"Dark Critical": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Dark MAGIC can crit.",
+"new": true
+},
+"Darkness": {
+"sc": "1",
+"kind": "MAG",
+"ids": [],
+"desc": "Chance to Blind one enemy.",
+"new": true
+},
+"Defense Up": {
+"sc": "1",
+"kind": "passive",
+"ids": [],
+"desc": "DEF +2%.",
+"new": true
+},
+"Defense Up MAX": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "DEF +15%.",
+"new": true
+},
+"Diamond Dust": {
+"sc": "7",
+"kind": "MAG",
+"ids": [],
+"desc": "Powerful Ice all enemies.",
+"new": true
+},
+"Drain": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"D30150"
+],
+"desc": "One enemy DEF -20%.",
+"new": true
+},
+"EXP Up": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "EXP +20%.",
+"new": true
+},
+"Earth Critical": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Earth MAGIC can crit.",
+"new": true
+},
+"Earth High Drive": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Earth physical/Special +30%.",
+"new": true
+},
+"Fast Grand Fort": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30100"
+],
+"desc": "Battle start: Grand Fort.",
+"new": true
+},
+"Fast Stone Wall": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B50431"
+],
+"desc": "Battle start: Stone Wall.",
+"new": true
+},
+"Fast Vacation": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30000",
+"B30200",
+"B50401",
+"B50402"
+],
+"desc": "Battle start: Brave, Aura, Protection, Magic Barrier.",
+"new": true
+},
+"Favored Sword": {
+"sc": "15",
+"kind": "passive",
+"ids": [],
+"desc": "One weapon: physical +30%, cap +10000.",
+"new": true
+},
+"Fire Attack Raise": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Fire attack +20%.",
+"new": true
+},
+"Fire Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Fire magic +10%.",
+"new": true
+},
+"Fire Critical": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Fire MAGIC can crit.",
+"new": true
+},
+"Fish Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Fish.",
+"new": true
+},
+"Fish Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Fish.",
+"new": true
+},
+"Flame Wall": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B50430"
+],
+"desc": "Earth damage to all allies -20%.",
+"new": true
+},
+"Fury": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Close to death: STR +20%.",
+"new": true
+},
+"Galaxy": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Light attack all enemies.",
+"new": true
+},
+"Giga Drain": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D30150"
+],
+"desc": "All enemies DEF -20%.",
+"new": true
+},
+"God Shield": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Damage from God -10%.",
+"new": true
+},
+"God Slayer": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-God.",
+"new": true
+},
+"Godly Body": {
+"sc": "4",
+"kind": "passive",
+"ids": [
+"B30601",
+"B30604",
+"B30606",
+"B30605",
+"B30602",
+"B30603"
+],
+"desc": "When an ailment is healed by an active skill: that resistance +1.",
+"new": true
+},
+"Grand Aura": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B30200"
+],
+"desc": "One ally INT +35%.",
+"new": true
+},
+"Grand Regeneration": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B20000"
+],
+"desc": "Medium regeneration all allies.",
+"new": true
+},
+"Guard": {
+"sc": "1",
+"kind": "passive",
+"ids": [],
+"desc": "Chance to guard automatically.",
+"new": true
+},
+"HP Up IV": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "HP +15%.",
+"new": true
+},
+"HP Up MAX": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "HP +20%.",
+"new": true
+},
+"Hammer Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Hammers.",
+"new": true
+},
+"Hammer High Boost": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Hammer: physical +25%, STR +10%.",
+"new": true
+},
+"Haste": {
+"sc": "3",
+"kind": "MAG",
+"ids": [
+"B21000"
+],
+"desc": "One ally skill recovery +25%.",
+"new": true
+},
+"Heal": {
+"sc": "1",
+"kind": "MAG",
+"ids": [],
+"desc": "Small heal one ally.",
+"new": true
+},
+"Heal Guard": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "With Guard: HP when guarding.",
+"new": true
+},
+"Healing Wind": {
+"sc": "3",
+"kind": "MAG",
+"ids": [],
+"desc": "Heal all allies.",
+"new": true
+},
+"High Level Magic Chant": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Casting speed +20% all magic.",
+"new": true
+},
+"High Vitality": {
+"sc": "3",
+"kind": "MAG",
+"ids": [
+"B30500"
+],
+"desc": "One ally max HP +2000 + heal.",
+"new": true
+},
+"Holy Aura": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Equipped weapon attack up.",
+"new": true
+},
+"Hydro Shell": {
+"sc": "7",
+"kind": "MAG",
+"ids": [
+"B50308"
+],
+"desc": "One ally magic taken -50% buff.",
+"new": true
+},
+"Ice Attack Raise": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Ice attack +20%.",
+"new": true
+},
+"Ice Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Ice magic +10%.",
+"new": true
+},
+"Ice Critical": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Ice MAGIC can crit.",
+"new": true
+},
+"Ice Javelin": {
+"sc": "2",
+"kind": "MAG",
+"ids": [],
+"desc": "Ice small area.",
+"new": true
+},
+"Illness Research": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may cause Illness.",
+"new": true
+},
+"Impact": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks may deal extra damage.",
+"new": true
+},
+"Insect Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Insect.",
+"new": true
+},
+"Insect Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Insect.",
+"new": true
+},
+"Knight Killer": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Knight.",
+"new": true
+},
+"Light Attack Raise II": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Light attack +30%.",
+"new": true
+},
+"Light Boost": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Light magic +10%.",
+"new": true
+},
+"Light Mega Drive": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Light physical/Special +30%, cap +2000.",
+"new": true
+},
+"Lostoma": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"D30250"
+],
+"desc": "One enemy INT -20%.",
+"new": true
+},
+"MP Up": {
+"sc": "1",
+"kind": "passive",
+"ids": [],
+"desc": "MP +5%.",
+"new": true
+},
+"MP Up MAX": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "MP +20%.",
+"new": true
+},
+"MaCure Virus": {
+"sc": "6",
+"kind": "MAG",
+"ids": [],
+"desc": "Cure Illness all allies.",
+"new": true
+},
+"Machine Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Machine.",
+"new": true
+},
+"Magic Barrier": {
+"sc": "1",
+"kind": "MAG",
+"ids": [
+"B50402"
+],
+"desc": "One ally magic taken -20%.",
+"new": true
+},
+"Magic Defense Up": {
+"sc": "1",
+"kind": "passive",
+"ids": [],
+"desc": "MND +2%.",
+"new": true
+},
+"Magic Up": {
+"sc": "1",
+"kind": "passive",
+"ids": [],
+"desc": "INT +2%.",
+"new": true
+},
+"Magic Up IV": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "INT +12%.",
+"new": true
+},
+"Magic Up MAX": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "INT +15%.",
+"new": true
+},
+"Magleon Shield": {
+"sc": "10",
+"kind": "passive",
+"ids": [],
+"desc": "Ranged physical taken: less with distance (max -30%).",
+"new": true
+},
+"Mimicry [Plant]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Plant type.",
+"new": true
+},
+"Mimicry [Stone]": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Add Stone type.",
+"new": true
+},
+"Nemesis": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"D30350"
+],
+"desc": "One enemy MND -20%.",
+"new": true
+},
+"No-Attribute Attack Raise": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "No-attribute attack +20%.",
+"new": true
+},
+"No-Attribute Shield II": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "No-attribute damage taken -20%.",
+"new": true
+},
+"No-Attribute Wall": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"B50427"
+],
+"desc": "No-attribute damage to all allies -20%.",
+"new": true
+},
+"Physical Weak Point Boost": {
+"sc": "7",
+"kind": "passive",
+"ids": [],
+"desc": "Physical weakness hit +30%.",
+"new": true
+},
+"Pirate's Feast": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Recover all SCT at end of battle.",
+"new": true
+},
+"Plant Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Plant.",
+"new": true
+},
+"Plant Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Plant.",
+"new": true
+},
+"Poison Resist": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Poison resistance.",
+"new": true
+},
+"Pose of Honor": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "On kill: MP 5%.",
+"new": true
+},
+"Recast": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"B31200"
+],
+"desc": "One ally casting speed +30%.",
+"new": true
+},
+"Regenerate": {
+"sc": "2",
+"kind": "MAG",
+"ids": [
+"B20000"
+],
+"desc": "Small regeneration one ally.",
+"new": true
+},
+"Resurrection": {
+"sc": "5",
+"kind": "MAG",
+"ids": [],
+"desc": "Revive an ally.",
+"new": true
+},
+"Revenge Aura": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30200"
+],
+"desc": "When hit: chance INT up.",
+"new": true
+},
+"Revenge Brave": {
+"sc": "5",
+"kind": "passive",
+"ids": [
+"B30000"
+],
+"desc": "When hit: chance STR up.",
+"new": true
+},
+"Rock Disaster": {
+"sc": "2",
+"kind": "MAG",
+"ids": [],
+"desc": "Earth medium area.",
+"new": true
+},
+"Shadow Circle": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D10105"
+],
+"desc": "Dark damage over time + lower Light resistance.",
+"new": true
+},
+"Shadow Gravity": {
+"sc": "3",
+"kind": "MAG",
+"ids": [],
+"desc": "Dark medium area.",
+"new": true
+},
+"Shadow Wall": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B50432"
+],
+"desc": "Light damage to all allies -20%.",
+"new": true
+},
+"Shining Zok": {
+"sc": "8",
+"kind": "MAG",
+"ids": [],
+"desc": "Powerful Light all enemies.",
+"new": true
+},
+"Shockwave": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Physical may nullify enemy guard.",
+"new": true
+},
+"Silence": {
+"sc": "3",
+"kind": "MAG",
+"ids": [],
+"desc": "Chance to Silence one enemy.",
+"new": true
+},
+"Sniper Killer": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Sniper.",
+"new": true
+},
+"Sorcerer Killer": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Sorcerer.",
+"new": true
+},
+"Sorcerer Slayer": {
+"sc": "9",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Sorcerer.",
+"new": true
+},
+"Soul Spark": {
+"sc": "10",
+"kind": "MAG",
+"ids": [],
+"desc": "Sacrifice self: powerful Light all enemies.",
+"new": true
+},
+"Spear Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Spear: physical +5%, physical taken -5%.",
+"new": true
+},
+"Speed": {
+"sc": "1",
+"kind": "MAG",
+"ids": [
+"B31000"
+],
+"desc": "One ally movement speed.",
+"new": true
+},
+"Spell Guard": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "With Guard: may guard magic.",
+"new": true
+},
+"Spell Linkage": {
+"sc": "5",
+"kind": "passive",
+"ids": [],
+"desc": "Magic +4% per repeat of attack magic (max +20%).",
+"new": true
+},
+"Spirit Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Spirit.",
+"new": true
+},
+"Staff Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Staffs.",
+"new": true
+},
+"Stardust Heal": {
+"sc": "6",
+"kind": "MAG",
+"ids": [],
+"desc": "Moderate heal all allies.",
+"new": true
+},
+"Stone Geyser": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Magic anti-Stone.",
+"new": true
+},
+"Stone Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Stone.",
+"new": true
+},
+"Stone Wall": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B50431"
+],
+"desc": "Thunder damage to all allies -20%.",
+"new": true
+},
+"Sword Boost": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Sword: physical +10%.",
+"new": true
+},
+"Sword Equip": {
+"sc": "2",
+"kind": "passive",
+"ids": [],
+"desc": "Allows Swords.",
+"new": true
+},
+"Thunder Attack Raise": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder attack +20%.",
+"new": true
+},
+"Thunder Chance II": {
+"sc": "4",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder vs fainted/Break +20%, cap +3000.",
+"new": true
+},
+"Thunder Critical": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Thunder MAGIC can crit.",
+"new": true
+},
+"Thunder Wall": {
+"sc": "5",
+"kind": "MAG",
+"ids": [
+"B50429"
+],
+"desc": "Ice damage to all allies -20%.",
+"new": true
+},
+"Thunderbolt": {
+"sc": "2",
+"kind": "MAG",
+"ids": [],
+"desc": "Thunder medium area.",
+"new": true
+},
+"Triple Impact": {
+"sc": "11",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks extra damage x2.",
+"new": true
+},
+"Two-Handed Axe": {
+"sc": "12",
+"kind": "passive",
+"ids": [],
+"desc": "Only one axe: physical +20%, crit +10%, cap +5000.",
+"new": true
+},
+"Two-handed Claw Boost": {
+"sc": "6",
+"kind": "passive",
+"ids": [],
+"desc": "Only one claw: physical/Special +10%, cap +3000.",
+"new": true
+},
+"Undead Killer": {
+"sc": "3",
+"kind": "passive",
+"ids": [],
+"desc": "Regular attacks anti-Undead.",
+"new": true
+},
+"Undead Slayer": {
+"sc": "8",
+"kind": "passive",
+"ids": [],
+"desc": "Physical anti-Undead.",
+"new": true
+},
+"Valza Riser": {
+"sc": "7",
+"kind": "MAG",
+"ids": [],
+"desc": "Powerful Thunder all enemies.",
+"new": true
+},
+"Weak": {
+"sc": "3",
+"kind": "MAG",
+"ids": [
+"D30750"
+],
+"desc": "One enemy all attribute resistances down.",
+"new": true
+},
+"Wind Circle": {
+"sc": "6",
+"kind": "MAG",
+"ids": [
+"D10102"
+],
+"desc": "Earth damage over time + lower Fire resistance.",
+"new": true
+}
+}

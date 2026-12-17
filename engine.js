@@ -117,7 +117,7 @@
   function scoreItem(U, it, ctx) {
     let s = itemStats(it, ctx.mode) + tagScore(it[11], ctx);
     if (it[7] === U.n) s += 25;
-    if (it[2] === 'weapon' && U.wp && it[3] === U.wp) s += 30;
+    if (it[2] === 'weapon' && U.wp) s += it[3] === U.wp ? 30 : -15;
     if (it[5] && it[2] === 'weapon' && ctx.els.length && !ctx.els.includes(it[5]) && !U.wel) s -= 3;
     return s;
   }
@@ -139,7 +139,30 @@
     if (mode === 'HYB') return /damage|STR|INT|critical|SCT|skill/i.test(d) && !/heal|recovery|magic casting/i.test(d);
     return /physical|STR|skill|Skill|Special|critical|SCT|damage/i.test(d) && !/magic|INT|heal|recovery/i.test(d);
   }
-  function val(sk) { const m = sk[8].match(/\+(\d+)%/); return (m ? +m[1] : 5) / Math.max(1, sk[1]); }
+  const COND_RE = /when|while|at max|close to death|near death|if |after|for each|chance|defeating|is full|stack/i;
+  function val(sk) { const m = sk[8].match(/\+(\d+)%/); const v = (m ? +m[1] : 5) / Math.max(1, sk[1]); return COND_RE.test(sk[8]) ? v * 0.5 : v; }
+  // ---------- por qué: texto corto con lo que más aporta ----------
+  const CL = { mg: 'magia', ma: 'magia de ataque', mh: 'curación', ms: 'magia de apoyo', mns: 'magia no acumulable', sk: 'técnicas', sp: 'especial', ph: 'daño físico', rg: 'ataque normal', ct: 'contraataque' };
+  const CODE = { dmg: 'daño', cap: 'tope de daño', crit: 'crítico', cdmg: 'daño crítico', wk: 'daño a debilidad', heal: 'curación', healcap: 'tope de curación', cast: 'lanzamiento', sct: 'recarga de técnicas', gauge: 'barra del especial', tk: 'daño recibido', brk: 'break', str: 'STR', int: 'INT', def: 'DEF', mnd: 'MND', hp: 'HP', mp: 'MP', rev: 'revive', guard: 'guardia', attn: 'atención', idef: 'ignora DEF' };
+  const ELN = { Fire: 'fuego', Ice: 'hielo', Earth: 'tierra', Thunder: 'rayo', Light: 'luz', Dark: 'oscuridad', None: 'sin atributo' };
+  function tagText(t) {
+    const [code, conds, pct, flat] = t;
+    const types = conds.map(c => CL[c]).filter(Boolean).join('/');
+    const el = conds.filter(c => c.startsWith('e:')).map(c => ELN[c.slice(2)]).join('/');
+    const who = [types, el && 'de ' + el].filter(Boolean).join(' ');
+    const name = code === 'dmg' ? (types ? types : 'daño') + (el ? ' de ' + el : '') : (CODE[code] || code) + (who ? ' (' + who + ')' : '');
+    const v = pct ? (pct > 0 ? '+' : '') + pct + '%' : flat ? '+' + Math.round(flat).toLocaleString('es') : '';
+    return (name + ' ' + v).trim() + (conds.includes('x') ? ' (con condición)' : '');
+  }
+  function whyTags(tags, ctx) {
+    return tags.map(t => [tagScore([t], ctx), t]).filter(x => x[0] > 0.5).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => tagText(x[1])).join(' · ');
+  }
+  const MAINST = { MAG: [4, 'INT'], HEAL: [5, 'MND'], SUPPORT: [5, 'MND'], TANK: [3, 'DEF'], HYB: [4, 'INT'] };
+  function whyItem(it, ctx) {
+    const [k, n] = MAINST[ctx.mode] || [2, 'STR'];
+    const st = it[6][k] ? n + ' ' + it[6][k] : '';
+    return [st, whyTags(it[11], ctx)].filter(Boolean).join(' · ');
+  }
 
   // ---------- armado ----------
   function build(db, unitName, mode, own, opts) {
@@ -153,32 +176,102 @@
     let els = opts.el ? [opts.el] : U.els.slice();
     const base = { mode, dmg, race: U.race, els, wtypes: [], atype: null, shape: 'one' };
 
-    // arma principal
+    // ---------- equipo y arca (se eligen juntos; con sustitutos) ----------
+    const lock = opts.lock || {};
+    const byId = id => db.itemBy.get(id);
     const weapons = ownItems.filter(it => it[2] === 'weapon');
-    const rank = (arr, ctxf) => arr.map(it => [scoreItem(U, it, ctxf(it)), it]).sort((a, b) => b[0] - a[0]);
-    const wr = rank(weapons, it => ({ ...base, wtypes: [it[3]], shape: 'one' }));
-    const w1 = wr.length ? wr[0][1] : null;
-    if (!w1) warn.push('No marcaste ningún arma que este personaje pueda usar.');
-    if (!opts.el && w1 && U.wel && w1[5] && !els.includes(w1[5])) els.push(w1[5]);
-    // segundo espacio: armadura o segunda arma
     const attire = ownItems.filter(it => it[2] === 'attire');
-    const wt1 = w1 ? [w1[3]] : [];
-    const ar = rank(attire, it => ({ ...base, els, wtypes: wt1, atype: it[3], shape: 'one' }));
-    let armor = ar.length ? ar[0] : null, w2 = null;
-    const dualOk = U.dw && !U.one && !['TANK', 'HEAL', 'SUPPORT', 'MAG', 'BREAK'].includes(mode);
-    if (dualOk && w1) {
-      const w2r = rank(weapons.filter(it => it !== w1), it => ({ ...base, els, wtypes: [w1[3], it[3]], shape: 'two' }));
-      if (w2r.length && (!armor || w2r[0][0] > armor[0] * 1.1)) { w2 = w2r[0][1]; armor = null; }
-    }
-    if (!w2 && !armor) warn.push('No marcaste armadura, ropa ni túnica que pueda usar.');
-    const armorIt = armor ? armor[1] : null;
-    const ctx = { ...base, els, wtypes: [w1, w2].filter(Boolean).map(it => it[3]), atype: armorIt ? armorIt[3] : null, shape: w2 ? 'two' : 'one' };
-    const accs = rank(ownItems.filter(it => it[2] === 'accessory'), () => ctx).slice(0, 2).map(x => x[1]);
-    if (accs.length < 2) warn.push('Marcá más accesorios: la build usa dos.');
+    const accsAll = ownItems.filter(it => it[2] === 'accessory');
     const ownArks = db.arks.filter(a => own.arks.has(a[0]));
-    const arkR = ownArks.map(a => [tagScore(a[4], ctx) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0), a]).sort((x, y) => y[0] - x[0]);
-    const ark = arkR.length ? arkR[0][1] : null;
+    const rank = (arr, ctxf) => arr.map(it => [scoreItem(U, it, ctxf(it)), it]).sort((a, b) => b[0] - a[0]);
+    const arkScore = (a, c) => tagScore(a[4], c) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0);
+    const dualOk = U.dw && !U.one && !['TANK', 'HEAL', 'SUPPORT', 'MAG', 'BREAK'].includes(mode);
+    // arma un juego completo con un tipo de arma / armadura pedido (para probar arcas que piden equipo)
+    function gearSet(wantW, wantA) {
+      const ws = wantW ? weapons.filter(it => it[3] === wantW) : weapons;
+      const wr = rank(ws.length ? ws : weapons, it => ({ ...base, wtypes: [it[3]], shape: 'one' }));
+      let w1 = lock.w1 ? byId(lock.w1) : (wr.length ? wr[0][1] : null);
+      const els2 = els.slice(); if (!opts.el && w1 && U.wel && w1[5] && !els2.includes(w1[5])) els2.push(w1[5]);
+      const at = wantA ? attire.filter(it => it[3] === wantA) : attire;
+      const ar = rank(at.length ? at : attire, it => ({ ...base, els: els2, wtypes: w1 ? [w1[3]] : [], atype: it[3], shape: 'one' }));
+      let armor = lock.armor ? byId(lock.armor) : (ar.length ? ar[0][1] : null), w2 = null;
+      const sOne = (w1 ? scoreItem(U, w1, { ...base, els: els2, wtypes: [w1[3]], atype: armor && armor[3], shape: 'one' }) : 0) + (armor ? scoreItem(U, armor, { ...base, els: els2, wtypes: w1 ? [w1[3]] : [], atype: armor[3], shape: 'one' }) : 0);
+      if (lock.w2 && lock.w2 !== 'none') { w2 = byId(lock.w2); armor = null; }
+      else if (dualOk && w1 && !lock.armor && lock.w2 !== 'none' && !wantA) {
+        // dos armas: se pierde la armadura y los bonos de "una sola arma"; se compara el juego completo
+        const w2r = rank(weapons.filter(it => it !== w1), it => ({ ...base, els: els2, wtypes: [w1[3], it[3]], shape: 'two' }));
+        if (w2r.length) {
+          const sTwo = scoreItem(U, w1, { ...base, els: els2, wtypes: [w1[3], w2r[0][1][3]], shape: 'two' }) + w2r[0][0];
+          if (sTwo > sOne * 1.15) { w2 = w2r[0][1]; armor = null; }
+        }
+      }
+      const c = { ...base, els: els2, wtypes: [w1, w2].filter(Boolean).map(it => it[3]), atype: armor ? armor[3] : null, shape: w2 ? 'two' : 'one' };
+      const accR = rank(accsAll, () => c);
+      let accs = accR.slice(0, 2).map(x => x[1]);
+      if (lock.acc) accs = lock.acc.map(byId).filter(Boolean).concat(accs.filter(a => !lock.acc.includes(a[0]))).slice(0, 2);
+      const total = [w1, w2, armor, ...accs].filter(Boolean).reduce((t, it) => t + scoreItem(U, it, c), 0);
+      return { w1, w2, armor, accs, ctx: c, els: els2, total };
+    }
+    let G = gearSet(), ark = null;
+    if (lock.ark) ark = ownArks.find(a => a[0] === lock.ark) || null;
+    else if (ownArks.length) {
+      // arca + equipo juntos: las mejores arcas se prueban con el equipo que piden (bastón, túnica...)
+      const top = ownArks.map(a => [arkScore(a, G.ctx), a]).sort((x, y) => y[0] - x[0]);
+      let best = [top[0][0] + G.total, top[0][1], G];
+      const free = ownArks.map(a => [tagScore(a[4].map(t => [t[0], t[1].filter(c => !/^[wa]:/.test(c)), t[2], t[3]]), G.ctx), a]).sort((x, y) => y[0] - x[0]).slice(0, 6);
+      for (const [, a] of free) {
+        const wn = (a[4].flatMap(t => t[1]).find(c => c.startsWith('w:')) || '').slice(2);
+        const an = (a[4].flatMap(t => t[1]).find(c => c.startsWith('a:')) || '').slice(2);
+        if (!wn && !an) continue;
+        if ((wn && !U.eq.includes(wn) && !U.iw) || (an && !U.eq.includes(an))) continue;
+        const g2 = gearSet(wn || null, an || null);
+        const sc = arkScore(a, g2.ctx) + g2.total;
+        if (sc > best[0]) best = [sc, a, g2];
+      }
+      ark = best[1]; G = best[2];
+    }
+    const { w1, w2, accs } = G; const armor = G.armor;
+    els = G.els;
+    const ctx = G.ctx;
+    if (!w1) warn.push('No marcaste ningún arma que este personaje pueda usar.');
+    if (!w2 && !armor) warn.push('No marcaste armadura, ropa ni túnica que pueda usar.');
+    if (accs.length < 2) warn.push('Marcá más accesorios: la build usa dos.');
     if (!ark) warn.push('No marcaste ninguna arca.');
+    const armorIt = armor;
+    // sustitutos: las siguientes mejores opciones de cada espacio, con cuánto rinden comparadas
+    const pct = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+    function alts(list, chosen, cf, n) {
+      const r = rank(list.filter(it => !chosen.includes(it)), cf).slice(0, n || 3);
+      const ref = chosen[0] ? scoreItem(U, chosen[0], cf(chosen[0])) : 0;
+      return r.map(([s, it]) => ({ id: it[0], name: it[1], r: it[4], pct: pct(s, ref), why: whyItem(it, cf(it)) }));
+    }
+    const subs = {
+      w1: w1 ? alts(weapons, [w1], it => ({ ...ctx, wtypes: [it[3]].concat(w2 ? [w2[3]] : []) })) : [],
+      w2: w2 ? alts(weapons, [w2, w1], it => ({ ...ctx, wtypes: [w1[3], it[3]] })) : [],
+      armor: armorIt ? alts(attire, [armorIt], it => ({ ...ctx, atype: it[3] })) : [],
+      acc: accs.length ? alts(accsAll, accs, () => ctx, 4) : [],
+      ark: ark ? ownArks.filter(a => a !== ark).map(a => [arkScore(a, ctx), a]).sort((x, y) => y[0] - x[0]).slice(0, 3).map(([s, a]) => ({ id: a[0], name: a[0], r: a[1], pct: pct(s, arkScore(ark, ctx)), why: whyTags(a[4], ctx) })) : []
+    };
+    const why = {
+      ark: ark ? whyTags(ark[4], ctx) : '', w1: w1 ? whyItem(w1, ctx) : '', w2: w2 ? whyItem(w2, ctx) : '',
+      armor: armorIt ? whyItem(armorIt, ctx) : '', acc: accs.map(a => whyItem(a, ctx))
+    };
+    // qué conseguir: lo mejor del juego que no tiene, comparado con lo que usa
+    const want = [];
+    if (opts.wishlist !== false) {
+      const allEq = db.items.filter(it => !own.items.has(it[0]) && canEquip(U, it));
+      const cmp = (slot, list, cur, cf) => {
+        if (!list.length) return;
+        const b = rank(list, cf)[0]; const cs = cur ? scoreItem(U, cur, cf(cur)) : 0;
+        if (b && b[0] > cs * 1.1 + 3) want.push({ slot, name: b[1][1], r: b[1][4], gain: cs > 0 ? Math.round((b[0] / cs - 1) * 100) : null, why: whyItem(b[1], cf(b[1])) });
+      };
+      cmp('Arma', allEq.filter(it => it[2] === 'weapon' && (!U.wp || it[3] === U.wp || !w1 || it[3] === w1[3])), w1, it => ({ ...ctx, wtypes: [it[3]] }));
+      if (armorIt) cmp('Armadura', allEq.filter(it => it[2] === 'attire'), armorIt, it => ({ ...ctx, atype: it[3] }));
+      cmp('Accesorio', allEq.filter(it => it[2] === 'accessory'), accs[1] || accs[0], () => ctx);
+      const ba = db.arks.filter(a => !own.arks.has(a[0])).map(a => [arkScore(a, ctx), a]).sort((x, y) => y[0] - x[0])[0];
+      const cs = ark ? arkScore(ark, ctx) : 0;
+      if (ba && ba[0] > cs * 1.1 + 3) want.push({ slot: 'Arca', name: ba[1][0], r: ba[1][1], gain: cs > 0 ? Math.round((ba[0] / cs - 1) * 100) : null, why: whyTags(ba[1][4], ctx) });
+    }
 
     // efectos automáticos del equipo
     const gearTags = [w1, w2, armorIt, ...accs].filter(Boolean).flatMap(it => it[11]).concat(ark ? ark[4] : []);
@@ -235,6 +328,10 @@
       chosen.push(i); total += sc;
       for (const g of groups) { if (k === 'P') chosenP.add(g); else chosenS.set(g, Math.max(scope, chosenS.get(g) || 0)); }
     }
+    // lo que ya da su tablero (magias), sus rasgos y el resto del equipo (modo equipo): no repetir esos buffs
+    for (const n of U.bm || []) { const i = db.skillIdx.get(n); if (i !== undefined) for (const g of db.skills[i][3]) chosenS.set(g, Math.max(db.skills[i][4] || 1, chosenS.get(g) || 0)); }
+    for (const g of U.tb || []) { chosenP.add(g); chosenS.set(g, 2); }
+    if (opts.party) { for (const [g, sc] of opts.party.S || []) chosenS.set(g, Math.max(sc, chosenS.get(g) || 0)); for (const g of opts.party.P || []) chosenP.add(g); }
     // habilidades de elemento: alternar entre los elementos elegidos (no llenar todo con el primero)
     const ELX = ['Fire', 'Ice', 'Earth', 'Thunder', 'Light', 'Dark', 'None'];
     const byEl = {}; const order = []; let slot = -1;
@@ -249,7 +346,7 @@
     const DPS = ['PHYS', 'HYB', 'ULTI', 'BREAK', 'MAG'].includes(mode);
     const soloDmg = DPS && (opts.focus || 'dmg') === 'dmg';
     const I = n => db.skillIdx.get(n);
-    const has = n => { const i = I(n); return i !== undefined && teach.has(i); };
+    const has = n => { const i = I(n); return i !== undefined && teach.has(i) && !U.bd.includes(n) && !(opts.insight && U.ins.includes(n)); };
     const firstOf = arr => { for (const n of arr) if (has(n)) return [I(n)]; return []; };
     const allOf = arr => arr.filter(has).map(I);
     const trTxt = JSON.stringify(U.tr || '');
@@ -271,7 +368,7 @@
     const et = opts.enemyType;
     if (et === 'ph' || et === 'both') defFront.push(...allOf(['Resist Damage', 'Defense Up MAX', 'Defense Up IV', 'Physical Weak Point Shield']));
     if (et === 'mg' || et === 'both') defFront.push(...allOf(['Resist Magic', 'Magic Defense Up MAX', 'Magic Defense Up IV', 'Magic Weak Point Shield', ...(mode === 'MAG' || mode === 'HEAL' ? ['Defensive Casting'] : [])]));
-    const dropped = [];
+    const dropped = [], notes = [];
     const caster = ['MAG', 'HEAL', 'SUPPORT'].includes(mode);
     if (caster) front.push(...allOf(['Goddess Kiss', "Archangel's Blessing", 'Pose of Honor']));
     else cand = cand.filter(i => !isMpRec(db.skills[i]));
@@ -287,6 +384,18 @@
     } else cand = defFront.concat(cand);
     cand = front.concat(cand.filter(i => !front.includes(i)));
     cand = cand.filter((i, k) => cand.indexOf(i) === k);
+    // magias que suben INT para el mago (si nadie del grupo ni su tablero ya las da)
+    if (mode === 'MAG') cand = cand.concat(allOf(['Grand Aura', 'Aura Phaser']));
+    // topes: si su rasgo ya le da un tope enorme, los Breakthrough rinden poco; van al final
+    const capTr = Math.max(0, ...(trTxt.match(/damage cap \+[\d,]+/gi) || []).map(x => +x.replace(/\D/g, '')));
+    if (capTr >= 30000) { const bt = cand.filter(i => /Breakthrough|Purge II|Purge III|Purge IV/.test(db.skills[i][0])); cand = cand.filter(i => !bt.includes(i)).concat(bt); notes.push('Su rasgo ya sube mucho el tope de daño: las habilidades de tope (Breakthrough) quedan al final.'); }
+    // insight desbloqueado: lo que da ya lo tiene
+    if (opts.insight) cand = cand.filter(i => { if (U.ins.includes(db.skills[i][0])) { if (teach.has(i)) skip.unshift([db.skills[i][0], 'ya la da su Insight']); return false; } return true; });
+    // lo que el jugador fijó o sacó a mano
+    const ban = new Set((lock.ban || []).map(I).filter(x => x !== undefined));
+    const forced = (lock.skills || []).map(I).filter(x => x !== undefined);
+    for (const f of forced) if (!teach.has(f)) warn.push(`${db.skills[f][0]} no la enseña ninguna de tus arcas marcadas.`);
+    cand = forced.filter(f => teach.has(f)).concat(cand.filter(i => !ban.has(i) && !forced.includes(i)));
     if (r) cand = cand.filter(i => { const bad = new RegExp('non-' + r + ' type', 'i').test(db.skills[i][8]); if (bad && teach.has(i)) skip.unshift([db.skills[i][0], 'no sirve contra ' + r]); return !bad; });
     for (const i of cand) {
       if (!teach.has(i) || chosen.includes(i)) continue;
@@ -306,6 +415,25 @@
         if (!check(g)) { add(g); break; } else { add(f); }
       }
     }
+    // valor por SC: cambiar habilidades flojas por otras que rindan bastante más con el mismo SC o menos
+    if (DPS && !opts.noSwap) {
+      for (let pass = 0; pass < 8; pass++) {
+        const weak = chosen.filter(i => !front.includes(i) && !forced.includes(i) && isOff(db.skills[i], mode)).sort((a, b) => val(db.skills[a]) * db.skills[a][1] - val(db.skills[b]) * db.skills[b][1])[0];
+        if (weak === undefined) break;
+        const wv = val(db.skills[weak]) * db.skills[weak][1];
+        const room = 130 - total + db.skills[weak][1];
+        chosen.splice(chosen.indexOf(weak), 1); total -= db.skills[weak][1];
+        chosenP.clear(); chosenS.clear(); const keep = chosen.splice(0); total = 0;
+        for (const n of U.bm || []) { const i = db.skillIdx.get(n); if (i !== undefined) for (const g of db.skills[i][3]) chosenS.set(g, Math.max(db.skills[i][4] || 1, chosenS.get(g) || 0)); }
+        for (const g of U.tb || []) { chosenP.add(g); chosenS.set(g, 2); }
+        if (opts.party) { for (const [g, sc] of opts.party.S || []) chosenS.set(g, Math.max(sc, chosenS.get(g) || 0)); for (const g of opts.party.P || []) chosenP.add(g); }
+        keep.forEach(add);
+        const better = cand.find(i => teach.has(i) && !chosen.includes(i) && i !== weak && !ban.has(i) && isOff(db.skills[i], mode) && db.skills[i][1] <= room && val(db.skills[i]) * db.skills[i][1] > wv * 1.4 && !check(i));
+        if (better === undefined) { add(weak); break; }
+        add(better);
+        for (const i of cand) { if (!teach.has(i) || chosen.includes(i) || ban.has(i) || total + db.skills[i][1] > 130 || check(i)) continue; add(i); }
+      }
+    }
     // cortes para su SC
     const limit = Math.min(130, opts.sc || 130);
     const cut = cuts(db, chosen, limit);
@@ -318,7 +446,45 @@
     let acc = 0; rows.forEach(r => { acc += r.sc; r.acc = acc; });
     if (total < 126) warn.push(`Con tus arcas solo se llegan a ${total} SC útiles: marcá más arcas para completar.`);
     if (total < 130) warn.push(soloDmg ? `Con tus arcas no alcanzan habilidades de daño para llegar a 130 (quedó en ${total}). Si querés completar, probá "Daño y aguante".` : `Con tus arcas quedó en ${total} de 130.`);
-    return { dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
+    const partyOut = { S: [], P: [] };
+    for (const i of chosen) { const [n, sc, k, groups, scope, , , , d] = db.skills[i]; for (const g of groups) { if (k === 'M' && scope >= 2) partyOut.S.push([g, scope]); if (k === 'P' && /all allies/i.test(d)) partyOut.P.push(g); } }
+    return { notes, partyOut, chosenIdx: chosen.slice(), subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
+  }
+  // ---------- equipos: uno o varios escuadrones ----------
+  const ENSEMBLE = { Fire: 'Fire Ensemble', Ice: 'Ice Ensemble', Earth: 'Stone Ensemble', Thunder: 'Thunder Ensemble', Light: 'Holy Ensemble', Dark: 'Shadow Ensemble', None: 'No-attribute Ensemble' };
+  function buildTeam(db, squads, own, common) {
+    common = common || {};
+    const out = { squads: [], warn: [] };
+    const seen = new Map();
+    squads.forEach((sq, si) => sq.forEach(m => { const U = db.unitBy.get(m.unit); if (!U) return; const k = U.c || U.n; if (seen.has(k) && seen.get(k).sq !== si) out.warn.push(`${seen.get(k).n} y ${U.n} son variantes de ${k}: no pueden ir en escuadrones distintos.`); else if (seen.has(k)) out.warn.push(`${seen.get(k).n} y ${U.n} son el mismo personaje (${k}).`); else seen.set(k, { n: U.n, sq: si }); }));
+    for (const sq of squads) {
+      const members = sq.filter(m => db.unitBy.get(m.unit));
+      const runOnce = extra => { const party = { S: [], P: [] }; return members.map((m, k) => { const opts = { ...common, ...m.opts, lock: { ...(m.opts && m.opts.lock || {}), skills: [...((m.opts && m.opts.lock && m.opts.lock.skills) || []), ...((extra[k]) || [])] }, party }; const r = build(db, m.unit, m.mode, own, opts); party.S.push(...r.partyOut.S); party.P.push(...r.partyOut.P); return r; }); };
+      let res = runOnce({});
+      // habilidades de grupo: si 2 o más pegan con el mismo elemento (o van al especial), las llevan juntos
+      const extra = {}, notes = [];
+      const teachAll = n => { const i = db.skillIdx.get(n); return i !== undefined && db.arks.some(a => own.arks.has(a[0]) && a[3].includes(i)); };
+      const dps = res.map((r, k) => ['PHYS', 'HYB', 'ULTI', 'BREAK', 'MAG'].includes(r.mode) ? k : -1).filter(k => k >= 0);
+      for (const [el, sk] of Object.entries(ENSEMBLE)) {
+        const ks = dps.filter(k => res[k].els.includes(el));
+        if (ks.length >= 2 && teachAll(sk)) { ks.slice(0, 4).forEach(k => (extra[k] = extra[k] || []).push(sk)); notes.push(`${sk}: la llevan ${ks.map(k => res[k].unit.n).join(' y ')} (pegan con ${ELN[el]}).`); }
+      }
+      const ul = dps.filter(k => res[k].mode === 'ULTI');
+      if (ul.length >= 2 && teachAll('Legend of Heroes')) { ul.forEach(k => (extra[k] = extra[k] || []).push('Legend of Heroes')); notes.push('Legend of Heroes: la llevan los que van al especial.'); }
+      const ph = dps.filter(k => ['PHYS', 'HYB'].includes(res[k].mode));
+      if (ph.length >= 2 && teachAll('Order of the Black Knights')) { ph.forEach(k => (extra[k] = extra[k] || []).push('Order of the Black Knights')); notes.push('Order of the Black Knights: la llevan los de técnicas.'); }
+      if (common.race === 'God' && dps.length >= 2 && teachAll('Demon Slayers')) { dps.forEach(k => (extra[k] = extra[k] || []).push('Demon Slayers')); notes.push('Demon Slayers: contra Dioses, la llevan los atacantes.'); }
+      if (Object.keys(extra).length) res = runOnce(extra);
+      const roles = res.map(r => r.mode);
+      const w = [];
+      if (members.length >= 3 && !roles.includes('HEAL') && !roles.includes('SUPPORT')) w.push('Nadie cura ni da apoyo: si el jefe pega fuerte, sumá un curandero o elegí "Daño y aguante".');
+      if (members.length >= 3 && !roles.includes('TANK') && !res.some(r => !r.soloDmg)) w.push('No hay tanque y todos van a solo daño: alguien tiene que aguantar.');
+      // buffs de grupo que ya da un compañero
+      const shared = [];
+      res.forEach((r, k) => r.partyOut.S.forEach(([g]) => shared.push(`${g.toLowerCase()} (${r.unit.n})`)));
+      out.squads.push({ members: res, notes, warn: w, shared: [...new Set(shared)] });
+    }
+    return out;
   }
   function dedupe(arr) { const s = new Set(); return arr.filter(([n]) => !s.has(n) && s.add(n)); }
 
@@ -378,6 +544,6 @@
     return best;
   }
 
-  const api = { RACES, RACE_GROUP, ROLE, ALL_MODES, ES, ELES, makeDB, build, canEquip };
+  const api = { buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, ES, ELES, makeDB, build, canEquip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LCE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
