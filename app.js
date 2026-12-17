@@ -30,7 +30,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json', tick)).concat([getJSON('data/keys.json', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=3', tick)).concat([getJSON('data/keys.json?v=3', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }

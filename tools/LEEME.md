@@ -25,3 +25,7 @@ GitHub corre esta prueba sola en cada cambio (pestaña Actions).
 - `gen.py`, `fam2.py`, `roles.py`, `crests.py`, `boardmag.py`, `spec.py`, `catinfo.json`: generan los datos.
 - `actualizar.py`: corre todo el proceso de datos.
 - `test.js`, `sample_collection.json`, `ref_builds.json`: pruebas.
+
+## Al subir cambios
+
+Subí el número `?v=` en `index.html` (scripts) y en `app.js` (datos) para que los navegadores no usen archivos viejos guardados.
