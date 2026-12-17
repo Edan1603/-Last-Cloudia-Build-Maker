@@ -15,7 +15,7 @@ const fails = [];
 let n = 0;
 const fail = (ctx, msg) => { if (fails.length < 60) fails.push(ctx + ': ' + msg); };
 const PHYS = ['PHYS', 'HYB', 'ULTI', 'BREAK', 'TANK'];
-for (const u of db.units) for (const m of L.ALL_MODES) for (const focus of ['dmg', 'tank']) for (const el of [undefined, u.els[0], 'None']) {
+for (const u of db.units) for (const m of L.ALL_MODES) for (const focus of ['dmg', 'tank', 'farm']) for (const el of [undefined, u.els[0], 'None']) {
   let r; const ctx = `${u.n} ${m} ${focus} ${el || 'todos'}`;
   try { r = L.build(db, u.n, m, own, { sc: 100, focus, el }); } catch (e) { fail(ctx, 'error: ' + e.message); continue; }
   n++;

@@ -37,8 +37,9 @@
     $('load').remove();
     $('dataDate').textContent = t('dataDate', new Date(DB.meta.exported).toLocaleDateString(T.lang === 'en' ? 'en' : 'es'));
     $('allUnits').innerHTML = DB.units.map(u => `<option value="${esc(u.n)}"></option>`).join('');
-    fillSelects(); setupFilters(); renderList(); totals(); renderTeamSlots(); renderSaved(); remind();
+    fillSelects(); newDataBanner(); setupFilters(); renderList(); totals(); renderTeamSlots(); renderSaved(); remind();
     $('stickyGo').hidden = false;
+    window.dispatchEvent(new Event('lc-ready'));
     await handleHash(); route();
   }
 
@@ -46,19 +47,26 @@
   function applyLang() {
     document.documentElement.lang = T.lang;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
-    $('langBtn').textContent = t('lang');
+    $('langSel').value = T.lang;
+    $('expertBtn').textContent = S.expert ? t('beginner') : t('expert');
+    document.body.classList.toggle('beginner', !S.expert);
+    document.documentElement.classList.toggle('big', !!S.big); document.documentElement.classList.toggle('hc', !!S.hc);
     $('q').placeholder = t('search'); $('unit').placeholder = t('unitPh'); $('bk').placeholder = t('pasteCode');
     $('all').textContent = t('markAll'); $('none').textContent = t('unmarkAll');
-    document.querySelectorAll('.info .card[lang]').forEach(c => c.classList.toggle('on', c.lang === T.lang));
-    if (DB) { fillSelects(); setupFilters(); renderList(); totals(); renderTeamSlots(); renderSaved(); remind(); if (curUnit) { showRoles(); if (last) go(); } }
+    document.querySelectorAll('.info .card[lang]').forEach(c => c.classList.toggle('on', c.lang === (T.lang === 'en' ? 'en' : 'es')));
+    if (DB) { fillSelects(); setupFilters(); renderList(); totals(); renderTeamSlots(); renderSaved(); remind(); newDataBanner(); if (curUnit) { showRoles(); if (last) go(); } }
   }
-  $('langBtn').addEventListener('click', () => { T.set(T.lang === 'es' ? 'en' : 'es'); applyLang(); });
+  $('langSel').addEventListener('change', () => { T.set($('langSel').value); applyLang(); window.dispatchEvent(new Event('lc-lang')); });
+  $('expertBtn').addEventListener('click', () => { S.expert = !S.expert; save(); applyLang(); });
+  $('fontBtn').addEventListener('click', () => { S.big = !S.big; save(); applyLang(); });
+  $('contrastBtn').addEventListener('click', () => { S.hc = !S.hc; save(); applyLang(); });
   function fillSelects() {
     const elOpts = `<option value="">${esc(t('dunno'))}</option>` + ELX.map(e => `<option value="${e}">${esc(T.el(e, LCE))}</option>`).join('');
     const raceOpts = `<option value="">${esc(t('dunno'))}</option>` + LCE.RACES.map(r => [r, T.race(r)]).sort((a, b) => a[1].localeCompare(b[1])).map(([r, l]) => `<option value="${r}">${esc(l)}${T.lang === 'es' ? ' (' + r + ')' : ''}</option>`).join('');
     for (const id of ['eel', 'teel']) { const v = $(id).value; $(id).innerHTML = elOpts; $(id).value = v; }
     for (const id of ['erace', 'trace']) { const v = $(id).value; $(id).innerHTML = raceOpts; $(id).value = v; }
     if (!$('el').options.length) $('el').innerHTML = `<option value="">${esc(t('allMine'))}</option>`;
+    const ev = $('excl').value; $('excl').innerHTML = `<option value="">${esc(t('excludeNone'))}</option>` + S.saved.map((b, k) => `<option value="${k}">${esc(b.name)}</option>`).join(''); $('excl').value = ev;
   }
 
   // ---------- colección ----------
@@ -78,7 +86,10 @@
   function items() {
     const q = norm($('q').value), mine = $('mine').checked, f1 = fv('f1'), f2 = fv('f2'), f3 = fv('f3');
     const hit = s => !q || q.split(' ').every(w => norm(s).includes(w));
-    if (kind === 'u') return DB.units.filter(u => hit(u.n + ' ' + (u.c || '')) && (!f1 || u.modes.includes(f1)) && (!f2 || u.els.includes(f2)) && (!mine || S.u[u.n]));
+    const nw = $('newOnly') && $('newOnly').checked, isNew = (list, k) => NEWK[list] && NEWK[list].has(k);
+    if (kind === 'u') return DB.units.filter(u => hit(u.n + ' ' + (u.c || '')) && (!f1 || u.modes.includes(f1)) && (!f2 || u.els.includes(f2)) && (!mine || S.u[u.n]) && (!nw || isNew('u', u.n))).sort((a, b) => (!!(S.fav || {})[b.n] - !!(S.fav || {})[a.n]));
+    if (nw && kind === 'a') return DB.arks.filter(a => isNew('a', a[0]) && hit(a[0]));
+    if (nw && kind === 'i') return DB.items.filter(it => isNew('i', it[0]) && hit(it[1]));
     if (kind === 'a') return DB.arks.filter(a => hit(a[0]) && (!f1 || a[1] === f1) && (!mine || S.a.includes(a[0])));
     if (kind === 'i') return DB.items.filter(it => it[2] !== 'crest' && hit(it[1]) && (!f1 || (f1.startsWith('t:') ? it[3] === f1.slice(2) : it[2] === f1)) && (!f2 || String(it[4]) === f2) && (!f3 || it[5] === f3) && (!mine || S.i.includes(it[0])));
     return DB.crestNames.filter(c => hit(c) && (!mine || S.c.includes(c)));
@@ -88,10 +99,10 @@
     const o = isOwn(x), cb = `<input type="checkbox" data-k="${k}" ${o ? 'checked' : ''} aria-label="${esc(t('iHave'))}">`;
     if (kind === 'u') {
       const sc = (S.u[x.n] && S.u[x.n].sc) || 100;
-      return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${x.els.map(elDot).join('')}${esc(x.n)}</b><small>${esc(x.modes.slice(0, 3).map(m => T.role(m, LCE)).join(' · '))}</small></span><select data-sc="${k}" aria-label="SC">${[70, 80, 90, 100, 110, 120, 130].map(v => `<option ${v === sc ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
+      return `<div class="row${o ? ' own' : ''}">${cb}<span><b><button class="fav" data-fav="${k}" title="${esc(t('favTitle'))}" aria-label="${esc(t('favTitle'))}">${(S.fav || {})[x.n] ? '★' : '☆'}</button>${x.els.map(elDot).join('')}${esc(x.n)}${NEWK.u && NEWK.u.has(x.n) ? '<span class="badge">new</span>' : ''}</b><small>${esc(x.modes.slice(0, 3).map(m => T.role(m, LCE)).join(' · '))}</small></span><select data-sc="${k}" aria-label="SC">${[70, 80, 90, 100, 110, 120, 130].map(v => `<option ${v === sc ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
     }
-    if (kind === 'a') return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${esc(x[0])}</b><small>${esc(x[2].slice(0, 140))}</small></span>${rarB(x[1])}</div>`;
-    if (kind === 'i') return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${elDot(x[5])}${esc(x[1])}</b><small>${esc(T.type(x[3], LCE) + (x[7] ? ' · ' + (T.lang === 'en' ? 'exclusive to ' : 'exclusivo de ') + x[7] : '') + ' · ' + x[10].slice(0, 120))}</small></span>${rarB(x[4])}</div>`;
+    if (kind === 'a') return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${esc(x[0])}</b><small>${esc(T.desc(x[2]).slice(0, 140))}</small></span>${rarB(x[1])}</div>`;
+    if (kind === 'i') return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${elDot(x[5])}${esc(x[1])}</b><small>${esc(T.type(x[3], LCE) + (x[7] ? ' · ' + (T.lang === 'en' ? 'exclusive to ' : 'exclusivo de ') + x[7] : '') + ' · ' + T.desc(x[10]).slice(0, 120))}</small></span>${rarB(x[4])}</div>`;
     return `<div class="row${o ? ' own' : ''}">${cb}<span><b>${esc(x)}</b><small>${esc(DB.crests.stats[x] || '')}</small></span><span></span></div>`;
   }
   function renderList() {
@@ -111,12 +122,31 @@
     if (tg.dataset.k !== undefined) { toggle(cur[+tg.dataset.k], tg.checked); tg.closest('.row').classList.toggle('own', tg.checked); save(); }
     if (tg.dataset.sc !== undefined) { const x = cur[+tg.dataset.sc]; S.u[x.n] = S.u[x.n] || { sc: 100 }; S.u[x.n].sc = +tg.value; tg.closest('.row').classList.add('own'); tg.closest('.row').querySelector('input').checked = true; save(); }
   });
+  $('list').addEventListener('click', e => { const b = e.target.closest('button.fav'); if (!b) return; e.preventDefault(); const n = cur[+b.dataset.fav].n; S.fav = S.fav || {}; if (S.fav[n]) delete S.fav[n]; else S.fav[n] = 1; save(); renderList(); });
   $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; shown = 150; [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); $('q').value = ''; setupFilters(); renderList(); });
   ['q', 'mine'].forEach(id => $(id).addEventListener('input', () => { shown = 150; renderList(); }));
   $('more').addEventListener('click', () => { shown += 150; renderList(); });
   $('all').addEventListener('click', () => { cur.forEach(x => toggle(x, true)); save(); renderList(); });
   $('none').addEventListener('click', () => { cur.forEach(x => toggle(x, false)); save(); renderList(); });
-  function totals() { if (DB) $('tot').textContent = t('totals', Object.keys(S.u).length, S.a.length, S.i.length, S.c.length); }
+  function totals() {
+    if (!DB) return;
+    const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const nI = DB.items.filter(i => i[2] !== 'crest').length;
+    $('tot').innerHTML = esc(t('totals', Object.keys(S.u).length, S.a.length, S.i.length, S.c.length)) + ` <span class="exp">· ${esc(t('completed'))}: ${esc(t('units'))} ${pc(Object.keys(S.u).length, DB.units.length)}% · ${esc(t('arks'))} ${pc(S.a.length, DB.arks.length)}% · ${esc(t('gear'))} ${pc(S.i.length, nI)}%</span>`;
+  }
+  // novedades de datos: lo que apareció desde la última visita (según el orden fijo de keys.json)
+  let NEWK = {};
+  function newDataBanner() {
+    if (!KEYS) return;
+    const seen = S.seenKeys || null;
+    if (!seen) { S.seenKeys = { u: KEYS.u.length, a: KEYS.a.length, i: KEYS.i.length }; save(); return; }
+    NEWK = { u: new Set(KEYS.u.slice(seen.u)), a: new Set(KEYS.a.slice(seen.a)), i: new Set(KEYS.i.slice(seen.i)) };
+    const n = NEWK.u.size + NEWK.a.size + NEWK.i.size;
+    const el = document.getElementById('newBanner'); if (el) el.remove();
+    if (n) { const d = document.createElement('div'); d.id = 'newBanner'; d.className = 'banner'; d.innerHTML = `<span>${esc(t('newData', n))}</span><label><input type="checkbox" id="newOnly"> ${esc(t('newOnly'))}</label><button class="sm" id="newDone">OK</button>`; $('remind').after(d);
+      $('newOnly').addEventListener('change', () => { location.hash = '#coleccion'; renderList(); });
+      $('newDone').addEventListener('click', () => { S.seenKeys = { u: KEYS.u.length, a: KEYS.a.length, i: KEYS.i.length }; save(); NEWK = {}; d.remove(); renderList(); }); }
+  }
 
   // ---------- buscador de personajes ----------
   function matches(v) {
@@ -160,9 +190,13 @@
   $('roles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; role = b.dataset.m; lock = {}; showRoles(); go(); });
   $('go').addEventListener('click', () => go());
   $('stickyGo').addEventListener('click', () => go());
-  ['el', 'focus', 'etype', 'eel', 'erace', 'ins'].forEach(id => $(id).addEventListener('change', () => { if (curUnit) go(); }));
+  ['el', 'focus', 'etype', 'eel', 'erace', 'ins', 'excl'].forEach(id => $(id).addEventListener('change', () => { if (curUnit) go(); }));
   $('sc').addEventListener('change', () => { if (curUnit) { if (S.u[curUnit.n]) { S.u[curUnit.n].sc = +$('sc').value; save(); } go(); } });
-  function optsNow() { return { sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked, lock: JSON.parse(JSON.stringify(lock)) }; }
+  function optsNow() { return { sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked, lock: JSON.parse(JSON.stringify(lock)), ...exclOf($('excl').value) }; }
+  function exclOf(k) {
+    const b = S.saved[+k]; if (k === '' || !b || !b.res) return {};
+    return { excludeItems: b.res.items || [], excludeArks: b.res.ark ? [b.res.ark] : [], exclName: b.name };
+  }
 
   function go() {
     const U = findUnit($('unit').value);
@@ -178,8 +212,8 @@
     const locked = slot === 'acc0' || slot === 'acc1' ? lock.acc && lock.acc[+slot.slice(3)] : lock[slot];
     const name = it ? (Array.isArray(it) ? it : null) : null;
     const main = slot === 'ark'
-      ? (it ? `<b>${esc(it[0])}</b> ${rarB(it[1])}<small class="desc">${esc(it[2].slice(0, 200))}</small>` : `<small>${esc(t('noArks'))}</small>`)
-      : (name ? `<b>${elDot(it[5])}${esc(it[1])}</b> ${rarB(it[4])}<small class="desc">${esc(T.type(it[3], LCE) + ' · ' + it[10].slice(0, 160))}</small>` : `<small>${esc(t('noneOwned'))}</small>`);
+      ? (it ? `<b>${esc(it[0])}</b> ${rarB(it[1])}<small class="desc">${esc(T.desc(it[2]).slice(0, 200))}</small>` : `<small>${esc(t('noArks'))}</small>`)
+      : (name ? `<b>${elDot(it[5])}${esc(it[1])}</b> ${rarB(it[4])}<small class="desc">${esc(T.type(it[3], LCE) + ' · ' + T.desc(it[10]).slice(0, 160))}</small>` : `<small>${esc(t('noneOwned'))}</small>`);
     const whyTxt = why ? `<span class="why">${esc(t('why'))}: ${esc(T.why(why))}</span>` : '';
     const opts = (subs || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${s.pct}%${s.why ? ' · ' + esc(T.why(s.why)) : ''}</option>`).join('') + (extraOpts || '');
     const sel = opts ? `<select class="swap" data-slot="${slot}" aria-label="${esc(t('change'))}"><option value="">${esc(t('change'))}…</option>${locked ? `<option value="__auto">${esc(t('auto'))}</option>` : ''}${opts}</select>` : '';
@@ -199,7 +233,7 @@
     rows.push([t('ins'), U.ins.length ? `<small>${esc(t('insGives'))}: ${esc(U.ins.slice(0, 8).join(', '))}${U.ins.length > 8 ? '…' : ''}.${r.insight.length && !o.insight ? ' ' + esc(t('insRemove')) + ': ' + esc(r.insight.join(', ')) + '.' : ''}</small>` : `<small>${esc(t('noIns'))}</small>`]);
     const elTxt = r.els.map(e => T.el(e, LCE)).join(', ') || t('weaponEl');
     const dTxt = r.dmg === 'mag' ? t('dMag') : r.dmg === 'hyb' ? t('dHyb') : t('dPhys');
-    const skRows = r.rows.map((x, k) => `<tr data-n="${esc(x.n)}"><td class="num">${k + 1}</td><td>${esc(x.n)}${(lock.skills || []).includes(x.n) ? ' <span class="lock">🔒</span>' : ''}<small class="desc">${esc(x.d.slice(0, 110))}</small></td><td class="num">${x.sc}</td><td class="num">${x.acc}</td><td><small>${esc(x.arks.join('; '))}</small></td><td><button class="x" data-ban="${esc(x.n)}" aria-label="${esc(t('remove'))} ${esc(x.n)}">✕</button></td></tr>`).join('');
+    const skRows = r.rows.map((x, k) => `<tr data-n="${esc(x.n)}"><td class="num">${k + 1}</td><td>${esc(x.n)}${(lock.skills || []).includes(x.n) ? ' <span class="lock">🔒</span>' : ''}<small class="desc">${esc(T.desc(x.d).slice(0, 140))}</small></td><td class="num">${x.sc}</td><td class="num">${x.acc}</td><td><small>${esc(x.arks.join('; '))}</small></td><td><button class="x" data-ban="${esc(x.n)}" aria-label="${esc(t('remove'))} ${esc(x.n)}">✕</button></td></tr>`).join('');
     const cutTxt = r.limit < 130 && r.cut.remove.length ? `<div class="cut"><b>${esc(t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left))}</b></div>` : (r.limit < 130 ? `<div class="cut">${esc(t('allFits', r.limit, r.total))}</div>` : '');
     const skip = r.skip.length ? `<p><b>${esc(t('noVan'))}</b> ${esc(t('noVanWhy'))}: ${esc(r.skip.map(([n, w]) => n + ' — ' + T.msg(w)).join('; '))}.</p>` : '';
     const drop = r.dropped.length ? `<p><b>${esc(t('dropped'))}</b> ${esc(t('droppedWhy'))}: ${esc(r.dropped.join(', '))}.</p>` : '';
@@ -210,12 +244,16 @@
       <p class="count">${esc(t('dmgLine', elTxt, dTxt, r.soloDmg ? t('fSolo') : t('fWith'), o.race ? T.race(o.race) : ''))}</p>
       <table class="eq"><thead><tr><th>${esc(t('slot'))}</th><th>${esc(t('what'))}</th></tr></thead><tbody>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join('')}</tbody></table>
       ${Object.keys(lock).length ? `<button class="sm" id="unlock" style="margin-top:8px">${esc(t('resetAll'))}</button>` : ''}</div>
+      <div class="cols"><div class="card"><h3>${esc(t('play'))}</h3><ul>${r.play.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="count exp">${esc(t('power'))}: <b>${r.power}</b> — ${esc(t('powerNote'))}</p></div>
+      <div class="card exp"><h3>${esc(t('stats'))}</h3><table class="stats"><thead><tr><th></th>${['HP', 'MP', 'STR', 'DEF', 'INT', 'MND'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>${esc(t('statBase'))}</td>${r.stats.base.map(v => `<td>${v.toLocaleString()}</td>`).join('')}</tr><tr><td>${esc(t('statGear'))}</td>${r.stats.gear.map(v => `<td>+${v.toLocaleString()}</td>`).join('')}</tr>
+      <tr><td>${esc(t('statPct'))}</td>${r.stats.pct.map(v => `<td>${v ? '+' + v + '%' : ''}</td>`).join('')}</tr><tr><td><b>${esc(t('statFinal'))}</b></td>${r.stats.final.map(v => `<td><b>${v.toLocaleString()}</b></td>`).join('')}</tr></tbody></table><p class="count">${esc(t('statNote'))}</p></div></div>
       ${notes.length ? `<div class="card warn"><ul>${notes.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><h3>${esc(t('skills'))} (${r.total})</h3>${cutTxt}
       <div class="scroll"><table class="stack sk"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th><th>${esc(t('teaches'))}</th><th></th></tr></thead><tbody>${skRows}</tbody></table></div>
       <div class="bar" style="margin-top:10px"><input type="search" id="addSk" list="teachList" placeholder="${esc(t('addPh'))}" style="flex:1 1 240px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px"><datalist id="teachList">${teachable.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist><button class="sm" id="addBtn">${esc(t('add'))}</button></div>
       ${drop}${skip}
-      <div class="bar" style="margin-top:12px"><button class="sm" id="bSave">${esc(t('save'))}</button><button class="sm" id="bCmp">${esc(pinned ? t('stopCompare') : t('compare'))}</button><button class="sm" id="bCopy">${esc(t('copy'))}</button><button class="sm" id="bShare">${esc(t('share'))}</button><button class="sm" id="bImg">${esc(t('image'))}</button><a class="sm" id="bRep" target="_blank" rel="noopener">${esc(t('report'))}</a><span id="cpm" class="count"></span></div></div>
+      <div class="bar" style="margin-top:12px"><button class="sm" id="bSave">${esc(t('save'))}</button><button class="sm" id="bCmp">${esc(pinned ? t('stopCompare') : t('compare'))}</button><button class="sm" id="bCopy">${esc(t('copy'))}</button><button class="sm" id="bShare">${esc(t('share'))}</button><button class="sm" id="bImg">${esc(t('image'))}</button><button class="sm" id="bDisc">${esc(t('discord'))}</button><button class="sm exp" id="bVar">${esc(t('variants'))}</button><button class="sm" id="bPub">${esc(t('publish'))}</button><a class="sm" id="bRep" target="_blank" rel="noopener">${esc(t('report'))}</a><span id="cpm" class="count"></span></div></div>
       ${want}`;
     $('bRep').href = issueURL(r, o);
   }
@@ -235,7 +273,16 @@
     if (b.dataset.ban) { const n = b.dataset.ban; lock.ban = [...new Set([...(lock.ban || []), n])]; lock.skills = (lock.skills || []).filter(x => x !== n); go(); return; }
     if (b.id === 'unlock') { lock = {}; go(); return; }
     if (b.id === 'addBtn') { const n = $('addSk').value.trim(); if (!DB.skillIdx.has(n)) return; lock.skills = [...new Set([...(lock.skills || []), n])]; lock.ban = (lock.ban || []).filter(x => x !== n); go(); return; }
-    if (b.id === 'bSave') { S.saved.unshift({ name: `${last.unit} · ${T.role(last.mode, LCE)}`, unit: last.unit, mode: last.mode, o: last.o, date: Date.now() }); S.saved = S.saved.slice(0, 100); save(); renderSaved(); $('cpm').textContent = t('saved'); return; }
+    if (b.id === 'bSave') {
+      const res = { items: [last.r.w1, last.r.w2, last.r.armor, ...last.r.accs].filter(Boolean).map(i => i[0]), ark: last.r.ark && last.r.ark[0], text: buildText(last.r, last.o) };
+      const entry = { name: `${last.unit} · ${T.role(last.mode, LCE)}${last.o.el ? ' · ' + T.el(last.o.el, LCE) : ''}${last.o.focus === 'farm' ? ' · ' + t('fFarm').split(' (')[0] : ''}`, unit: last.unit, mode: last.mode, o: { ...last.o, excludeItems: undefined, excludeArks: undefined }, res, date: Date.now() };
+      const k = S.saved.findIndex(x => x.unit === entry.unit && x.mode === entry.mode && (x.o.el || '') === (entry.o.el || '') && (x.o.focus || '') === (entry.o.focus || ''));
+      if (k >= 0) { const old = S.saved.splice(k, 1)[0]; entry.versions = [{ o: old.o, res: old.res, date: old.date }, ...(old.versions || [])].slice(0, 10); entry.tags = old.tags; entry.notes = old.notes; }
+      S.saved.unshift(entry); S.saved = S.saved.slice(0, 100); save(); renderSaved(); fillSelects(); $('cpm').textContent = t('saved'); return;
+    }
+    if (b.id === 'bDisc') { copyText(discordText(last.r, last.o), t('copied')); return; }
+    if (b.id === 'bVar') { showVariants(last.r, last.o); return; }
+    if (b.id === 'bPub') { const code = await pack(sharePayload(last.r, last.o)); window.open(publishURL(last.r, last.o, code), '_blank', 'noopener'); return; }
     if (b.id === 'bCmp') { pinned = pinned ? null : { ...last }; go(); return; }
     if (b.id === 'bCopy') { copyText(buildText(last.r, last.o), t('copied')); return; }
     if (b.id === 'bShare') { const code = await pack(sharePayload(last.r, last.o)); copyText(location.href.split('#')[0] + '#b=' + code, t('shareOk')); return; }
@@ -248,6 +295,25 @@
       r.w2 ? `${t('weapon')} 2: ${r.w2[1]}` : `${t('armor')}: ${r.armor ? r.armor[1] : '-'}`, `${t('acc')}: ${r.accs.map(a => a[1]).join(' + ') || '-'}`,
       `${t('crest')}: ${r.crest.name} (${r.crest.traits.join(', ')})`, `${t('skills')} (${r.total}): ` + r.rows.map(x => `${x.n} ${x.sc}`).join(', '),
       r.limit < 130 && r.cut.remove.length ? t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left) : ''].filter(Boolean).join('\n');
+  }
+  function discordText(r, o) {
+    const E = { Fire: '🔥', Ice: '❄️', Earth: '🪨', Thunder: '⚡', Light: '✨', Dark: '🌑', None: '⚪' };
+    return [`**${r.unit.n}** — ${T.role(r.mode, LCE)} ${r.els.map(e => E[e] || '').join('')}`, `> **${t('ark')}:** ${r.ark ? r.ark[0] : '-'}`, `> **${t('weapon')}:** ${r.w1 ? r.w1[1] : '-'}${r.w2 ? ' + ' + r.w2[1] : ''}`,
+      r.w2 ? '' : `> **${t('armor')}:** ${r.armor ? r.armor[1] : '-'}`, `> **${t('acc')}:** ${r.accs.map(a => a[1]).join(' + ')}`, `> **${t('crest')}:** ${r.crest.name} (${r.crest.traits.join(', ')})`,
+      `**${t('skills')} (${r.total}):** ${r.rows.map(x => x.n + ' `' + x.sc + '`').join(', ')}`, r.limit < 130 && r.cut.remove.length ? `*${t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left)}*` : '', `<${location.href.split('#')[0]}>`].filter(Boolean).join('\n');
+  }
+  function showVariants(r, o) {
+    const U = r.unit, vs = DB.units.filter(u => (u.c || u.n) === (U.c || U.n) && u.md[r.mode]);
+    const rows = vs.map(u => { const x = LCE.build(DB, u.n, r.mode, own(), { ...o, lock: {} }); return [u, x]; }).sort((a, b) => b[1].power - a[1].power);
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div><h3>${esc(t('variantsH', U.c || U.n))}</h3><table><thead><tr><th>${esc(t('unit'))}</th><th class="num">${esc(t('power'))}</th><th>${esc(t('ark'))}</th></tr></thead><tbody>${rows.map(([u, x]) => `<tr><td>${u.els.map(elDot).join('')}${esc(u.n)}${S.u[u.n] ? ' ✓' : ''}</td><td class="num">${x.power}</td><td>${esc(x.ark ? x.ark[0] : '-')}</td></tr>`).join('')}</tbody></table><p class="count">${esc(t('powerNote'))}</p><button class="sm" id="clV">${esc(t('close'))}</button></div>`;
+    document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.id === 'clV') m.remove(); });
+  }
+  function publishURL(r, o, code) {
+    const link = location.href.split('#')[0] + '#b=' + code;
+    const title = `[Build] ${r.unit.n} · ${r.mode}${o.el ? ' · ' + o.el : ''}`;
+    const body = `<!-- lcb:${code} -->\n${buildText(r, o)}\n\n[Abrir en el armador / Open in the builder](${link})\n\n_Votá con 👍 si te funcionó y 👎 si no. / Vote 👍 if it worked, 👎 if not._`;
+    return 'https://github.com/Edan1603/armador-builds/issues/new?labels=build&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body.slice(0, 7000));
   }
   function issueURL(r, o) {
     const title = `Build: ${r.unit.n} · ${r.mode}`;
@@ -301,19 +367,35 @@
       });
       h += '</div>';
     });
-    $('tres').innerHTML = h;
+    $('tres').innerHTML = `<div class="bar"><button class="sm" id="tShare">${esc(t('shareTeam'))}</button><span id="tsm" class="count"></span></div>` + h;
+    LAST_TEAM = { squads: T0.sq.slice(0, T0.n || 1), n: T0.n, common };
   });
-  $('tres').addEventListener('click', e => { const b = e.target.closest('button[data-open]'); if (!b) return; $('unit').value = b.dataset.open; role = b.dataset.mode; lock = {}; location.hash = '#armar'; showRoles(); go(); });
+  let LAST_TEAM = null;
+  $('tres').addEventListener('click', async e => {
+    if (e.target.id === 'tShare' && LAST_TEAM) { const link = location.href.split('#')[0] + '#t=' + (await pack(LAST_TEAM)); try { await navigator.clipboard.writeText(link); $('tsm').textContent = t('shareOk'); } catch (er) { prompt('', link); } return; }
+    const b = e.target.closest('button[data-open]'); if (!b) return; $('unit').value = b.dataset.open; role = b.dataset.mode; lock = {}; location.hash = '#armar'; showRoles(); go(); });
 
   // ---------- mis builds ----------
   function renderSaved() {
-    $('savedList').innerHTML = S.saved.length ? S.saved.map((s, k) => `<div class="row"><span></span><span><b>${esc(s.name)}</b><small>${esc(new Date(s.date).toLocaleString(T.lang))}${s.o && s.o.el ? ' · ' + esc(T.el(s.o.el, LCE)) : ''}${s.o && s.o.lock && Object.keys(s.o.lock).length ? ' · 🔒' : ''}</small></span><span class="bar" style="margin:0"><button class="sm" data-so="${k}">${esc(t('open'))}</button><button class="sm" data-sd="${k}">${esc(t('del'))}</button></span></div>`).join('') : `<p class="count">${esc(t('noSaved'))}</p>`;
+    const ft = (S.savedFilter || '').toLowerCase();
+    const tagsAll = [...new Set(S.saved.flatMap(s => s.tags || []))];
+    $('savedList').innerHTML = (tagsAll.length ? `<div class="chips">${['', ...tagsAll].map(x => `<button class="sm ${ft === x.toLowerCase() ? 'on' : ''}" data-tf="${esc(x)}">${esc(x || '·')}</button>`).join('')}</div>` : '') + (S.saved.length ? S.saved.map((s, k) => (ft && !(s.tags || []).some(x => x.toLowerCase() === ft)) ? '' : `<div class="card"><div class="bar" style="justify-content:space-between"><span><b>${esc(s.name)}</b> <small class="count">${esc(new Date(s.date).toLocaleString(T.lang))}${s.o && s.o.lock && Object.keys(s.o.lock).length ? ' · 🔒' : ''}</small></span><span class="bar" style="margin:0"><button class="sm" data-so="${k}">${esc(t('open'))}</button><button class="sm" data-sd="${k}">${esc(t('del'))}</button></span></div>
+      <label class="count">${esc(t('tags'))} <input data-tg="${k}" value="${esc((s.tags || []).join(', '))}" style="width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px"></label>
+      <label class="count">${esc(t('notes'))} <textarea data-nt="${k}" rows="2" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px">${esc(s.notes || '')}</textarea></label>
+      ${(s.versions || []).length ? `<details><summary class="count">${esc(t('versions', s.versions.length))}</summary>${s.versions.map((v, j) => `<div class="bar"><small>${esc(new Date(v.date).toLocaleString(T.lang))} · ${esc((v.res && v.res.ark) || '')}</small><button class="sm" data-rv="${k}:${j}">${esc(t('restore'))}</button></div>`).join('')}</details>` : ''}</div>`).join('') : `<p class="count">${esc(t('noSaved'))}</p>`);
   }
   $('savedList').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sd !== undefined) { S.saved.splice(+b.dataset.sd, 1); save(); renderSaved(); return; }
+    if (b.dataset.sd !== undefined) { S.saved.splice(+b.dataset.sd, 1); save(); renderSaved(); fillSelects(); return; }
+    if (b.dataset.tf !== undefined) { S.savedFilter = b.dataset.tf; save(); renderSaved(); return; }
+    if (b.dataset.rv) { const [k, j] = b.dataset.rv.split(':').map(Number); const s0 = S.saved[k], v = s0.versions[j]; loadOpts(s0.unit, s0.mode, v.o); location.hash = '#armar'; go(); return; }
     const s = S.saved[+b.dataset.so]; if (!s) return;
     loadOpts(s.unit, s.mode, s.o); location.hash = '#armar'; go();
+  });
+  $('savedList').addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset.tg !== undefined) { S.saved[+el.dataset.tg].tags = el.value.split(',').map(x => x.trim()).filter(Boolean); save(); renderSaved(); }
+    if (el.dataset.nt !== undefined) { S.saved[+el.dataset.nt].notes = el.value; save(); }
   });
   function loadOpts(unit, mode, o) {
     $('unit').value = unit; role = mode; curUnit = null; showRoles();
@@ -367,6 +449,13 @@
   });
   $('load2').addEventListener('click', async () => { try { applyImport(await importAny($('bk').value)); $('bkmsg').textContent = t('codeOk'); } catch (e) { $('bkmsg').textContent = t('codeBad'); } });
   $('file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(async x => { try { applyImport(await importAny(x)); $('bkmsg').textContent = t('codeOk'); } catch (er) { $('bkmsg').textContent = t('codeBad'); } }); });
+  $('saveFile').addEventListener('click', async () => {
+    const code = await collCode(); const name = 'lastcloudia-coleccion-' + new Date().toISOString().slice(0, 10) + '.txt';
+    const file = new File([code], name, { type: 'text/plain' });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); S.lastBk = Date.now(); save(); remind(); return; } } catch (e) {}
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    S.lastBk = Date.now(); save(); remind();
+  });
   function remind() {
     const has = Object.keys(S.u).length + S.a.length + S.i.length > 0;
     const old = !S.lastBk || Date.now() - S.lastBk > 7 * 864e5;
@@ -382,6 +471,11 @@
     if (h.startsWith('#c=')) {
       try { const v = await importAny(decodeURIComponent(h.slice(3))); if (confirm(t('importAsk'))) { applyImport(v); S.lastBk = Date.now(); save(); remind(); } } catch (e) { alert(t('codeBad')); }
       history.replaceState(null, '', location.pathname + '#coleccion');
+    } else if (h.startsWith('#t=')) {
+      try { const p = await unpack(h.slice(3)); S.team = { n: p.n, sq: p.squads.concat([[{}, {}, {}, {}], [{}, {}, {}, {}], [{}, {}, {}, {}]]).slice(0, 4) }; save(); renderTeamSlots();
+        $('tfocus').value = p.common.focus || 'dmg'; $('trace').value = p.common.race || ''; $('teel').value = p.common.enemyEl || ''; $('tetype').value = p.common.enemyType || '';
+        history.replaceState(null, '', location.pathname + '#equipo'); route(); $('tgo').click(); } catch (e) {}
+      return;
     } else if (h.startsWith('#b=')) {
       try {
         const p = await unpack(h.slice(3));
@@ -424,14 +518,16 @@
   function wrap(g, text, x, y, w, lh) { let line = ''; for (const word of text.split(' ')) { const tt = line + word + ' '; if (g.measureText(tt).width > w && line) { g.fillText(line, x, y); line = word + ' '; y += lh; } else line = tt; } g.fillText(line, x, y); }
 
   // ---------- navegación ----------
-  const VIEWS = ['coleccion', 'armar', 'equipo', 'guardadas', 'respaldo', 'info'];
+  const VIEWS = ['coleccion', 'armar', 'equipo', 'guardadas', 'jefes', 'comunidad', 'herramientas', 'respaldo', 'info'];
   function route() {
     const v = (location.hash || '#coleccion').slice(1);
     const ok = VIEWS.includes(v) ? v : 'coleccion';
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ok));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
   }
-  addEventListener('hashchange', async () => { if (/^#[cb]=/.test(location.hash)) await handleHash(); route(); });
+  addEventListener('hashchange', async () => { if (/^#[cbtp]=/.test(location.hash)) await handleHash(); route(); });
+  // lo que usan las otras pestañas (extra.js)
+  window.APP = { get DB() { return DB; }, get KEYS() { return KEYS; }, get S() { return S; }, save, own, esc, norm, t, elDot, rarB, pack, unpack, collCode, importAny, findUnit, matches, loadOpts, go: () => go(), route, buildText, sharePayload, renderTeamSlots, teamCfg, get last() { return last; } };
   route();
   boot();
 })();

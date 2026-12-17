@@ -42,6 +42,16 @@
     sharedBuild: 'Build compartida', sharedBy: 'Así la armó quien te pasó el link.', rebuildMine: 'Armarla con mi colección',
     imgHint: 'Mantené apretada la imagen (o clic derecho) para guardarla.', shareImg: 'Compartir imagen', close: 'Cerrar',
     credits: 'Créditos', cr1: 'Datos del juego:', cr1b: 'Gracias a su equipo por recopilarlos.', cr2: 'Last Cloudia es un juego de AIDIS Inc. Esta página es de un fan, no es oficial.', cr3: 'Página hecha por Edan con ayuda de Claude.',
+
+    tabBoss: 'Jefes', tabComm: 'Comunidad', tabTools: 'Herramientas', fFarm: 'Farmeo (limpiar mapas rápido)', exclude: 'No usar las piezas de', excludeNone: 'Ninguna build (usar todo)',
+    saveFile: 'Guardar archivo de respaldo', saveFileHint: 'En el celular, elegí Drive en "Compartir" para guardarlo ahí.', donate: '☕ Invitame un cafecito', donateHint: 'Si la página te sirve, podés ayudar a mantenerla.',
+    expert: 'Modo experto', beginner: 'Modo principiante', stats: 'Stats finales (aprox.)', statBase: 'Base + tablero', statGear: 'Equipo y cresta', statPct: '% sin condición', statFinal: 'Final',
+    statNote: 'Es una cuenta aproximada: no incluye buffs de batalla ni bonos con condición.', play: 'Cómo jugarla', power: 'Potencia', powerNote: 'Sirve para comparar builds del mismo rol; no es daño real.',
+    variants: 'Comparar variantes', variantsH: n => `Variantes de ${n} en este rol`, discord: 'Copiar para Discord', publish: 'Publicar en la galería',
+    newData: n => `Hay ${n} cosas nuevas en el juego desde tu última visita.`, newSee: 'Ver nuevas', newOnly: 'Solo lo nuevo', favTitle: 'Favorito',
+    tags: 'Etiquetas (separadas por coma)', notes: 'Notas', versions: n => `${n} versiones anteriores`, restore: 'Volver a esta', saveNote: 'Guardar notas',
+    shareTeam: 'Compartir equipo', friendH: 'Comparar con un amigo', friendPh: 'Pegá el código o link de respaldo de tu amigo…', friendGo: 'Comparar',
+    friendHas: 'Tiene y vos no', youHave: 'Tenés y tu amigo no', profileLink: 'Copiar link de mi perfil', completed: 'Completado', team2: 'Equipo compartido', buildTeamMine: 'Armarlo con mi colección',
     dataDate: d => `Datos del juego del ${d}.`, lang: 'English'
   };
   const EN = {
@@ -86,8 +96,74 @@
     sharedBuild: 'Shared build', sharedBy: 'This is how whoever sent the link built it.', rebuildMine: 'Build it with my collection',
     imgHint: 'Long-press the image (or right-click) to save it.', shareImg: 'Share image', close: 'Close',
     credits: 'Credits', cr1: 'Game data:', cr1b: 'Thanks to their team for collecting it.', cr2: 'Last Cloudia is a game by AIDIS Inc. This is a fan page, not official.', cr3: 'Page made by Edan with help from Claude.',
+
+    tabBoss: 'Bosses', tabComm: 'Community', tabTools: 'Tools', fFarm: 'Farming (clear maps fast)', exclude: "Don't use the pieces of", excludeNone: 'No build (use everything)',
+    saveFile: 'Save backup file', saveFileHint: 'On your phone, choose Drive under "Share" to keep it there.', donate: '☕ Buy me a coffee', donateHint: 'If the page helps you, you can help keep it going.',
+    expert: 'Expert mode', beginner: 'Beginner mode', stats: 'Final stats (approx.)', statBase: 'Base + board', statGear: 'Gear and crest', statPct: '% always-on', statFinal: 'Final',
+    statNote: 'Approximate: battle buffs and conditional bonuses are not included.', play: 'How to play it', power: 'Power', powerNote: 'Compare builds of the same role; not real damage.',
+    variants: 'Compare variants', variantsH: n => `Variants of ${n} in this role`, discord: 'Copy for Discord', publish: 'Publish to gallery',
+    newData: n => `${n} new things in the game since your last visit.`, newSee: 'See new', newOnly: 'Only new', favTitle: 'Favorite',
+    tags: 'Tags (comma separated)', notes: 'Notes', versions: n => `${n} earlier versions`, restore: 'Restore this one', saveNote: 'Save notes',
+    shareTeam: 'Share team', friendH: 'Compare with a friend', friendPh: "Paste your friend's backup code or link…", friendGo: 'Compare',
+    friendHas: "They have, you don't", youHave: "You have, they don't", profileLink: 'Copy my profile link', completed: 'Completed', team2: 'Shared team', buildTeamMine: 'Build it with my collection',
     dataDate: d => `Game data from ${d}.`, lang: 'Español'
   };
+
+  const PT = {
+    title: 'Montador de builds', sub: 'Last Cloudia · Marque o que você tem e a página monta a build com isso: arca, equipamento, brasão e habilidades SC até 130.',
+    tabColl: '1 · Sua coleção', tabBuild: '2 · Montar build', tabTeam: '3 · Equipe', tabSaved: 'Minhas builds', tabBackup: 'Backup', tabInfo: 'Como funciona',
+    loading: 'Carregando os dados do jogo…', loadFail: 'Não foi possível carregar os dados. Recarregue a página.',
+    yourColl: 'Sua coleção', units: 'Personagens', arks: 'Arcas', gear: 'Equipamento', crests: 'Brasões',
+    search: 'Buscar pelo nome…', onlyMine: 'Só o que eu tenho', markAll: 'Marcar todos os filtrados', unmarkAll: 'Desmarcar todos os filtrados',
+    results: 'resultados', more: 'Mostrar mais', iHave: 'Eu tenho',
+    totals: (u, a, i, c) => `Você marcou ${u} personagens, ${a} arcas, ${i} equipamentos e ${c} brasões.`,
+    allRoles: 'Todas as funções', allEls: 'Todos os elementos', allRar: 'Todas as raridades', allGear: 'Todo o equipamento', allTypes: 'Todos os tipos',
+    weapons: 'Armas', attire: 'Armaduras, roupas e túnicas', accessories: 'Acessórios',
+    buildH: 'Montar build', unit: 'Personagem', unitPh: 'Digite parte do nome, ex. lenius', scFor: 'Seu SC para este personagem',
+    element: 'Elemento', allMine: 'Todos os dele', only: 'Só', focus: 'Foco', fDmg: 'Só dano (outros cuidam dele)', fTank: 'Dano e sobrevivência', fFarm: 'Farm (limpar mapas rápido)',
+    go: 'Montar build', insight: 'Insight desbloqueado', rolesHint: 'As funções com ★ são as que mais combinam com o personagem.',
+    enemy: 'Contra qual inimigo (opcional)', hitsWith: 'Ele ataca com', dunno: 'Não sei', phys: 'Dano físico', magic: 'Magia', both: 'Os dois',
+    enemyEl: 'Elemento dos ataques', enemyRace: 'Raça do inimigo',
+    enemyHint: 'A raça adiciona o killer (Geyser para magos, Buster ou Slayer para físicos). O tipo de dano e o elemento adicionam escudos, só com "Dano e sobrevivência" ou em tanques, curandeiros e suporte.',
+    pickUnit: 'Escolha um personagem da lista.', many: n => `Há ${n} personagens com esse nome: escolha um da lista.`, notFound: 'Não encontrei esse personagem.',
+    notMine: 'Este personagem não está marcado como seu.', noArks: 'Você ainda não marcou arcas: sem arcas não há habilidades SC.',
+    slot: 'Espaço', what: 'O que usar', ark: 'Arca', weapon: 'Arma', weapon2: 'Arma 2 (no lugar da armadura)', armor: 'Armadura', acc: 'Acessório', crest: 'Brasão',
+    auto: 'Automático', change: 'Trocar', locked: 'fixado por você', resetAll: 'Voltar ao automático', noneOwned: 'Você não marcou nada que sirva aqui.',
+    useArmor: 'Usar armadura (sem segunda arma)', crestTraits: (t, s) => `Traços para procurar, em ordem: ${t}. Stats: ${s}. Os traços saem ao acaso: o primeiro é o mais importante.`,
+    notOwnedCrest: '(você não marcou como seu)', ins: 'Insight', insGives: 'Se desbloquear dá', insRemove: 'Tire da lista', noIns: 'Sem Insight.',
+    skills: 'Habilidades SC', num: 'N.º', skill: 'Habilidade', acc2: 'Acumulado', teaches: 'Arca que ensina', remove: 'Tirar', add: 'Adicionar habilidade',
+    addPh: 'Digite uma habilidade que suas arcas ensinam…', cutFor: (l, r, left) => `Para seu SC ${l} tire: ${r} (fica em ${left}).`, allFits: (l, t) => `Com seu SC ${l} cabe tudo (${t}).`,
+    noVan: 'Não vão', noVanWhy: '(já tem ou não somam)', dropped: 'Tirei por serem de sobrevivência', droppedWhy: '(você escolheu só dano)',
+    want: 'Para melhorar, vale conseguir', wantGain: g => g == null ? '' : ` (rende ${g}% mais que o atual)`,
+    save: 'Salvar build', saved: 'Salva em Minhas builds.', compare: 'Fixar para comparar', comparing: 'Comparando com a build fixada', stopCompare: 'Parar de comparar',
+    copy: 'Copiar texto', copied: 'Copiado.', copyFail: 'Não deu para copiar: selecione o texto.', share: 'Compartilhar link', shareOk: 'Link copiado.',
+    image: 'Imagem', report: 'Reportar um erro', why: 'Por quê',
+    dmgLine: (e, d, f, r) => `Elemento: ${e} · Dano: ${d} · ${f}${r ? ' · contra ' + r : ''}`, dMag: 'magia', dHyb: 'STR + INT', dPhys: 'físico', fSolo: 'Só dano', fWith: 'Com sobrevivência', weaponEl: 'o da arma',
+    team: 'Montar equipe', squads: 'Esquadrões', squad: n => `Esquadrão ${n}`, slotN: n => `Lugar ${n}`, role: 'Função', autoRole: 'A que mais combina',
+    teamGo: 'Montar equipe', teamHint: 'Cada esquadrão compartilha buffs: se um colega já dá um buff de grupo, os outros não repetem. Habilidades de grupo vão em dois ou mais quando somam. Em vários esquadrões não podem ir duas variantes do mesmo personagem.',
+    shared: 'Buffs de grupo que alguém já dá', groupSk: 'Habilidades de grupo', open: 'Abrir', del: 'Apagar', noSaved: 'Você ainda não salvou builds.',
+    backupH: 'Backup e passar para outro aparelho', backupP: 'Sua coleção fica só neste navegador. Use o código, o link ou o QR para não perdê-la.',
+    copyCode: 'Copiar código', copyLink: 'Copiar link para outro aparelho', showQR: 'Mostrar QR', pasteCode: 'Cole aqui seu código de backup…',
+    loadCode: 'Carregar código', orFile: 'ou um arquivo', codeOk: 'Coleção carregada.', codeBad: 'Esse código não é válido.', codeCopied: 'Código copiado.',
+    linkCopied: 'Link copiado: abra no outro aparelho.', importAsk: 'Carregar a coleção deste link? Substitui a deste navegador.',
+    remind: 'Faz mais de uma semana que você não faz backup.', remindGo: 'Fazer agora',
+    sharedBuild: 'Build compartilhada', sharedBy: 'Assim montou quem te passou o link.', rebuildMine: 'Montar com a minha coleção',
+    imgHint: 'Segure a imagem (ou clique direito) para salvar.', shareImg: 'Compartilhar imagem', close: 'Fechar',
+    credits: 'Créditos', cr1: 'Dados do jogo:', cr1b: 'Obrigado à equipe por reuni-los.', cr2: 'Last Cloudia é um jogo da AIDIS Inc. Esta página é de um fã, não é oficial.', cr3: 'Página feita por Edan com ajuda do Claude.',
+    dataDate: d => `Dados do jogo de ${d}.`, lang: 'Español',
+    tabBoss: 'Chefes', tabComm: 'Comunidade', tabTools: 'Ferramentas', exclude: 'Não usar as peças de', excludeNone: 'Nenhuma build (usar tudo)',
+    saveFile: 'Salvar arquivo de backup', saveFileHint: 'No celular, escolha Drive em "Compartilhar".', donate: '☕ Me paga um café', donateHint: 'Se a página te ajuda, você pode ajudar a mantê-la.',
+    expert: 'Modo experiente', beginner: 'Modo iniciante', stats: 'Stats finais (aprox.)', statBase: 'Base + tabuleiro', statGear: 'Equipamento e brasão', statPct: '% sem condição', statFinal: 'Final',
+    statNote: 'Conta aproximada: não inclui buffs de batalha nem bônus com condição.', play: 'Como jogar', power: 'Potência', powerNote: 'Serve para comparar builds da mesma função; não é dano real.',
+    variants: 'Comparar variantes', variantsH: n => `Variantes de ${n} nesta função`, discord: 'Copiar para o Discord', publish: 'Publicar na galeria',
+    newData: n => `${n} coisas novas no jogo desde a sua última visita.`, newSee: 'Ver novas', newOnly: 'Só o novo', favTitle: 'Favorito',
+    tags: 'Etiquetas (separadas por vírgula)', notes: 'Notas', versions: n => `${n} versões anteriores`, restore: 'Voltar a esta', saveNote: 'Salvar notas',
+    shareTeam: 'Compartilhar equipe', friendH: 'Comparar com um amigo', friendPh: 'Cole o código ou link de backup do seu amigo…', friendGo: 'Comparar',
+    friendHas: 'Ele tem e você não', youHave: 'Você tem e ele não', profileLink: 'Copiar link do meu perfil', completed: 'Completo', team2: 'Equipe compartilhada', buildTeamMine: 'Montar com a minha coleção'
+  };
+  const ROLE_PT = { PHYS: 'Dano físico (técnicas)', HYB: 'Técnicas híbridas (STR + INT)', ULTI: 'Ulti (tudo no especial)', BREAK: 'Break', MAG: 'Magia de ataque', HEAL: 'Cura', SUPPORT: 'Suporte (buffs e debuffs)', TANK: 'Tanque' };
+  const EL_PT = { Fire: 'fogo', Ice: 'gelo', Earth: 'terra', Thunder: 'raio', Light: 'luz', Dark: 'trevas', None: 'sem atributo' };
+  const RACE_PT = { Beast: 'Fera', Bird: 'Ave', Creature: 'Criatura', Dragon: 'Dragão', Fish: 'Peixe', God: 'Deus', Insect: 'Inseto', Knight: 'Cavaleiro', Machine: 'Máquina', Plant: 'Planta', Sniper: 'Atirador', Soldier: 'Soldado', Sorcerer: 'Feiticeiro', Spirit: 'Espírito', Stone: 'Pedra', Undead: 'Morto-vivo' };
   const ROLE_EN = { PHYS: 'Physical damage (skills)', HYB: 'Hybrid skills (STR + INT)', ULTI: 'Ulti (all-in on Special)', BREAK: 'Break', MAG: 'Attack magic', HEAL: 'Healing', SUPPORT: 'Support (buffs and debuffs)', TANK: 'Tank' };
   const EL_EN = { Fire: 'fire', Ice: 'ice', Earth: 'earth', Thunder: 'thunder', Light: 'light', Dark: 'dark', None: 'no attribute' };
   const TYPE_EN = { sword: 'sword', axe: 'axe', spear: 'spear', hammer: 'hammer', bow: 'bow', machine: 'machine', claw: 'claw', staff: 'staff', armor: 'armor', cloth: 'clothes', robe: 'robe', skin: 'skin', accessory: 'accessory', crest: 'crest' };
@@ -116,17 +192,75 @@
     [/^su rasgo ya hace que no lo interrumpan$/, 'its trait already prevents interruptions'], [/^ya la da su Insight$/, 'its Insight already gives it'], [/^no sirve contra (.*)$/, 'useless against $1']
   ];
   const WHY_EN = [['daño de fuego', 'fire damage'], ['crítico', 'critical'], ['daño crítico', 'critical damage'], ['tope de daño', 'damage cap'], ['magia de ataque', 'attack magic'], ['magia no acumulable', 'non-stacking magic'], ['magia de apoyo', 'support magic'], ['magia', 'magic'], ['técnicas', 'skills'], ['especial', 'Special'], ['daño físico', 'physical damage'], ['ataque normal', 'regular attack'], ['contraataque', 'counter'], ['curación', 'healing'], ['tope de curación', 'healing cap'], ['lanzamiento', 'casting'], ['recarga de técnicas', 'skill recharge'], ['barra del especial', 'Special gauge'], ['daño recibido', 'damage taken'], ['daño a debilidad', 'weakness damage'], ['ignora DEF', 'ignores DEF'], ['con condición', 'conditional'], ['daño', 'damage'], ['fuego', 'fire'], ['hielo', 'ice'], ['tierra', 'earth'], ['rayo', 'thunder'], ['oscuridad', 'dark'], ['luz', 'light'], ['sin atributo', 'no attribute'], [' de ', ' ']];
+
+  // traducción aproximada de las descripciones del juego (frases comunes; lo que no reconoce queda en inglés)
+  const DESC = [
+    [/When equipped with only one weapon or no weapon/gi, 'Con una sola arma o sin arma', 'Com uma só arma ou sem arma'],
+    [/When (?:equipped with only one weapon|only one weapon is equipped)/gi, 'Con una sola arma', 'Com uma só arma'],
+    [/When only weapon equipped is one (\w+)/gi, 'Con una sola arma, si es $1', 'Com uma só arma, se for $1'],
+    [/When no weapons are equipped/gi, 'Sin armas equipadas', 'Sem armas equipadas'],
+    [/When hitting an attribute weakness with (\w+)/gi, 'Al pegarle a la debilidad con $1', 'Ao acertar a fraqueza com $1'],
+    [/When close to death/gi, 'Cerca de la muerte', 'Perto da morte'],
+    [/When (Armor|Clothes|Robes?) (?:is|are) equipped/gi, 'Con $1 equipada', 'Com $1 equipada'],
+    [/(\w+) Equipped:/g, 'Con $1:', 'Com $1:'],
+    [/Physical and Special attack damage/gi, 'Daño de ataques físicos y especial', 'Dano de ataques físicos e especial'],
+    [/physical attack and Special damage/gi, 'daño de ataques físicos y especial', 'dano de ataques físicos e especial'],
+    [/Skill and Special damage to bosses/gi, 'Daño de técnicas y especial a jefes', 'Dano de técnicas e especial a chefes'],
+    [/Magic attack damage to boss monsters/gi, 'Daño de magia de ataque a jefes', 'Dano de magia de ataque a chefes'],
+    [/Nonstacking magic damage cap/gi, 'Tope de daño de magia no acumulable', 'Teto de dano de magia não acumulável'],
+    [/Special damage cap/gi, 'Tope de daño del especial', 'Teto de dano do especial'],
+    [/Anti- type damage cap/gi, 'Tope de daño anti-raza', 'Teto de dano anti-raça'],
+    [/Anti- type effect damage/gi, 'Daño del efecto anti-raza', 'Dano do efeito anti-raça'],
+    [/to enemies in faint or Break/gi, 'a enemigos aturdidos o en Break', 'a inimigos atordoados ou em Break'],
+    [/damage cap/gi, 'tope de daño', 'teto de dano'],
+    [/magic attack damage taken/gi, 'daño recibido de magia de ataque', 'dano recebido de magia de ataque'],
+    [/Damage taken from non-boss enemies/gi, 'Daño recibido de enemigos que no son jefes', 'Dano recebido de inimigos que não são chefes'],
+    [/Damage taken from [Bb]osses/g, 'Daño recibido de jefes', 'Dano recebido de chefes'],
+    [/Physical damage taken/gi, 'Daño físico recibido', 'Dano físico recebido'],
+    [/Counter damage taken/gi, 'Daño de contraataque recibido', 'Dano de contra-ataque recebido'],
+    [/Damage from enemies' (\w+) attacks/gi, 'Daño de ataques de $1 enemigos', 'Dano de ataques de $1 inimigos'],
+    [/damage taken/gi, 'daño recibido', 'dano recebido'],
+    [/Physical attack damage/gi, 'Daño de ataques físicos', 'Dano de ataques físicos'],
+    [/Magic attack damage/gi, 'Daño de magia de ataque', 'Dano de magia de ataque'],
+    [/(\w+) magic damage/g, 'Daño de magia de $1', 'Dano de magia de $1'],
+    [/(\w+) attack damage/g, 'Daño de ataques de $1', 'Dano de ataques de $1'],
+    [/Special damage/gi, 'Daño del especial', 'Dano do especial'],
+    [/Skill damage/gi, 'Daño de técnicas', 'Dano de técnicas'],
+    [/Power of Specials/gi, 'Poder del especial', 'Poder do especial'],
+    [/Critical (?:hit )?power/gi, 'Poder crítico', 'Poder crítico'],
+    [/Critical hit rate/gi, 'Probabilidad de crítico', 'Chance de crítico'],
+    [/critical damage/gi, 'daño crítico', 'dano crítico'],
+    [/SCT recovery speed/gi, 'Velocidad de recarga de técnicas', 'Velocidade de recarga de técnicas'],
+    [/Battle end: recovers MP/gi, 'Al terminar la batalla recupera MP', 'Ao terminar a batalha recupera MP'],
+    [/Battle start:/gi, 'Al empezar la batalla:', 'Ao começar a batalha:'],
+    [/Enemy attention drawn/gi, 'Atención enemiga', 'Atenção inimiga'],
+    [/HP recovery from unit's healing magic/gi, 'Curación de su magia de cura', 'Cura da sua magia de cura'],
+    [/After battle, enemy zell drops/gi, 'Al terminar, zell que sueltan los enemigos', 'Ao terminar, zell que os inimigos soltam'],
+    [/Occasionally supplied during battle/gi, 'A veces se da durante la batalla', 'Às vezes é dado durante a batalha'],
+    [/\(Not stackable\)?/gi, '(no se acumula)', '(não acumula)'],
+    [/\(Permanent until incapacitated\)?/gi, '(dura hasta caer)', '(dura até cair)'],
+    [/Exhaust Unit's MP to greatly recover HP and completely restore SCT/gi, 'Gasta todo su MP para recuperar mucho HP y recargar las técnicas', 'Gasta todo o MP para recuperar muito HP e recarregar as técnicas'],
+    [/Allows equipping of (\w+)/gi, 'Permite equipar $1', 'Permite equipar $1'],
+    [/Boosts movement speed/gi, 'Sube la velocidad de movimiento', 'Aumenta a velocidade de movimento'],
+    [/Recovers HP to a single ally/gi, 'Cura HP a un aliado', 'Cura HP de um aliado'],
+    [/against all enemies/gi, 'contra todos los enemigos', 'contra todos os inimigos'],
+    [/in a (wide|medium|small) area/gi, (m, a) => ({ wide: 'en un área grande', medium: 'en un área mediana', small: 'en un área chica' })[a.toLowerCase()], (m, a) => ({ wide: 'em uma área grande', medium: 'em uma área média', small: 'em uma área pequena' })[a.toLowerCase()]],
+    [/One enemy's/gi, 'De un enemigo:', 'De um inimigo:'],
+    [/allies/g, 'aliados', 'aliados'], [/ and /g, ' y ', ' e '], [/instead/gi, 'en su lugar', 'no lugar'],
+    [/\bFire\b/g, 'fuego', 'fogo'], [/\bIce\b/g, 'hielo', 'gelo'], [/\bEarth\b/g, 'tierra', 'terra'], [/\bThunder\b/g, 'rayo', 'raio'], [/\bLight\b/g, 'luz', 'luz'], [/\bDark\b/g, 'oscuridad', 'trevas']
+  ];
   let lang = 'es';
-  try { lang = localStorage.getItem('lcbm-lang') || ((navigator.language || 'es').startsWith('es') ? 'es' : 'en'); } catch (e) {}
+  try { const nl = navigator.language || 'es'; lang = localStorage.getItem('lcbm-lang') || (nl.startsWith('es') ? 'es' : nl.startsWith('pt') ? 'pt' : 'en'); } catch (e) {}
   const api = {
     get lang() { return lang; },
     set(l) { lang = l; try { localStorage.setItem('lcbm-lang', l); } catch (e) {} },
-    t(k, ...a) { const v = (lang === 'en' ? EN : ES)[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); },
-    role(m, LCE) { return lang === 'en' ? ROLE_EN[m] : LCE.ROLE[m]; },
-    el(e, LCE) { return lang === 'en' ? EL_EN[e] || e : LCE.ELES[e] || e; },
+    t(k, ...a) { let v = (lang === 'en' ? EN : lang === 'pt' ? PT : ES)[k]; if (v == null) v = ES[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); },
+    role(m, LCE) { return lang === 'en' ? ROLE_EN[m] : lang === 'pt' ? ROLE_PT[m] : LCE.ROLE[m]; },
+    el(e, LCE) { return lang === 'en' ? EL_EN[e] || e : lang === 'pt' ? EL_PT[e] || e : LCE.ELES[e] || e; },
     type(x, LCE) { return lang === 'en' ? TYPE_EN[x] || x : LCE.ES[x] || x; },
-    race(r) { return lang === 'en' ? r : (RACE_ES[r] || r); },
+    race(r) { return lang === 'en' ? r : lang === 'pt' ? (RACE_PT[r] || r) : (RACE_ES[r] || r); },
     msg(s) { if (lang !== 'en' || !s) return s; for (const [re, to] of MSG_EN) if (re.test(s)) return api.why(s.replace(re, to).split(' y ').join(' and ')); return s; },
+    desc(s) { if (lang === 'en' || !s) return s; const k = lang === 'pt' ? 2 : 1; for (const r of DESC) s = s.replace(r[0], r[k]); return s; },
     why(s) { if (lang !== 'en' || !s) return s; for (const [a, b] of WHY_EN) s = s.split(a).join(b); return s; },
     RACE_ES
   };

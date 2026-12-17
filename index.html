@@ -36,7 +36,15 @@ header .wrap{padding-top:22px;position:relative}
 header h1{font-size:clamp(32px,6vw,52px);color:#fff}
 header p{margin:0 0 16px;max-width:62ch;color:#eaf3ff}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-#langBtn{border-color:#fff;background:transparent;color:#fff;min-height:36px}
+.hctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hctl button,.hctl select{border:2px solid #fff;background:transparent;color:#fff;min-height:36px;border-radius:10px;padding:0 8px}.hctl option{color:#000}
+html.big{font-size:19px}html.big body{font-size:19px}
+html.hc{--mut:light-dark(#222,#ddd);--line:light-dark(#555,#bbb);--sky:light-dark(#0b4fa8,#0a2b55)}
+body.beginner .exp{display:none!important}
+.badge{background:var(--gold);color:#1b1300;border-radius:999px;padding:0 6px;font-size:12px;margin-left:4px}
+.fav{border:0;background:transparent;font-size:20px;min-height:32px;padding:0 4px;color:var(--gold)}
+.stats td,.stats th{text-align:right}.stats td:first-child,.stats th:first-child{text-align:left}
+.gal{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.tut{position:fixed;inset:auto 12px 12px 12px;z-index:30;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;max-width:520px;margin:0 auto;box-shadow:0 10px 30px #0006}
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;font-weight:800;padding:12px 14px;border-radius:12px 12px 0 0;background:#ffffff1f}
 @media(max-width:600px){nav a{padding:8px 10px;font-size:14px}header p{font-size:14px}}
@@ -111,9 +119,9 @@ footer p{margin:.3em 0;max-width:80ch}
 .info .card[lang]{display:none}.info .card[lang].on{display:block}
 </style>
 <header><div class="wrap">
-<div class="top"><h1 data-t="title">Armador de builds</h1><button id="langBtn" class="sm">English</button></div>
+<div class="top"><h1 data-t="title">Armador de builds</h1><div class="hctl"><select id="langSel" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select><button id="expertBtn" class="sm"></button><button id="fontBtn" class="sm" aria-label="Tamaño de letra">A+</button><button id="contrastBtn" class="sm" aria-label="Contraste">◐</button></div></div>
 <p data-t="sub"></p>
-<nav id="nav"><a href="#coleccion" data-v="coleccion" data-t="tabColl"></a><a href="#armar" data-v="armar" data-t="tabBuild"></a><a href="#equipo" data-v="equipo" data-t="tabTeam"></a><a href="#guardadas" data-v="guardadas" data-t="tabSaved"></a><a href="#respaldo" data-v="respaldo" data-t="tabBackup"></a><a href="#info" data-v="info" data-t="tabInfo"></a></nav>
+<nav id="nav"><a href="#coleccion" data-v="coleccion" data-t="tabColl"></a><a href="#armar" data-v="armar" data-t="tabBuild"></a><a href="#equipo" data-v="equipo" data-t="tabTeam"></a><a href="#guardadas" data-v="guardadas" data-t="tabSaved"></a><a href="#jefes" data-v="jefes" data-t="tabBoss"></a><a href="#comunidad" data-v="comunidad" data-t="tabComm"></a><a href="#herramientas" data-v="herramientas" data-t="tabTools"></a><a href="#respaldo" data-v="respaldo" data-t="tabBackup"></a><a href="#info" data-v="info" data-t="tabInfo"></a></nav>
 </div></header>
 
 <main class="wrap">
@@ -138,8 +146,9 @@ footer p{margin:.3em 0;max-width:80ch}
 <div class="ac"><label><span data-t="unit"></span><input id="unit" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"></label><div id="sug" class="acbox" role="listbox" hidden></div></div>
 <label><span data-t="scFor"></span><select id="sc"><option>70</option><option>80</option><option>90</option><option selected>100</option><option>110</option><option>120</option><option>130</option></select></label>
 <label><span data-t="element"></span><select id="el"></select></label>
-<label><span data-t="focus"></span><select id="focus"><option value="dmg" data-t="fDmg"></option><option value="tank" data-t="fTank"></option></select></label>
+<label><span data-t="focus"></span><select id="focus"><option value="dmg" data-t="fDmg"></option><option value="tank" data-t="fTank"></option><option value="farm" data-t="fFarm"></option></select></label>
 <label class="chk"><input type="checkbox" id="ins"> <span data-t="insight"></span></label>
+<label class="exp"><span data-t="exclude"></span><select id="excl"></select></label>
 <button class="main" id="go" data-t="go"></button>
 </div>
 <details class="box" id="enemy"><summary data-t="enemy"></summary>
@@ -178,12 +187,16 @@ footer p{margin:.3em 0;max-width:80ch}
 <div id="savedList"></div>
 </section>
 
+<section class="view" id="v-jefes"><h2 data-t="tabBoss"></h2><p class="count" data-t="bossHint"></p><div id="bossUI"></div></section>
+<section class="view" id="v-comunidad"><h2 data-t="tabComm"></h2><div id="commUI"></div></section>
+<section class="view" id="v-herramientas"><h2 data-t="tabTools"></h2><div id="toolsUI"></div></section>
 <section class="view" id="v-respaldo">
 <h2 data-t="backupH"></h2>
 <p data-t="backupP"></p>
 <div class="bar"><button class="main" id="copy" data-t="copyCode"></button><button id="copyLink" data-t="copyLink"></button><button id="qrBtn" data-t="showQR"></button><span id="copied" class="count"></span></div>
 <div id="qr"></div>
 <textarea id="bk" rows="5" style="width:100%;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:10px;font-size:16px"></textarea>
+<div class="bar" style="margin-top:8px"><button id="saveFile" data-t="saveFile"></button><span class="count" data-t="saveFileHint"></span></div>
 <div class="bar" style="margin-top:8px"><button id="load2" data-t="loadCode"></button><label><span data-t="orFile"></span> <input type="file" id="file" accept=".txt,.json"></label><span id="bkmsg" class="count"></span></div>
 </section>
 
@@ -248,11 +261,13 @@ footer p{margin:.3em 0;max-width:80ch}
 <p data-t="cr2"></p>
 <p data-t="cr3"></p>
 <p id="dataDate"></p>
+<p><a href="https://cafecito.app/panel-interfaz12" target="_blank" rel="noopener" class="sm" style="background:#fff;color:#1b4f8c;padding:6px 12px;border-radius:10px;text-decoration:none;display:inline-block" data-t="donate"></a> <span data-t="donateHint"></span></p>
 <p><a id="repLink" href="https://github.com/Edan1603/armador-builds/issues/new" target="_blank" rel="noopener" data-t="report"></a></p>
 </div></footer>
 
 <script src="i18n.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script src="extra.js"></script>
 </body>
 </html>

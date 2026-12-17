@@ -179,10 +179,12 @@
     // ---------- equipo y arca (se eligen juntos; con sustitutos) ----------
     const lock = opts.lock || {};
     const byId = id => db.itemBy.get(id);
-    const weapons = ownItems.filter(it => it[2] === 'weapon');
-    const attire = ownItems.filter(it => it[2] === 'attire');
-    const accsAll = ownItems.filter(it => it[2] === 'accessory');
-    const ownArks = db.arks.filter(a => own.arks.has(a[0]));
+    const exI = new Set(opts.excludeItems || []), exA = new Set(opts.excludeArks || []);
+    const ownItems2 = ownItems.filter(it => !exI.has(it[0]));
+    const weapons = ownItems2.filter(it => it[2] === 'weapon');
+    const attire = ownItems2.filter(it => it[2] === 'attire');
+    const accsAll = ownItems2.filter(it => it[2] === 'accessory');
+    const ownArks = db.arks.filter(a => own.arks.has(a[0]) && !exA.has(a[0]));
     const rank = (arr, ctxf) => arr.map(it => [scoreItem(U, it, ctxf(it)), it]).sort((a, b) => b[0] - a[0]);
     const arkScore = (a, c) => tagScore(a[4], c) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0);
     const dualOk = U.dw && !U.one && !['TANK', 'HEAL', 'SUPPORT', 'MAG', 'BREAK'].includes(mode);
@@ -344,7 +346,8 @@
 
     // ---- enfoque y enemigo ----
     const DPS = ['PHYS', 'HYB', 'ULTI', 'BREAK', 'MAG'].includes(mode);
-    const soloDmg = DPS && (opts.focus || 'dmg') === 'dmg';
+    const farm = opts.focus === 'farm';
+    const soloDmg = farm || (DPS && (opts.focus || 'dmg') === 'dmg');
     const I = n => db.skillIdx.get(n);
     const has = n => { const i = I(n); return i !== undefined && teach.has(i) && !U.bd.includes(n) && !(opts.insight && U.ins.includes(n)); };
     const firstOf = arr => { for (const n of arr) if (has(n)) return [I(n)]; return []; };
@@ -375,8 +378,9 @@
     // daño físico que escala con INT
     if (['HYB', 'PHYS', 'ULTI', 'BREAK'].includes(mode) && (dmg === 'hyb' || mode === 'HYB' || /INT/.test(U.scal || ''))) front.push(...allOf(['Thaumaturgy Ring +', 'Thaumaturgy Ring']).filter(i => !U.bd.includes(db.skills[i][0])));
     if (/not be interrupted|can't be interrupted/i.test(trTxt)) { const i = I('Immovable Object'); cand = cand.filter(x => x !== i); if (md[0].includes(i)) skip.unshift(['Immovable Object', 'su rasgo ya hace que no lo interrumpan']); }
+    if (farm) front.push(...(db.meta.farm || []).filter(i => teach.has(i) && !U.bd.includes(db.skills[i][0])));
     if (soloDmg) {
-      cand = cand.filter(i => { if (isDef(db.skills[i])) { if (teach.has(i)) dropped.push(db.skills[i][0]); return false; } return true; });
+      cand = cand.filter(i => { if (isDef(db.skills[i]) && !front.includes(i)) { if (teach.has(i)) dropped.push(db.skills[i][0]); return false; } return true; });
       // completar con más habilidades de daño que enseñen sus arcas
       const extra = [...teach.keys()].filter(i => !cand.includes(i) && !front.includes(i) && isOff(db.skills[i], mode) && !U.bd.includes(db.skills[i][0]) && !/Thaumaturgy/.test(db.skills[i][0]))
         .sort((x, y) => val(db.skills[y]) - val(db.skills[x]));
@@ -446,9 +450,41 @@
     let acc = 0; rows.forEach(r => { acc += r.sc; r.acc = acc; });
     if (total < 126) warn.push(`Con tus arcas solo se llegan a ${total} SC útiles: marcá más arcas para completar.`);
     if (total < 130) warn.push(soloDmg ? `Con tus arcas no alcanzan habilidades de daño para llegar a 130 (quedó en ${total}). Si querés completar, probá "Daño y aguante".` : `Con tus arcas quedó en ${total} de 130.`);
+    // ---------- stats finales (aprox.): base máxima + tablero + equipo + cresta + % sin condición ----------
+    const SK6 = ['hp', 'mp', 'str', 'def', 'int', 'mnd'];
+    const base6 = (U.st || [0, 0, 0, 0, 0, 0]).slice();
+    const flat = [0, 0, 0, 0, 0, 0], pctS = [0, 0, 0, 0, 0, 0];
+    for (const it of [w1, w2, armorIt, ...accs].filter(Boolean)) it[6].forEach((v, k) => flat[k] += v || 0);
+    const crestStr = db.crests.stats[crest.name] || '';
+    for (const m of crestStr.matchAll(/(HP|MP|STR|DEF|INT|MND) ([\d.]+)/g)) flat[SK6.indexOf(m[1].toLowerCase())] += +m[2].replace(/\./g, '');
+    const addPct = (code, conds, pct) => { const k = SK6.indexOf(code); if (k >= 0 && pct && !conds.some(c => c === 'x')) pctS[k] += pct; };
+    for (const it of [w1, w2, armorIt, ...accs].filter(Boolean)) for (const tg of it[11]) addPct(tg[0], tg[1], tg[2]);
+    if (ark) for (const tg of ark[4]) addPct(tg[0], tg[1], tg[2]);
+    for (const i of chosen) { const d = db.skills[i][8]; if (COND_RE.test(d)) continue; for (const m of d.matchAll(/\b(HP|MP|STR|DEF|INT|MND)(?:\s*(?:and|\/|,)\s*(HP|MP|STR|DEF|INT|MND))?\s*\+(\d+)%/g)) { addPct(m[1].toLowerCase(), [], +m[3]); if (m[2]) addPct(m[2].toLowerCase(), [], +m[3]); } }
+    const fin6 = base6.map((b, k) => Math.round((b + flat[k]) * (1 + pctS[k] / 100)));
+    const stats = { base: base6, gear: flat, pct: pctS, final: fin6 };
+    // ---------- potencia: un número para comparar builds del mismo rol (no es daño real) ----------
+    const skillPow = chosen.reduce((t, i) => t + (isOff(db.skills[i], mode) || ['HEAL', 'SUPPORT', 'TANK'].includes(mode) ? val(db.skills[i]) * db.skills[i][1] : 0), 0);
+    const mainK = { MAG: 4, HEAL: 5, SUPPORT: 5, TANK: 3, HYB: 4 }[mode] || 2;
+    const trPow = (U.tr || []).reduce((t, tr) => t + [...String(tr[1]).matchAll(/(?:damage|STR|INT|MND|healing)[^.+]{0,20}\+(\d+)%/gi)].reduce((a, m) => a + Math.min(+m[1], 300), 0), 0);
+    const power = Math.round((G.total + (ark ? arkScore(ark, ctx) : 0)) * 2 + skillPow * 3 + fin6[mainK] / 20 + trPow * 1.5);
+    // ---------- cómo jugarla ----------
+    const A = U.atk || {}, play = [];
+    const skl = ['skill1', 'skill2', 'skill3'].filter(k => A[k]).map(k => A[k]);
+    const elOf = a => [a[1], ...(a[2] || [])].filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1).replace('Noattribute', 'None'));
+    const fav = els.length ? skl.filter(a => elOf(a).some(e => els.includes(e))) : skl;
+    if (mode === 'ULTI' && A.special) play.push(`Llená la barra y tirá el especial ${A.special[0]} apenas esté lista; usá ${skl.map(a => a[0]).join(', ') || 'las técnicas'} para cargarla mientras tanto.`);
+    if (['PHYS', 'HYB', 'BREAK'].includes(mode) && skl.length) play.push(`Técnicas: ${(fav.length ? fav : skl).map(a => `${a[0]} (${elOf(a).join('/') || 'sin atributo'})`).join(', ')}. Usalas apenas se recarguen; si el enemigo es débil a un elemento, priorizá la de ese elemento.`);
+    if (mode === 'BREAK') play.push('Su trabajo es romper la guardia: cuando el jefe quede en Break, que los atacantes tiren todo (técnicas y especiales).');
+    if (mode === 'MAG') play.push(`Llevá magias de ataque de ${els.length ? els.map(e => ELN[e]).join(' o ') : 'su elemento'} y dejalas en automático; ${A.special ? 'el especial ' + A.special[0] + ' tiralo cuando el jefe quede en Break o con debuffs.' : ''}`.trim());
+    if (mode === 'HEAL') play.push('Llevá curas en área y regeneración; dejá la IA en automático y mirá que nadie quede bajo de HP antes de los golpes fuertes del jefe.');
+    if (mode === 'SUPPORT') play.push('Antes del golpe fuerte del jefe tirá los buffs (Phasers) y los debuffs al jefe; renovalos cuando se terminen.');
+    if (mode === 'TANK') play.push('Ponete delante del jefe para atraer su atención; si tiene Guard, usalo en los golpes fuertes.');
+    if (soloDmg && DPS) play.push('Va con "Solo daño": necesita que alguien del equipo cure o aguante.');
+    if (opts.race) play.push(`Contra ${opts.race}: lleva su killer si tus arcas lo enseñan; las técnicas pegan más contra esa raza.`);
     const partyOut = { S: [], P: [] };
     for (const i of chosen) { const [n, sc, k, groups, scope, , , , d] = db.skills[i]; for (const g of groups) { if (k === 'M' && scope >= 2) partyOut.S.push([g, scope]); if (k === 'P' && /all allies/i.test(d)) partyOut.P.push(g); } }
-    return { notes, partyOut, chosenIdx: chosen.slice(), subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
+    return { stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
   }
   // ---------- equipos: uno o varios escuadrones ----------
   const ENSEMBLE = { Fire: 'Fire Ensemble', Ice: 'Ice Ensemble', Earth: 'Stone Ensemble', Thunder: 'Thunder Ensemble', Light: 'Holy Ensemble', Dark: 'Shadow Ensemble', None: 'No-attribute Ensemble' };
@@ -475,6 +511,11 @@
       if (ph.length >= 2 && teachAll('Order of the Black Knights')) { ph.forEach(k => (extra[k] = extra[k] || []).push('Order of the Black Knights')); notes.push('Order of the Black Knights: la llevan los de técnicas.'); }
       if (common.race === 'God' && dps.length >= 2 && teachAll('Demon Slayers')) { dps.forEach(k => (extra[k] = extra[k] || []).push('Demon Slayers')); notes.push('Demon Slayers: contra Dioses, la llevan los atacantes.'); }
       if (Object.keys(extra).length) res = runOnce(extra);
+      // sinergias de rasgos: uno pone un estado y otro pega más contra enemigos con ese estado
+      const ST = ['Poison', 'Burn', 'Freeze', 'Paralysis', 'Blind', 'Silence', 'Stun', 'Sleep', 'Curse', 'Bleed', 'Weakness', 'Break', 'debuff'];
+      const gives = r => ST.filter(x => new RegExp('(inflict|apply|applies|cause|give)[^.]{0,40}' + x, 'i').test(JSON.stringify(r.unit.tr) + ' ' + r.rows.map(y => y.d).join(' ')));
+      const wants = r => ST.filter(x => new RegExp('(against|enemies with|enemy (is|has)|afflicted|in )[^.]{0,25}' + x, 'i').test(JSON.stringify(r.unit.tr)));
+      res.forEach(a => res.forEach(b => { if (a === b) return; for (const x of gives(a)) if (wants(b).includes(x)) notes.push(`Sinergia: ${a.unit.n} pone ${x} y ${b.unit.n} pega más contra enemigos con ${x}.`); }));
       const roles = res.map(r => r.mode);
       const w = [];
       if (members.length >= 3 && !roles.includes('HEAL') && !roles.includes('SUPPORT')) w.push('Nadie cura ni da apoyo: si el jefe pega fuerte, sumá un curandero o elegí "Daño y aguante".');

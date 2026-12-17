@@ -188,12 +188,16 @@ for u in R['U']:
 for u in R['U']:
     bd, bm, ns = [], [], []
     cap = 0
+    bst = collections.Counter()
     for node in u.get('abilityBoard') or []:
         nd = node.get('node') or {}
         t = nd.get('type')
         if t in ('Passive', 'Skill', 'Magic'):
             s = SKID.get(str(nd.get('item')))
             if s: (bm if t == 'Magic' else bd).append(s['name'])
+        if t == 'Stat':
+            try: bst[str(nd.get('item')).lower()] += int(nd.get('value') or 0)
+            except Exception: pass
         if t == 'SC Cap':
             try: cap += int(nd.get('value') or 0)
             except Exception: pass
@@ -225,7 +229,9 @@ for u in R['U']:
         atks[k] = {'n': a.get('name'), 't': a.get('type') or [], 'a': a.get('attribute'), 'sa': a.get('subAttributes') or [], 's': a.get('scaling'), 'd': desc(a.get('effects'))}
     UNITS.append({'id': str(u['_id']), 'n': u['name'], 'c': u.get('characterName'), 'race': u.get('type'), 'g': u.get('gender'), 'grp': u.get('group') or [],
                   'eq': u.get('equippables') or [], 'sc': (u.get('baseSC') or 0) + cap, 'bd': sorted(set(bd)), 'bm': sorted(set(bm)), 'ins': sorted(set(ns)),
-                  'tr': traits, 'tb': sorted(tbuffs), 'ts': tspells, 'tf': sorted(tfams), 'one': one, 'atk': atks})
+                  'tr': traits, 'tb': sorted(tbuffs), 'ts': tspells, 'tf': sorted(tfams), 'one': one, 'atk': atks,
+                  'st': [((u.get('stats') or {}).get('max') or {}).get(k, 0) + bst.get(k, 0) for k in ('hp', 'mp', 'str', 'def', 'int', 'mnd')],
+                  'res': u.get('attributeResist') or {}, 'rel': u.get('releaseDate') or ''})
 
 ELN = {'fire':'Fire','ice':'Ice','earth':'Earth','thunder':'Thunder','light':'Light','dark':'Dark','neutral':'None','none':'None'}
 def unit_els(U):
@@ -375,9 +381,11 @@ for U in UNITS:
                       'els': els, 'wel': weapon_el, 'wp': wpref, 'modes': modes, 'scal': sc, 'one': U['one'],
                       'dw': any(fam_key(x) == 'Dual Wield' for x in U['bd']), 'iw': 'Imaginary Weapon' in U['bd'],
                       'guard': 'Guard' in U['bd'], 'bd': U['bd'], 'bm': U['bm'], 'ins': U['ins'], 'tb': U['tb'], 'tf': U['tf'],
-                      'tr': [[t['n'], t['d'][:300]] for t in U['tr']], 'atk': {k: [a['n'], a['a'], a['sa'], a['s']] for k, a in U['atk'].items()}, 'md': md})
+                      'tr': [[t['n'], t['d'][:300]] for t in U['tr']], 'atk': {k: [a['n'], a['a'], a['sa'], a['s']] for k, a in U['atk'].items()}, 'md': md,
+                      'st': U['st'], 'res': U['res'], 'rel': U['rel']})
 crest_out = {'common': crests.COMMON, 'own': crests.OWN, 'stats': crests.STATS}
-meta = {'exported': R['exportedAt'], 'fill': [SKI[s] for s in roles.FILL if s in SKI], 'groups': sorted(set(BUFF_GROUP.values()))}
+meta = {'exported': R['exportedAt'], 'fill': [SKI[s] for s in roles.FILL if s in SKI], 'groups': sorted(set(BUFF_GROUP.values())),
+        'farm': [SKI[s] for s in sorted(FARM) + ['Fast Speed', 'Blessed Speed', 'Accelerate'] if s in SKI]}
 def dump(name, obj):
     with open(OUT + name, 'w') as f: json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
 dump('skills.json', skills_out); dump('arks.json', arks_out); dump('items.json', items_out); dump('units.json', units_out)
