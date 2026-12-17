@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Armador de builds · Last Cloudia</title>
+<meta name="claude:search" content="Herramienta para armar builds de Last Cloudia con lo que cada jugador tiene. Marcás tus personajes, arcas, equipo y crestas, elegís personaje y rol, y la página arma arca, equipo, cresta y la lista de habilidades SC hasta 130 con lo que hay que sacar según tus SC. Estilo cielo azul con nubes, en español; parecido a un planificador o calculadora de builds de un juego de rol.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#2f7fe0,#123a6b);--sky2:light-dark(#5fa8f5,#1b4f8c);--bg:light-dark(#f3f8ff,#0b1830);--card:light-dark(#ffffff,#12233f);--ink:light-dark(#10213a,#e7f0fc);--mut:light-dark(#4a5d78,#9fb3cf);--line:light-dark(#d4e2f4,#24406a);--gold:light-dark(#e09a00,#ffc23d);--ok:light-dark(#1d8a4e,#55d38f);--warn:light-dark(#b4441d,#ff9a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans","Nunito Sans",sans-serif;line-height:1.1;margin:0 0 .4em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--sky);background:var(--card);cursor:pointer;font-weight:700}
+button.main{background:var(--gold);border-color:var(--gold);color:#1b1300}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--sky);color:#fff;position:relative;overflow:hidden}
+header::before,header::after{content:"";position:absolute;border-radius:50%;background:#ffffff26;pointer-events:none}
+header::before{width:520px;height:160px;right:-120px;top:18px;box-shadow:-260px 70px 0 -30px #ffffff1f}
+header::after{width:300px;height:90px;left:-80px;bottom:-30px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding-top:28px;padding-bottom:0;position:relative}
+header h1{font-size:clamp(32px,6vw,52px);color:#fff}
+header p{margin:0 0 18px;max-width:60ch;color:#eaf3ff}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:800;padding:12px 16px;border-radius:12px 12px 0 0;background:#ffffff1f}
+nav a.on{background:var(--bg);color:var(--ink)}
+#load{margin:24px 0;color:var(--mut)}
+</style>
+<header><div class="wrap">
+<h1>Armador de builds</h1>
+<p>Last Cloudia · Marcá lo que tenés y la página arma la build con eso: arca, equipo, cresta y habilidades SC hasta 130.</p>
+<nav id="nav"><a href="#coleccion" data-v="coleccion">1 · Tu colección</a><a href="#armar" data-v="armar">2 · Armar build</a><a href="#respaldo" data-v="respaldo">Respaldo</a><a href="#info" data-v="info">Cómo funciona</a></nav>
+</div></header>
+
+<style>
+main{min-height:60vh}
+.view{display:none;padding:22px 0 40px}.view.on{display:block}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{border-radius:999px}.seg button.on{background:var(--sky);color:#fff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar input[type=search]{flex:1 1 220px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.bar select{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px}
+.bar label{display:flex;gap:6px;align-items:center}
+.count{color:var(--mut);margin:4px 0 10px}
+.list{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.row.own{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok)}
+.row b{display:block}.row small{color:var(--mut)}
+.row select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.more{margin-top:10px}
+</style>
+<main class="wrap">
+<div id="load">Cargando los datos del juego… <span id="prog">0 KB</span></div>
+
+<section class="view" id="v-coleccion">
+<h2>Tu colección</h2>
+<p class="count" id="tot">—</p>
+<div class="seg" id="seg"><button data-k="u" class="on">Personajes</button><button data-k="a">Arcas</button><button data-k="i">Equipo</button><button data-k="c">Crestas</button></div>
+<div class="bar"><input type="search" id="q" placeholder="Buscar por nombre…" aria-label="Buscar"><select id="ft" aria-label="Filtro"></select><label><input type="checkbox" id="mine"> Solo lo que tengo</label><button id="all">Marcar los que se ven</button><button id="none">Desmarcar los que se ven</button></div>
+<p class="count" id="cnt"></p>
+<div class="list" id="list"></div>
+<button class="more" id="more">Mostrar más</button>
+</section>
+
+<style>
+.pick{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:end;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.pick label{display:grid;gap:4px;font-weight:700}
+.pick input,.pick select{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chips button{border-radius:999px;min-height:40px}.chips button.on{background:var(--sky);color:#fff}
+.chips button.sug::after{content:" ★";color:var(--gold)}
+#res{margin-top:20px}
+.enemy{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}.enemy summary{font-weight:800;cursor:pointer;min-height:32px}.enemy .pick{border:0;padding:0}
+.ac{position:relative}
+.acbox{position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:2px solid var(--sky);border-radius:12px;max-height:320px;overflow:auto;box-shadow:0 8px 24px #0003}
+.acbox button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:600;min-height:44px}
+.acbox button:hover,.acbox button.hi{background:var(--sky);color:#fff}
+.acbox small{color:inherit;opacity:.75;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{font-size:24px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:800}
+td small{color:var(--mut);display:block}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;background:var(--sky2);color:#fff;border-radius:6px;padding:0 6px;font-size:13px;margin-right:4px}
+.warn{border-color:var(--warn)}.warn li{color:var(--warn)}
+.eq td:first-child{width:9em}@media(max-width:600px){.eq td:first-child{width:6.5em}}
+.cut{background:light-dark(#fff6df,#2b230b);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;margin:10px 0}
+</style>
+<section class="view" id="v-armar">
+<h2>Armar build</h2>
+<div class="pick">
+<div class="ac"><label>Personaje<input id="unit" placeholder="Escribí parte del nombre, ej. lenius" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"></label><div id="sug" class="acbox" role="listbox" hidden></div></div>
+<label>Tus SC para este personaje<select id="sc"><option>70</option><option>80</option><option>90</option><option selected>100</option><option>110</option><option>120</option><option>130</option></select></label>
+<label>Elemento<select id="el"><option value="">Todos los suyos</option></select></label>
+<label>Enfoque<select id="focus"><option value="dmg">Solo daño (otros lo cuidan)</option><option value="tank">Daño y aguante</option></select></label>
+<button class="main" id="go">Armar build</button>
+</div>
+<details class="enemy" id="enemy"><summary>Contra qué enemigo (opcional)</summary>
+<div class="pick" style="margin-top:8px">
+<label>Te pega con<select id="etype"><option value="">No sé</option><option value="ph">Daño físico</option><option value="mg">Magia</option><option value="both">Los dos</option></select></label>
+<label>Elemento de sus ataques<select id="eel"><option value="">No sé</option></select></label>
+<label>Raza del enemigo<select id="erace"><option value="">No sé</option></select></label>
+</div>
+<p class="count">La raza agrega su killer (Geyser para magos, Buster o Slayer para físicos). El tipo de daño y el elemento agregan escudos, y solo se usan con "Daño y aguante" o en tanques, curanderos y soporte.</p>
+</details>
+<div class="chips" id="roles"></div>
+<p class="count" id="rolehint">Los roles con ★ son los que mejor le van al personaje.</p>
+<div id="res"></div>
+</section>
+
+<section class="view" id="v-respaldo">
+<h2>Respaldo de tu colección</h2>
+<p>Tu colección se guarda en este navegador. Si borrás los datos del navegador o cambiás de celular o de PC, se pierde: copiá el código y guardalo (en una nota, un chat contigo mismo, donde quieras). Para recuperarla, pegalo abajo y tocá Cargar.</p>
+<div class="bar"><button class="main" id="copy">Copiar código de respaldo</button><span id="copied" class="count"></span></div>
+<textarea id="bk" rows="6" style="width:100%;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:10px;font-size:16px" placeholder="Pegá acá tu código de respaldo…"></textarea>
+<div class="bar" style="margin-top:8px"><button id="load2">Cargar código</button><label>o un archivo <input type="file" id="file" accept=".txt,.json"></label><span id="bkmsg" class="count"></span></div>
+</section>
+
+<section class="view" id="v-info">
+<h2>Cómo funciona</h2>
+<div class="card">
+<h3>Qué hace</h3>
+<p>Arma la build solo con lo que marcaste en tu colección. Elige el arca, el arma (o dos, si el personaje tiene Dual Wield y le conviene), la armadura, dos accesorios y la cresta, y llena la lista de habilidades SC hasta 130 con lo que enseñan tus arcas. Abajo te dice qué sacar para llegar a tus SC.</p>
+<h3>Reglas que respeta</h3>
+<ul>
+<li>Solo usa arcas y equipo que marcaste. Los exclusivos van solo en su dueño.</li>
+<li>No pone habilidades que el personaje ya tiene en su tablero. Los niveles distintos de una pasiva se suman (por ejemplo Attack Raise I y II aunque ya tenga la V, o Critical Up, II y III), así que los puede poner. Lo que no repite es revivir (Decoy y similares) si ya lo tiene, ni buffs o magias que ya le da otra cosa.</li>
+<li>No repite un buff que ya está activo ni dos magias que ponen el mismo buff o debuff.</li>
+<li>Respeta las condiciones de equipo: Two-Handed pide una sola arma, Twin Wield dos iguales, Unclad sin armadura, los Boost de arma piden esa arma, etc.</li>
+<li>Solo pone bonos del elemento que usa el personaje, y no mezcla bonos de magia en un atacante físico ni al revés.</li>
+<li><b>Enfoque:</b> con "Solo daño" los atacantes no llevan habilidades de aguante (defensa, escudos, revivir). Los magos, curanderos y soporte siempre llevan recuperación de MP (Goddess Kiss, Archangel's Blessing, Pose of Honor) porque la necesitan para seguir lanzando; los físicos no la llevan: todo va a daño, pensando que otros del equipo resisten o curan. Con "Daño y aguante" se suman las defensas, y las del enemigo que marques.</li>
+<li><b>Daño físico con INT:</b> si las técnicas o el especial escalan con INT, agrega Thaumaturgy Ring y Thaumaturgy Ring + (si no las tiene en el tablero).</li>
+<li><b>Enemigo:</b> la raza agrega su killer (Geyser para magia, Buster o Slayer para físico) y saca las que no sirven contra esa raza (por ejemplo Lougseus' Revelation contra Dioses). El elemento y el tipo de daño agregan sus escudos.</li>
+<li>La lista va ordenada por nombre, con el SC acumulado y el arca que enseña cada habilidad.</li>
+</ul>
+<h3>Límites</h3>
+<ul>
+<li>La elección de equipo y arca es automática, por puntaje según el rol. Es una buena base, no una build de competencia: si sabés que otra pieza es mejor, usala.</li>
+<li>Los rasgos de la cresta salen al azar en el juego: la página dice cuáles buscar, en orden.</li>
+<li>Los datos son de diciembre de 2026. Personajes o equipos nuevos aparecen cuando se actualizan los datos.</li>
+<li>En equipos de varios escuadrones, no uses dos variantes del mismo personaje, y acordate de que cada pieza la tenés una sola vez.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<style>
+footer{background:var(--sky);color:#fff;margin-top:20px}
+footer .wrap{padding:22px 16px 28px}
+footer a{color:#fff;font-weight:800}
+footer p{margin:.3em 0;max-width:80ch}
+</style>
+<footer><div class="wrap">
+<h3>Créditos</h3>
+<p>Datos del juego: <a href="https://lastcloudia-goldmine.com">Last Cloudia Goldmine</a> (lastcloudia-goldmine.com). Gracias a su equipo por recopilarlos.</p>
+<p>Last Cloudia es un juego de AIDIS Inc. Esta página es de un fan, no es oficial.</p>
+<p>Página hecha por Edan con ayuda de Claude.</p>
+</div></footer>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'lcbm1';
+const RACE_ES = { Beast: 'Bestia', Bird: 'Ave', Creature: 'Criatura', Dragon: 'Dragón', Fish: 'Pez', God: 'Dios', Insect: 'Insecto', Knight: 'Caballero', Machine: 'Máquina', Plant: 'Planta', Sniper: 'Tirador', Soldier: 'Soldado', Sorcerer: 'Hechicero', Spirit: 'Espíritu', Stone: 'Piedra', Undead: 'No muerto' };
+let DB = null, S = { u: {}, a: [], i: [], c: [] }, kind = 'u', shown = 150, role = null, curUnit = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} totals(); }
+function loadState() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.u) S = { u: v.u || {}, a: v.a || [], i: v.i || [], c: v.c || [] }; } catch (e) {} }
+const own = () => ({ arks: new Set(S.a), items: new Set(S.i), crests: new Set(S.c) });
+
+async function getJSON(path, onBytes) {
+  const r = await fetch(path); const rd = r.body.getReader(); const parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onBytes(value.length); }
+  const buf = new Uint8Array(n); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function boot() {
+  loadState();
+  let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
+  try {
+    const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
+    const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json', tick)));
+    const d = {}; names.forEach((n, i) => d[n] = data[i]);
+    DB = LCE.makeDB(d);
+  } catch (e) { $('load').textContent = 'No se pudieron cargar los datos. Recargá la página.'; return; }
+  $('load').remove();
+  DB.crestNames = Object.keys(DB.crests.stats);
+  $('eel').innerHTML += ['Fire','Ice','Earth','Thunder','Light','Dark','None'].map(e => `<option value="${e}">${esc(LCE.ELES[e])}</option>`).join('');
+  $('erace').innerHTML += LCE.RACES.map(r => [r, RACE_ES[r] || r]).sort((a, b) => a[1].localeCompare(b[1])).map(([r, l]) => `<option value="${r}">${esc(l)} (${r})</option>`).join('');
+  setupFilter(); renderList(); totals(); fillUnits(); route();
+}
+
+// ---------- colección ----------
+const RAR = it => typeof it[4] === 'number' ? it[4] + '★' : it[4];
+function filtOptions() {
+  if (kind === 'u') return [['', 'Todos los roles'], ...LCE.ALL_MODES.map(m => [m, LCE.ROLE[m]])];
+  if (kind === 'a') return [['', 'Todas las rarezas'], ['LR', 'LR'], ['UR', 'UR'], ['SSR', 'SSR'], ['SR', 'SR'], ['R', 'R']];
+  if (kind === 'i') return [['', 'Todo el equipo'], ['weapon', 'Armas'], ['attire', 'Armaduras, ropa y túnicas'], ['accessory', 'Accesorios'], ...['sword','axe','spear','hammer','bow','machine','claw','staff','armor','cloth','robe'].map(t => ['t:' + t, LCE.ES[t]])];
+  return [['', 'Todas']];
+}
+function setupFilter() { $('ft').innerHTML = filtOptions().map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); }
+function items() {
+  const q = $('q').value.trim().toLowerCase(), f = $('ft').value, mine = $('mine').checked;
+  if (kind === 'u') return DB.units.filter(u => (!q || (u.n + ' ' + (u.c || '')).toLowerCase().includes(q)) && (!f || u.modes.includes(f)) && (!mine || S.u[u.n]));
+  if (kind === 'a') return DB.arks.filter(a => (!q || a[0].toLowerCase().includes(q)) && (!f || a[1] === f) && (!mine || S.a.includes(a[0])));
+  if (kind === 'i') return DB.items.filter(it => it[2] !== 'crest' && (!q || it[1].toLowerCase().includes(q)) && (!f || (f.startsWith('t:') ? it[3] === f.slice(2) : it[2] === f)) && (!mine || S.i.includes(it[0])));
+  return DB.crestNames.filter(c => (!q || c.toLowerCase().includes(q)) && (!mine || S.c.includes(c)));
+}
+function isOwn(x) { return kind === 'u' ? !!S.u[x.n] : kind === 'a' ? S.a.includes(x[0]) : kind === 'i' ? S.i.includes(x[0]) : S.c.includes(x); }
+function rowHTML(x, k) {
+  const o = isOwn(x);
+  if (kind === 'u') {
+    const sc = (S.u[x.n] && S.u[x.n].sc) || 100;
+    return `<div class="row${o ? ' own' : ''}"><input type="checkbox" data-k="${k}" ${o ? 'checked' : ''} aria-label="Lo tengo"><span><b>${esc(x.n)}</b><small>${esc(x.modes.slice(0, 3).map(m => LCE.ROLE[m]).join(' · '))}${x.els.length ? ' · ' + esc(x.els.map(e => LCE.ELES[e]).join(', ')) : ''}</small></span><select data-sc="${k}" aria-label="SC">${[70,80,90,100,110,120,130].map(v => `<option ${v === sc ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
+  }
+  if (kind === 'a') return `<div class="row${o ? ' own' : ''}"><input type="checkbox" data-k="${k}" ${o ? 'checked' : ''} aria-label="La tengo"><span><b>${esc(x[0])}</b><small>${esc(x[2].slice(0, 140))}</small></span><span class="tag">${esc(x[1])}</span></div>`;
+  if (kind === 'i') return `<div class="row${o ? ' own' : ''}"><input type="checkbox" data-k="${k}" ${o ? 'checked' : ''} aria-label="Lo tengo"><span><b>${esc(x[1])}</b><small>${esc((LCE.ES[x[3]] || x[3]) + (x[5] ? ' · ' + (LCE.ELES[x[5]] || x[5]) : '') + (x[7] ? ' · exclusivo de ' + x[7] : '') + ' · ' + x[10].slice(0, 120))}</small></span><span class="tag">${esc(RAR(x))}</span></div>`;
+  return `<div class="row${o ? ' own' : ''}"><input type="checkbox" data-k="${k}" ${o ? 'checked' : ''} aria-label="La tengo"><span><b>${esc(x)}</b><small>${esc(DB.crests.stats[x] || '')}</small></span><span></span></div>`;
+}
+let cur = [];
+function renderList() {
+  cur = items();
+  $('cnt').textContent = cur.length + ' resultados';
+  $('list').innerHTML = cur.slice(0, shown).map((x, k) => rowHTML(x, k)).join('');
+  $('more').style.display = cur.length > shown ? '' : 'none';
+}
+function toggle(x, on) {
+  if (kind === 'u') { if (on) S.u[x.n] = S.u[x.n] || { sc: 100 }; else delete S.u[x.n]; }
+  else { const key = kind === 'a' ? x[0] : kind === 'i' ? x[0] : x; const arr = S[kind === 'a' ? 'a' : kind === 'i' ? 'i' : 'c']; const p = arr.indexOf(key); if (on && p < 0) arr.push(key); if (!on && p >= 0) arr.splice(p, 1); }
+}
+$('list').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.k !== undefined) { const x = cur[+t.dataset.k]; toggle(x, t.checked); t.closest('.row').classList.toggle('own', t.checked); save(); if (kind === 'u') fillUnits(); }
+  if (t.dataset.sc !== undefined) { const x = cur[+t.dataset.sc]; S.u[x.n] = S.u[x.n] || { sc: 100 }; S.u[x.n].sc = +t.value; t.closest('.row').classList.add('own'); t.closest('.row').querySelector('input').checked = true; save(); fillUnits(); }
+});
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; shown = 150; [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); $('q').value = ''; setupFilter(); renderList(); });
+['q', 'ft', 'mine'].forEach(id => $(id).addEventListener('input', () => { shown = 150; renderList(); }));
+$('more').addEventListener('click', () => { shown += 150; renderList(); });
+$('all').addEventListener('click', () => { cur.slice(0, shown).forEach(x => toggle(x, true)); save(); renderList(); fillUnits(); });
+$('none').addEventListener('click', () => { cur.slice(0, shown).forEach(x => toggle(x, false)); save(); renderList(); fillUnits(); });
+function totals() { if (!DB) return; $('tot').textContent = `Tenés marcados ${Object.keys(S.u).length} personajes, ${S.a.length} arcas, ${S.i.length} piezas de equipo y ${S.c.length} crestas.`; }
+
+// ---------- armar ----------
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function findUnit(v) {
+  const q = norm(v); if (!q) return null;
+  const exact = DB.units.find(u => norm(u.n) === q); if (exact) return exact;
+  const m = matches(v); return m.length === 1 ? m[0] : null;
+}
+function matches(v) {
+  const words = norm(v).split(' ').filter(Boolean); if (!words.length) return [];
+  return DB.units.filter(u => { const t = norm(u.n + ' ' + (u.c || '')); return words.every(w => t.includes(w)); })
+    .sort((a, b) => (!!S.u[b.n] - !!S.u[a.n]) || a.n.localeCompare(b.n));
+}
+let sugList = [], sugHi = -1;
+function fillUnits() {
+  const v = $('unit').value, box = $('sug');
+  sugList = matches(v).slice(0, 40); sugHi = -1;
+  const show = sugList.length && !(sugList.length === 1 && norm(sugList[0].n) === norm(v));
+  box.hidden = !show; $('unit').setAttribute('aria-expanded', show ? 'true' : 'false');
+  box.innerHTML = sugList.map((u, k) => `<button type="button" role="option" data-i="${k}"><span>${esc(u.n)}</span><small>${S.u[u.n] ? '✓ lo tenés' : ''}</small></button>`).join('');
+}
+function pickUnit(u) { $('unit').value = u.n; $('sug').hidden = true; role = null; showRoles(); go(); }
+$('sug').addEventListener('mousedown', e => e.preventDefault());
+$('sug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickUnit(sugList[+b.dataset.i]); });
+$('unit').addEventListener('keydown', e => {
+  if ($('sug').hidden) { if (e.key === 'Enter') go(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugHi = (sugHi + (e.key === 'ArrowDown' ? 1 : -1) + sugList.length) % sugList.length; [...$('sug').children].forEach((b, k) => b.classList.toggle('hi', k === sugHi)); $('sug').children[sugHi].scrollIntoView({ block: 'nearest' }); }
+  if (e.key === 'Enter') { e.preventDefault(); const u = sugHi >= 0 ? sugList[sugHi] : (sugList.length === 1 ? sugList[0] : findUnit($('unit').value)); if (u) pickUnit(u); }
+  if (e.key === 'Escape') $('sug').hidden = true;
+});
+$('unit').addEventListener('focus', fillUnits);
+$('unit').addEventListener('blur', () => setTimeout(() => { $('sug').hidden = true; }, 150));
+function showRoles() {
+  const U = findUnit($('unit').value);
+  curUnit = U || null;
+  if (!U) { $('roles').innerHTML = ''; return; }
+  if (S.u[U.n]) $('sc').value = String(S.u[U.n].sc || 100);
+  if (!role || !U.md[role]) role = U.modes[0];
+  const prevEl = $('el').value;
+  $('el').innerHTML = '<option value="">Todos los suyos' + (U.els.length ? ' (' + U.els.map(e => LCE.ELES[e]).join(', ') + ')' : '') + '</option>' + ['Fire','Ice','Earth','Thunder','Light','Dark','None'].sort((x, y) => U.els.includes(y) - U.els.includes(x)).map(e => `<option value="${e}" ${e === prevEl ? 'selected' : ''}>Solo ${esc(LCE.ELES[e])}${U.els.includes(e) ? ' ★' : ''}</option>`).join('');
+  const order = U.modes.concat(LCE.ALL_MODES.filter(m => !U.modes.includes(m)));
+  $('roles').innerHTML = order.map(m => `<button data-m="${m}" class="${m === role ? 'on ' : ''}${U.modes.slice(0, 2).includes(m) ? 'sug' : ''}">${esc(LCE.ROLE[m])}</button>`).join('');
+}
+$('unit').addEventListener('input', () => { role = null; fillUnits(); showRoles(); });
+$('roles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; role = b.dataset.m; showRoles(); go(); });
+$('go').addEventListener('click', go);
+['el', 'focus', 'etype', 'eel', 'erace'].forEach(id => $(id).addEventListener('change', () => { if (curUnit) go(); }));
+$('sc').addEventListener('change', () => { if (curUnit) { if (S.u[curUnit.n]) { S.u[curUnit.n].sc = +$('sc').value; save(); } go(); } });
+let lastText = '';
+function itemCell(it) { return it ? `<b>${esc(it[1])}</b> <span class="tag">${esc(RAR(it))}</span><small>${esc((LCE.ES[it[3]] || '') + (it[5] ? ' · ' + (LCE.ELES[it[5]] || it[5]) : '') + ' · ' + it[10].slice(0, 160))}</small>` : '<small>No marcaste nada que sirva acá.</small>'; }
+function go() {
+  const U = findUnit($('unit').value);
+  if (!U) { const m = matches($('unit').value); $('res').innerHTML = `<div class="card warn"><ul><li>${m.length ? 'Hay ' + m.length + ' personajes con ese nombre: elegí uno de la lista.' : 'No encontré ese personaje. Probá con una parte del nombre.'}</li></ul></div>`; if (m.length) fillUnits(); return; }
+  $('unit').value = U.n;
+  curUnit = U; if (!role || !U.md[role]) role = U.modes[0]; showRoles();
+  const r = LCE.build(DB, U.n, role, own(), { sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined });
+  const warn = r.warn.slice();
+  if (!S.u[U.n]) warn.unshift('Este personaje no está marcado como tuyo en la colección.');
+  if (!S.a.length) warn.unshift('Todavía no marcaste arcas: sin arcas no hay habilidades SC.');
+  const eqRows = [['Arca', r.ark ? `<b>${esc(r.ark[0])}</b> <span class="tag">${esc(r.ark[1])}</span><small>${esc(r.ark[2].slice(0, 200))}</small>` : '<small>No marcaste arcas.</small>'], ['Arma', itemCell(r.w1)]];
+  if (r.w2) eqRows.push(['Arma 2 (en lugar de la armadura)', itemCell(r.w2)]); else eqRows.push(['Armadura', itemCell(r.armor)]);
+  eqRows.push(['Accesorio 1', itemCell(r.accs[0])], ['Accesorio 2', itemCell(r.accs[1])]);
+  const c = r.crest;
+  eqRows.push(['Cresta', `<b>${esc(c.name)}</b>${c.owned ? '' : ' <small>(no la marcaste como tuya)</small>'}<small>Rasgos a buscar, en orden: ${esc(c.traits.join(', '))}. Stats: ${esc(c.stats)}. Los rasgos salen al azar: si la tuya no tiene los tres, vale el primero.</small>`]);
+  eqRows.push(['Insight', U.ins.length ? `<small>Si lo desbloqueás te da: ${esc(U.ins.slice(0, 8).join(', '))}${U.ins.length > 8 ? '…' : ''}.${r.insight.length ? ' Sacá de la lista: ' + esc(r.insight.join(', ')) + '.' : ''}</small>` : '<small>No tiene Insight.</small>']);
+  const rows = r.rows.map((x, k) => `<tr><td class="num">${k + 1}</td><td title="${esc(x.d)}">${esc(x.n)}<small>${esc(x.d.slice(0, 90))}</small></td><td class="num">${x.sc}</td><td class="num">${x.acc}</td><td>${esc(x.arks.join('; '))}</td></tr>`).join('');
+  const cutTxt = r.limit < 130 && r.cut.remove.length ? `<div class="cut"><b>Para tus ${r.limit} SC sacá:</b> ${esc(r.cut.remove.join(', '))} (queda en ${r.cut.left}).</div>` : (r.limit < 130 ? `<div class="cut">Con tus ${r.limit} SC entra todo (${r.total}).</div>` : '');
+  const drop = r.dropped.length ? `<p><b>Saqué por ser de aguante</b> (elegiste solo daño): ${esc(r.dropped.join(', '))}.</p>` : '';
+  const skip = r.skip.length ? `<p><b>No van</b> (ya las tiene o no se suman): ${esc(r.skip.map(([n, w]) => n + ' — ' + w).join('; '))}.</p>` : '';
+  $('res').innerHTML = `<div class="card"><h3>${esc(U.n)} · ${esc(LCE.ROLE[role])}${$('el').value ? ' · solo ' + esc(LCE.ELES[$('el').value]) : ''}</h3><p class="count">Elemento: ${esc(r.els.map(e => LCE.ELES[e]).join(', ') || 'el de su arma')} · Daño: ${r.dmg === 'mag' ? 'magia' : r.dmg === 'hyb' ? 'STR + INT' : 'físico'} · ${r.soloDmg ? 'Solo daño' : 'Con aguante'}${$('erace').value ? ' · contra ' + esc(RACE_ES[$('erace').value]) : ''}</p>
+  <table class="eq"><thead><tr><th>Ranura</th><th>Qué llevar</th></tr></thead><tbody>${eqRows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></div>
+  ${warn.length ? `<div class="card warn"><ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+  <div class="card"><h3>Habilidades SC (${r.total})</h3>${cutTxt}<div class="scroll"><table class="stack"><thead><tr><th class="num">N.º</th><th>Habilidad</th><th class="num">SC</th><th class="num">Acumulado</th><th>Arca que la enseña</th></tr></thead><tbody>${rows}</tbody></table></div>${drop}${skip}
+  <div class="bar" style="margin-top:12px"><button id="cp">Copiar build</button><span id="cpm" class="count"></span></div></div>`;
+  lastText = [`${U.n} — ${LCE.ROLE[role]}${$('el').value ? ' (' + LCE.ELES[$('el').value] + ')' : ''}`, `Arca: ${r.ark ? r.ark[0] : '-'}`, `Arma: ${r.w1 ? r.w1[1] : '-'}`, r.w2 ? `Arma 2: ${r.w2[1]}` : `Armadura: ${r.armor ? r.armor[1] : '-'}`,
+    `Accesorios: ${r.accs.map(a => a[1]).join(' + ') || '-'}`, `Cresta: ${c.name} (${c.traits.join(', ')})`, `Habilidades SC (${r.total}): ` + r.rows.map(x => `${x.n} ${x.sc}`).join(', '),
+    r.limit < 130 && r.cut.remove.length ? `Para ${r.limit} SC sacá: ${r.cut.remove.join(', ')}` : ''].filter(Boolean).join('\n');
+  $('cp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(lastText); $('cpm').textContent = 'Copiada.'; } catch (e) { $('cpm').textContent = 'No se pudo copiar: seleccioná el texto a mano.'; } });
+}
+
+// ---------- respaldo ----------
+$('copy').addEventListener('click', async () => {
+  const code = 'LCBM1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  try { await navigator.clipboard.writeText(code); $('copied').textContent = 'Código copiado.'; } catch (e) { $('bk').value = code; $('copied').textContent = 'Copialo desde el cuadro de abajo.'; }
+});
+function importCode(txt) {
+  try {
+    txt = txt.trim(); const raw = txt.startsWith('LCBM1:') ? decodeURIComponent(escape(atob(txt.slice(6)))) : txt;
+    const v = JSON.parse(raw); if (!v || typeof v !== 'object' || !v.u) throw 0;
+    S = { u: v.u || {}, a: v.a || [], i: v.i || [], c: v.c || [] }; save(); renderList(); fillUnits();
+    $('bkmsg').textContent = 'Colección cargada.';
+  } catch (e) { $('bkmsg').textContent = 'Ese código no es válido.'; }
+}
+$('load2').addEventListener('click', () => importCode($('bk').value));
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(importCode); });
+
+// ---------- navegación ----------
+function route() {
+  const v = (location.hash || '#coleccion').slice(1);
+  const ok = ['coleccion', 'armar', 'respaldo', 'info'].includes(v) ? v : 'coleccion';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ok));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
+}
+addEventListener('hashchange', route);
+route();
+boot();
+}
+</script>
+</body>
+</html>
