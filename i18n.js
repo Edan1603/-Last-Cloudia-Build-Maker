@@ -44,6 +44,7 @@
     credits: 'Créditos', cr1: 'Datos del juego:', cr1b: 'Gracias a su equipo por recopilarlos.', cr2: 'Last Cloudia es un juego de AIDIS Inc. Esta página es de un fan, no es oficial.', cr3: 'Página hecha por Edan.',
 
     themeAuto: 'Tema: automático', themeLight: 'Tema: claro', themeDark: 'Tema: oscuro', expertHelpH: 'Modo experto y modo principiante', expertHelp: 'El modo experto muestra además: la potencia de la build, el botón para comparar variantes, el porcentaje completado de la colección, la opción de no usar las piezas de otra build y más detalles en las listas. El modo principiante muestra solo lo necesario: qué llevar, qué sacar, las stats finales y cómo jugarla. Mantené apretado el botón para ver esta explicación; tocalo para cambiar de modo.', 
+    recom: 'Recomendadas', searchOther: '🔎 Buscar otra…', pickOther: 'Elegí otra pieza', inclAll: 'Incluir las que no tengo', notOwnedTag: 'no la tenés', vsCur: 'rinde', curLbl: 'actual',
     tabBoss: 'Jefes', tabComm: 'Comunidad', tabTools: 'Herramientas', fFarm: 'Farmeo (limpiar mapas rápido)', exclude: 'No usar las piezas de', excludeNone: 'Ninguna build (usar todo)',
     saveFile: 'Guardar archivo de respaldo', saveFileHint: 'En el celular, elegí Drive en "Compartir" para guardarlo ahí.', donate: '☕ Invitame un cafecito', donateHint: 'Si la página te sirve, podés ayudar a mantenerla.',
     expert: 'Modo experto', beginner: 'Modo principiante', stats: 'Stats finales (aprox.)', statBase: 'Base + tablero', statGear: 'Equipo y cresta', statPct: '% sin condición', statFinal: 'Final',
@@ -99,6 +100,7 @@
     credits: 'Credits', cr1: 'Game data:', cr1b: 'Thanks to their team for collecting it.', cr2: 'Last Cloudia is a game by AIDIS Inc. This is a fan page, not official.', cr3: 'Page made by Edan.',
 
     themeAuto: 'Theme: automatic', themeLight: 'Theme: light', themeDark: 'Theme: dark', expertHelpH: 'Expert mode and beginner mode', expertHelp: "Expert mode also shows: the build's power, the button to compare variants, the collection's completion percentage, the option to avoid another build's pieces and more details in lists. Beginner mode shows only what you need: what to use, what to remove, final stats and how to play it. Long-press the button to see this; tap it to switch modes.", 
+    recom: 'Recommended', searchOther: '🔎 Search another…', pickOther: 'Pick another piece', inclAll: "Include ones I don't own", notOwnedTag: "you don't own it", vsCur: 'rates', curLbl: 'current',
     tabBoss: 'Bosses', tabComm: 'Community', tabTools: 'Tools', fFarm: 'Farming (clear maps fast)', exclude: "Don't use the pieces of", excludeNone: 'No build (use everything)',
     saveFile: 'Save backup file', saveFileHint: 'On your phone, choose Drive under "Share" to keep it there.', donate: '☕ Buy me a coffee', donateHint: 'If the page helps you, you can help keep it going.',
     expert: 'Expert mode', beginner: 'Beginner mode', stats: 'Final stats (approx.)', statBase: 'Base + board', statGear: 'Gear and crest', statPct: '% always-on', statFinal: 'Final',
@@ -154,6 +156,7 @@
     credits: 'Créditos', cr1: 'Dados do jogo:', cr1b: 'Obrigado à equipe por reuni-los.', cr2: 'Last Cloudia é um jogo da AIDIS Inc. Esta página é de um fã, não é oficial.', cr3: 'Página feita por Edan.',
     dataDate: d => `Dados do jogo de ${d}.`, lang: 'Español',
     themeAuto: 'Tema: automático', themeLight: 'Tema: claro', themeDark: 'Tema: escuro', expertHelpH: 'Modo experiente e modo iniciante', expertHelp: 'O modo experiente mostra também: a potência da build, o botão para comparar variantes, a porcentagem completa da coleção, a opção de não usar peças de outra build e mais detalhes nas listas. O modo iniciante mostra só o necessário: o que usar, o que tirar, os stats finais e como jogar. Segure o botão para ver esta explicação; toque para trocar de modo.', 
+    recom: 'Recomendadas', searchOther: '🔎 Buscar outra…', pickOther: 'Escolha outra peça', inclAll: 'Incluir as que não tenho', notOwnedTag: 'você não tem', vsCur: 'rende', curLbl: 'atual',
     tabBoss: 'Chefes', tabComm: 'Comunidade', tabTools: 'Ferramentas', exclude: 'Não usar as peças de', excludeNone: 'Nenhuma build (usar tudo)',
     saveFile: 'Salvar arquivo de backup', saveFileHint: 'No celular, escolha Drive em "Compartilhar".', donate: '☕ Me paga um café', donateHint: 'Se a página te ajuda, você pode ajudar a mantê-la.',
     expert: 'Modo experiente', beginner: 'Modo iniciante', stats: 'Stats finais (aprox.)', statBase: 'Base + tabuleiro', statGear: 'Equipamento e brasão', statPct: '% sem condição', statFinal: 'Final',

@@ -30,7 +30,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=4', tick)).concat([getJSON('data/keys.json?v=4', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=5', tick)).concat([getJSON('data/keys.json?v=5', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -231,7 +231,7 @@
       : (name ? `<b>${elDot(it[5])}${esc(it[1])}</b> ${rarB(it[4])}<small class="desc">${esc(T.type(it[3], LCE) + ' · ' + T.desc(it[10]).slice(0, 160))}</small>` : `<small>${esc(t('noneOwned'))}</small>`);
     const whyTxt = why ? `<span class="why">${esc(t('why'))}: ${esc(T.why(why))}</span>` : '';
     const opts = (subs || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${s.pct}%${s.why ? ' · ' + esc(T.why(s.why)) : ''}</option>`).join('') + (extraOpts || '');
-    const sel = opts ? `<select class="swap" data-slot="${slot}" aria-label="${esc(t('change'))}"><option value="">${esc(t('change'))}…</option>${locked ? `<option value="__auto">${esc(t('auto'))}</option>` : ''}${opts}</select>` : '';
+    const sel = `<select class="swap" data-slot="${slot}" aria-label="${esc(t('change'))}"><option value="">${esc(t('change'))}…</option>${locked ? `<option value="__auto">${esc(t('auto'))}</option>` : ''}${opts ? `<optgroup label="${esc(t('recom'))}">${opts}</optgroup>` : ''}<option value="__search">${esc(t('searchOther'))}</option></select>`;
     return main + whyTxt + (locked ? ` <span class="lock">🔒 ${esc(t('locked'))}</span>` : '') + sel;
   }
   function render(r, o) {
@@ -272,10 +272,37 @@
       ${want}`;
     $('bRep').href = issueURL(r, o);
   }
+  // buscador de cualquier otra pieza (no solo las recomendadas)
+  function pickOther(slot) {
+    const r = last.r, U = r.unit, kindOf = slot === 'ark' ? 'ark' : slot.startsWith('acc') ? 'accessory' : slot === 'armor' ? 'attire' : 'weapon';
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div style="width:min(96vw,680px)"><h3>${esc(t('pickOther'))}</h3><div class="bar"><input type="search" id="poQ" placeholder="${esc(t('search'))}" style="flex:1;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px"><label class="count"><input type="checkbox" id="poAll"> ${esc(t('inclAll'))}</label></div><div id="poL" class="list" style="max-height:60vh;overflow:auto"></div><button class="sm" id="poC" style="margin-top:8px">${esc(t('close'))}</button></div>`;
+    document.body.appendChild(m);
+    const cur = slot === 'ark' ? r.ark : slot === 'w1' ? r.w1 : slot === 'w2' ? r.w2 : slot === 'armor' ? r.armor : r.accs[+slot.slice(3)];
+    const draw = () => {
+      const all = $('poAll').checked, q = norm($('poQ').value);
+      let rated;
+      if (kindOf === 'ark') rated = LCE.rateArks(DB, DB.arks.filter(a => (all || S.a.includes(a[0])) && (!q || norm(a[0]).includes(q))), r.ctx);
+      else rated = LCE.rateItems(DB, U, DB.items.filter(it => it[2] === kindOf && LCE.canEquip(U, it) && (all || S.i.includes(it[0])) && (!q || norm(it[1]).includes(q))), r.ctx);
+      const ref = cur ? (kindOf === 'ark' ? LCE.rateArks(DB, [cur], r.ctx)[0][0] : LCE.rateItems(DB, U, [cur], r.ctx)[0][0]) : 0;
+      rated.sort((a, b) => b[0] - a[0]);
+      $('poL').innerHTML = rated.slice(0, 200).map(([sc, x]) => { const id = kindOf === 'ark' ? x[0] : x[0], nm = kindOf === 'ark' ? x[0] : x[1], mine = kindOf === 'ark' ? S.a.includes(x[0]) : S.i.includes(x[0]);
+        return `<button class="row" data-id="${esc(id)}" style="text-align:left;width:100%;cursor:pointer"><span>${kindOf === 'ark' ? '' : elDot(x[5])}</span><span><b>${esc(nm)}</b>${x === cur ? ' <small class="lock">' + esc(t('curLbl')) + '</small>' : ''}<small>${kindOf === 'ark' ? '' : esc(T.type(x[3], LCE)) + ' · '}${esc(t('vsCur'))} ${ref > 0 ? Math.round(sc / ref * 100) : '—'}%${mine ? '' : ' · ' + esc(t('notOwnedTag'))}</small></span>${rarB(kindOf === 'ark' ? x[1] : x[4])}</button>`; }).join('');
+    };
+    $('poQ').oninput = draw; $('poAll').onchange = draw; draw();
+    m.addEventListener('click', e => {
+      if (e.target === m || e.target.id === 'poC') { m.remove(); return; }
+      const b = e.target.closest('button[data-id]'); if (!b) return;
+      const v = b.dataset.id;
+      if (slot.startsWith('acc')) { const k = +slot.slice(3); lock.acc = lock.acc || [r.accs[0] && r.accs[0][0], r.accs[1] && r.accs[1][0]]; lock.acc[k] = v; } else lock[slot] = v;
+      m.remove(); go();
+    });
+  }
   // acciones dentro del resultado
   $('res').addEventListener('change', e => {
     const s = e.target.closest('select.swap'); if (!s || !s.value) return;
     const slot = s.dataset.slot, v = s.value;
+    if (v === '__search') { s.value = ''; pickOther(slot); return; }
     if (slot.startsWith('acc')) { const k = +slot.slice(3); lock.acc = lock.acc || [last.r.accs[0] && last.r.accs[0][0], last.r.accs[1] && last.r.accs[1][0]]; if (v === '__auto') delete lock.acc; else lock.acc[k] = v; }
     else if (v === '__auto') delete lock[slot]; else lock[slot] = v;
     if (slot === 'w2' && v === 'none') delete lock.armor;

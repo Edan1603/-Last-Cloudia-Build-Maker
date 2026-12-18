@@ -484,7 +484,7 @@
     if (opts.race) play.push(`Contra ${opts.race}: lleva su killer si tus arcas lo enseñan; las técnicas pegan más contra esa raza.`);
     const partyOut = { S: [], P: [] };
     for (const i of chosen) { const [n, sc, k, groups, scope, , , , d] = db.skills[i]; for (const g of groups) { if (k === 'M' && scope >= 2) partyOut.S.push([g, scope]); if (k === 'P' && /all allies/i.test(d)) partyOut.P.push(g); } }
-    return { stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
+    return { ctx, stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
   }
   // ---------- equipos: uno o varios escuadrones ----------
   const ENSEMBLE = { Fire: 'Fire Ensemble', Ice: 'Ice Ensemble', Earth: 'Stone Ensemble', Thunder: 'Thunder Ensemble', Light: 'Holy Ensemble', Dark: 'Shadow Ensemble', None: 'No-attribute Ensemble' };
@@ -585,6 +585,9 @@
     return best;
   }
 
-  const api = { buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, ES, ELES, makeDB, build, canEquip };
+  // puntaje de cualquier pieza para un personaje (para el buscador de otras armas/equipo)
+  function rateItems(db, U, items, ctx) { return items.map(it => [scoreItem(U, it, { ...ctx, wtypes: it[2] === 'weapon' ? [it[3]] : ctx.wtypes, atype: it[2] === 'attire' ? it[3] : ctx.atype }), it]); }
+  function rateArks(db, arks, ctx) { return arks.map(a => [tagScore(a[4], ctx) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0), a]); }
+  const api = { rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, ES, ELES, makeDB, build, canEquip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LCE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
