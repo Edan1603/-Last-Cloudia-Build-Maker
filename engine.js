@@ -450,19 +450,57 @@
     let acc = 0; rows.forEach(r => { acc += r.sc; r.acc = acc; });
     if (total < 126) warn.push(`Con tus arcas solo se llegan a ${total} SC útiles: marcá más arcas para completar.`);
     if (total < 130) warn.push(soloDmg ? `Con tus arcas no alcanzan habilidades de daño para llegar a 130 (quedó en ${total}). Si querés completar, probá "Daño y aguante".` : `Con tus arcas quedó en ${total} de 130.`);
-    // ---------- stats finales (aprox.): base máxima + tablero + equipo + cresta + % sin condición ----------
-    const SK6 = ['hp', 'mp', 'str', 'def', 'int', 'mnd'];
+    // ---------- stats (aprox.): sin buffs y en combate ----------
+    // Lee los % de: equipo, arca, habilidades elegidas, pasivas del tablero, Insight (si lo tiene) y rasgos.
+    // "Arma equipada STR +200%" multiplica solo el stat del arma; lo que depende de la pelea (stacks, cerca de la muerte...) va aparte.
+    const SK6 = ['hp', 'mp', 'str', 'def', 'int', 'mnd'], SKU = ['HP', 'MP', 'STR', 'DEF', 'INT', 'MND'];
     const base6 = (U.st || [0, 0, 0, 0, 0, 0]).slice();
-    const flat = [0, 0, 0, 0, 0, 0], pctS = [0, 0, 0, 0, 0, 0];
+    const pieceStats = it => it ? it[6].map(v => v || 0) : [0, 0, 0, 0, 0, 0];
+    const wStat = [w1, w2].reduce((a, it) => a.map((v, k) => v + pieceStats(it)[k]), [0, 0, 0, 0, 0, 0]);
+    const aStat = pieceStats(armorIt);
+    const flat = [0, 0, 0, 0, 0, 0], pctS = [0, 0, 0, 0, 0, 0], condS = [0, 0, 0, 0, 0, 0], wMul = [0, 0, 0, 0, 0, 0], aMul = [0, 0, 0, 0, 0, 0];
+    const condSrc = [];
     for (const it of [w1, w2, armorIt, ...accs].filter(Boolean)) it[6].forEach((v, k) => flat[k] += v || 0);
     const crestStr = db.crests.stats[crest.name] || '';
     for (const m of crestStr.matchAll(/(HP|MP|STR|DEF|INT|MND) ([\d.]+)/g)) flat[SK6.indexOf(m[1].toLowerCase())] += +m[2].replace(/\./g, '');
-    const addPct = (code, conds, pct) => { const k = SK6.indexOf(code); if (k >= 0 && pct && !conds.some(c => c === 'x')) pctS[k] += pct; };
+    const addPct = (code, conds, pct) => { const k = SK6.indexOf(code); if (k >= 0 && pct) (conds.includes('x') ? condS : pctS)[k] += pct; };
     for (const it of [w1, w2, armorIt, ...accs].filter(Boolean)) for (const tg of it[11]) addPct(tg[0], tg[1], tg[2]);
     if (ark) for (const tg of ark[4]) addPct(tg[0], tg[1], tg[2]);
-    for (const i of chosen) { const d = db.skills[i][8]; if (COND_RE.test(d)) continue; for (const m of d.matchAll(/\b(HP|MP|STR|DEF|INT|MND)(?:\s*(?:and|\/|,)\s*(HP|MP|STR|DEF|INT|MND))?\s*\+(\d+)%/g)) { addPct(m[1].toLowerCase(), [], +m[3]); if (m[2]) addPct(m[2].toLowerCase(), [], +m[3]); } }
-    const fin6 = base6.map((b, k) => Math.round((b + flat[k]) * (1 + pctS[k] / 100)));
-    const stats = { base: base6, gear: flat, pct: pctS, final: fin6 };
+    const GEARCOND = /(?:when )?(?:equipped with )?only one weapon|one weapon is equipped/i;
+    const BATTLE = /\bwhen\b|\bwhile\b|\bif\b|for each|stack|chance|after|close to death|near death|during|each time|every \d|per (?:hit|ally|enemy)|is full|at max|wave|battle start|defeat/i;
+    function readStats(text, who) {
+      for (const piece of String(text).split(/(?<=\.)\s+|\/\s+/)) {
+        let p = piece;
+        let gearOk = true;
+        if (GEARCOND.test(p)) { gearOk = !w2; p = p.replace(GEARCOND, ''); }
+        if (/clothes (?:are )?equipped|clothes equipped/i.test(p)) gearOk = gearOk && !!armorIt && armorIt[3] === 'cloth';
+        if (/armor (?:is )?equipped|armor equipped/i.test(p) && !/equipped weapon/i.test(p)) gearOk = gearOk && !!armorIt && armorIt[3] === 'armor';
+        if (/robes? (?:is |are )?equipped/i.test(p)) gearOk = gearOk && !!armorIt && armorIt[3] === 'robe';
+        if (!gearOk) continue;
+        const battle = BATTLE.test(p.replace(/battle end[^.]*/i, '').replace(/when (?:clothes|armor|robes?) (?:is |are )?equipped,?|(?:clothes|armor|robes?) equipped:?/gi, ''));
+        const stackN = +((p.match(/(?:up to|max(?:imum)?(?: of)?)\s*(\d+)\s*(?:times|stacks)?/i) || [])[1] || 0);
+        // "Equipped weapon STR +200%/ armor DEF +200%": multiplica solo esa pieza
+        for (const m of p.matchAll(/(equipped weapon|weapon|armor)\s+((?:HP|MP|STR|DEF|INT|MND)(?:\s*(?:and|\/|,)\s*(?:HP|MP|STR|DEF|INT|MND))*)\s*\+(\d+)%/gi)) {
+          const tgt = /armor/i.test(m[1]) ? aMul : wMul;
+          for (const st of m[2].split(/\s*(?:and|\/|,)\s*/)) { const k = SKU.indexOf(st.toUpperCase()); if (k >= 0) (battle ? null : tgt)[k] += +m[3]; }
+        }
+        const rest = p.replace(/(equipped weapon|weapon|armor)\s+(?:HP|MP|STR|DEF|INT|MND)[^%]*%/gi, '');
+        for (const m of rest.matchAll(/\b((?:HP|MP|STR|DEF|INT|MND)(?:\s*(?:and|\/|,)\s*(?:HP|MP|STR|DEF|INT|MND))*)\s*\+(\d+)%/g)) {
+          if (/enem|all allies'|ally's|single ally/i.test(p) && !/self|own|unit's/i.test(p)) continue; // efectos sobre otros
+          let v = +m[2]; if (battle && stackN > 1 && /stack|for each|each time/i.test(p)) v *= stackN;
+          for (const st of m[1].split(/\s*(?:and|\/|,)\s*/)) { const k = SKU.indexOf(st.toUpperCase()); if (k < 0) continue; (battle ? condS : pctS)[k] += v; }
+          if (battle) condSrc.push(`${who}: ${p.trim().slice(0, 140)}`);
+        }
+      }
+    }
+    for (const i of chosen) readStats(db.skills[i][8], db.skills[i][0]);
+    for (const n of U.bd) { const i = db.skillIdx.get(n); if (i !== undefined && db.skills[i][2] === 'P') readStats(db.skills[i][8], n); }
+    if (opts.insight) for (const n of U.ins) { const i = db.skillIdx.get(n); if (i !== undefined) readStats(db.skills[i][8], n); }
+    for (const tr of U.tr || []) readStats(tr[1], tr[0]);
+    const gearFlat = flat.map((v, k) => v + wStat[k] * wMul[k] / 100 + aStat[k] * aMul[k] / 100);
+    const fin6 = base6.map((b, k) => Math.round((b + gearFlat[k]) * (1 + pctS[k] / 100)));
+    const stats = { base: base6, gear: gearFlat.map(Math.round), pct: pctS, cond: condS, wMul, aMul, final: fin6, condSrc: [...new Set(condSrc)].slice(0, 12),
+      battle: (buffPct, withCond) => base6.map((b, k) => Math.round((b + gearFlat[k]) * (1 + (pctS[k] + (withCond ? condS[k] : 0) + ([2, 3, 4, 5].includes(k) ? buffPct : 0)) / 100))) };
     // ---------- potencia: un número para comparar builds del mismo rol (no es daño real) ----------
     const skillPow = chosen.reduce((t, i) => t + (isOff(db.skills[i], mode) || ['HEAL', 'SUPPORT', 'TANK'].includes(mode) ? val(db.skills[i]) * db.skills[i][1] : 0), 0);
     const mainK = { MAG: 4, HEAL: 5, SUPPORT: 5, TANK: 3, HYB: 4 }[mode] || 2;

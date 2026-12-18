@@ -381,7 +381,7 @@ for U in UNITS:
                       'els': els, 'wel': weapon_el, 'wp': wpref, 'modes': modes, 'scal': sc, 'one': U['one'],
                       'dw': any(fam_key(x) == 'Dual Wield' for x in U['bd']), 'iw': 'Imaginary Weapon' in U['bd'],
                       'guard': 'Guard' in U['bd'], 'bd': U['bd'], 'bm': U['bm'], 'ins': U['ins'], 'tb': U['tb'], 'tf': U['tf'],
-                      'tr': [[t['n'], t['d'][:300]] for t in U['tr']], 'atk': {k: [a['n'], a['a'], a['sa'], a['s']] for k, a in U['atk'].items()}, 'md': md,
+                      'tr': [[t['n'], t['d'][:1500]] for t in U['tr']], 'atk': {k: [a['n'], a['a'], a['sa'], a['s']] for k, a in U['atk'].items()}, 'md': md,
                       'st': U['st'], 'res': U['res'], 'rel': U['rel']})
 crest_out = {'common': crests.COMMON, 'own': crests.OWN, 'stats': crests.STATS}
 meta = {'exported': R['exportedAt'], 'fill': [SKI[s] for s in roles.FILL if s in SKI], 'groups': sorted(set(BUFF_GROUP.values())),

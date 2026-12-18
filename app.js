@@ -30,7 +30,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=5', tick)).concat([getJSON('data/keys.json?v=5', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=6', tick)).concat([getJSON('data/keys.json?v=6', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -260,9 +260,13 @@
       <table class="eq"><thead><tr><th>${esc(t('slot'))}</th><th>${esc(t('what'))}</th></tr></thead><tbody>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join('')}</tbody></table>
       ${Object.keys(lock).length ? `<button class="sm" id="unlock" style="margin-top:8px">${esc(t('resetAll'))}</button>` : ''}</div>
       <div class="cols"><div class="card"><h3>${esc(t('play'))}</h3><ul>${r.play.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="count exp">${esc(t('power'))}: <b>${r.power}</b> — ${esc(t('powerNote'))}</p></div>
-      <div class="card"><h3>${esc(t('stats'))}</h3><table class="stats"><thead><tr><th></th>${['HP', 'MP', 'STR', 'DEF', 'INT', 'MND'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>
-      <tr><td>${esc(t('statBase'))}</td>${r.stats.base.map(v => `<td>${v.toLocaleString()}</td>`).join('')}</tr><tr><td>${esc(t('statGear'))}</td>${r.stats.gear.map(v => `<td>+${v.toLocaleString()}</td>`).join('')}</tr>
-      <tr><td>${esc(t('statPct'))}</td>${r.stats.pct.map(v => `<td>${v ? '+' + v + '%' : ''}</td>`).join('')}</tr><tr><td><b>${esc(t('statFinal'))}</b></td>${r.stats.final.map(v => `<td><b>${v.toLocaleString()}</b></td>`).join('')}</tr></tbody></table><p class="count">${esc(t('statNote'))}</p></div></div>
+      <div class="card"><h3>${esc(t('stats'))}</h3><div class="scroll"><table class="stats"><thead><tr><th></th>${['HP', 'MP', 'STR', 'DEF', 'INT', 'MND'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>
+      <tr class="exp"><td>${esc(t('statBase'))}</td>${r.stats.base.map(v => `<td>${v.toLocaleString()}</td>`).join('')}</tr><tr class="exp"><td>${esc(t('statGear'))}</td>${r.stats.gear.map((v, k) => `<td>+${v.toLocaleString()}${r.stats.wMul[k] ? '<small>' + esc(t('armMul', 1 + r.stats.wMul[k] / 100)) + '</small>' : ''}</td>`).join('')}</tr>
+      <tr class="exp"><td>${esc(t('statPct'))}</td>${r.stats.pct.map(v => `<td>${v ? '+' + v + '%' : ''}</td>`).join('')}</tr><tr><td><b>${esc(t('statNoBuff'))}</b></td>${r.stats.final.map(v => `<td><b>${v.toLocaleString()}</b></td>`).join('')}</tr>
+      <tr id="battleRow"><td><b>${esc(t('statBattle'))}</b></td>${r.stats.final.map(() => '<td></td>').join('')}</tr></tbody></table></div>
+      <div class="bar" style="margin-top:8px"><label>${esc(t('buffSel'))} <select id="bBuff"><option value="0">${esc(t('buffNone'))}</option><option value="20">${esc(t('buffNorm'))}</option><option value="35">${esc(t('buffGrand'))}</option></select></label><label><input type="checkbox" id="bCond"> ${esc(t('condMax'))}</label></div>
+      ${r.stats.condSrc.length ? `<details class="exp"><summary class="count">${esc(t('condList'))} (${r.stats.condSrc.length})</summary><ul>${r.stats.condSrc.map(c => `<li><small>${esc(T.desc(c))}</small></li>`).join('')}</ul></details>` : ''}
+      <p class="count">${esc(t('statNote2'))}</p></div></div>
       ${notes.length ? `<div class="card warn"><ul>${notes.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><h3>${esc(t('skills'))} (${r.total})</h3>${cutTxt}
       <div class="scroll"><table class="stack sk"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th><th>${esc(t('teaches'))}</th><th></th></tr></thead><tbody>${skRows}</tbody></table></div>
@@ -271,6 +275,8 @@
       <div class="bar" style="margin-top:12px"><button class="sm" id="bSave">${esc(t('save'))}</button><button class="sm" id="bCmp">${esc(pinned ? t('stopCompare') : t('compare'))}</button><button class="sm" id="bCopy">${esc(t('copy'))}</button><button class="sm" id="bShare">${esc(t('share'))}</button><button class="sm" id="bImg">${esc(t('image'))}</button><button class="sm" id="bDisc">${esc(t('discord'))}</button><button class="sm exp" id="bVar">${esc(t('variants'))}</button><button class="sm" id="bPub">${esc(t('publish'))}</button><a class="sm" id="bRep" target="_blank" rel="noopener">${esc(t('report'))}</a><span id="cpm" class="count"></span></div></div>
       ${want}`;
     $('bRep').href = issueURL(r, o);
+    const bb = () => { const v = r.stats.battle(+$('bBuff').value, $('bCond').checked); [...$('battleRow').cells].slice(1).forEach((c, k) => c.innerHTML = `<b>${v[k].toLocaleString()}</b>`); S.bBuff = $('bBuff').value; S.bCond = $('bCond').checked; save(); };
+    $('bBuff').value = S.bBuff || '35'; $('bCond').checked = S.bCond !== false; $('bBuff').onchange = bb; $('bCond').onchange = bb; bb();
   }
   // buscador de cualquier otra pieza (no solo las recomendadas)
   function pickOther(slot) {
