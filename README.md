@@ -17,6 +17,6 @@ La colección se guarda en el navegador de cada uno.
 ## Créditos
 - Datos del juego: [Last Cloudia Goldmine](https://lastcloudia-goldmine.com).
 - Last Cloudia es un juego de AIDIS Inc. Esta página es de un fan, no es oficial.
-- Hecha por Edan con ayuda de Claude.
+- Hecha por Edan.
 
 Para actualizar datos o correr las pruebas: ver [tools/LEEME.md](tools/LEEME.md).

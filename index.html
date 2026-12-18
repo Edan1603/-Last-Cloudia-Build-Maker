@@ -12,6 +12,7 @@
 --Fire:#e4572e;--Ice:#4cc3e8;--Earth:#a0793d;--Thunder:#e9c400;--Light:#f2e7a6;--Dark:#7b4bb7;--None:#9aa7b8;--UR:#d63f80;--LR:#c98700;--SSR:#7d4fc9;--SR:#2f7fd0;--R:#4c8a4c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Pixelify Sans","Nunito Sans",sans-serif;line-height:1.1;margin:0 0 .4em}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -119,7 +120,7 @@ footer p{margin:.3em 0;max-width:80ch}
 .info .card[lang]{display:none}.info .card[lang].on{display:block}
 </style>
 <header><div class="wrap">
-<div class="top"><h1 data-t="title">Armador de builds</h1><div class="hctl"><select id="langSel" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select><button id="expertBtn" class="sm"></button><button id="fontBtn" class="sm" aria-label="Tamaño de letra">A+</button><button id="contrastBtn" class="sm" aria-label="Contraste">◐</button></div></div>
+<div class="top"><h1 data-t="title">Armador de builds</h1><div class="hctl"><select id="langSel" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select><button id="expertBtn" class="sm"></button><button id="fontBtn" class="sm" aria-label="Tamaño de letra">A+</button><button id="themeBtn" class="sm"></button><button id="contrastBtn" class="sm" aria-label="Contraste">◐</button></div></div>
 <p data-t="sub"></p>
 <nav id="nav"><a href="#coleccion" data-v="coleccion" data-t="tabColl"></a><a href="#armar" data-v="armar" data-t="tabBuild"></a><a href="#equipo" data-v="equipo" data-t="tabTeam"></a><a href="#guardadas" data-v="guardadas" data-t="tabSaved"></a><a href="#jefes" data-v="jefes" data-t="tabBoss"></a><a href="#comunidad" data-v="comunidad" data-t="tabComm"></a><a href="#herramientas" data-v="herramientas" data-t="tabTools"></a><a href="#respaldo" data-v="respaldo" data-t="tabBackup"></a><a href="#info" data-v="info" data-t="tabInfo"></a></nav>
 </div></header>
@@ -147,7 +148,7 @@ footer p{margin:.3em 0;max-width:80ch}
 <label><span data-t="scFor"></span><select id="sc"><option>70</option><option>80</option><option>90</option><option selected>100</option><option>110</option><option>120</option><option>130</option></select></label>
 <label><span data-t="element"></span><select id="el"></select></label>
 <label><span data-t="focus"></span><select id="focus"><option value="dmg" data-t="fDmg"></option><option value="tank" data-t="fTank"></option><option value="farm" data-t="fFarm"></option></select></label>
-<label class="chk"><input type="checkbox" id="ins"> <span data-t="insight"></span></label>
+<label class="chk" id="insWrap" hidden><input type="checkbox" id="ins"> <span data-t="insight"></span></label>
 <label class="exp"><span data-t="exclude"></span><select id="excl"></select></label>
 <button class="main" id="go" data-t="go"></button>
 </div>
@@ -252,6 +253,24 @@ footer p{margin:.3em 0;max-width:80ch}
 <h3>Still to test in game</h3>
 <ul><li>Whether INT-scaling skills count as physical for every bonus.</li><li>Whether the unit's Guard stacks with the bell's Guard.</li><li>Whether Decoy stacks with gear revive.</li><li>Whether all passive levels always stack.</li></ul>
 </div>
+<div class="card" lang="pt">
+<h3>O que faz</h3>
+<p>Monta a build só com o que você marcou na sua coleção: arca, arma (ou duas, se tiver Dual Wield e valer a pena), armadura, dois acessórios, brasão e a lista de habilidades SC até 130 com o que suas arcas ensinam. Embaixo diz o que tirar para o seu SC. Ao lado de cada peça explica <b>por que</b> foi escolhida e deixa <b>trocar</b> por um substituto; a peça trocada fica fixada e a página monta o resto ao redor. Na tabela de habilidades você pode tirar ou adicionar habilidades à mão.</p>
+<h3>Regras que segue</h3>
+<ul>
+<li>Só usa arcas e equipamentos que você marcou. Os exclusivos vão só no dono.</li>
+<li>Não coloca habilidades que o personagem já tem no tabuleiro. Níveis diferentes de uma passiva somam (Attack Raise I e II mesmo tendo a V), então pode colocar. Não repete reviver (Decoy e parecidos) se já tem, nem buffs ou magias que outra coisa já dá: tabuleiro, traços, equipamento ou um colega de equipe.</li>
+<li>Respeita as condições do equipamento: Two-Handed pede uma só arma, Twin Wield duas iguais, Unclad sem armadura.</li>
+<li>Só coloca bônus do elemento que usa (ou do que você escolher), e não mistura bônus de magia num atacante físico nem o contrário.</li>
+<li><b>Foco:</b> "Só dano" tira as habilidades de sobrevivência dos atacantes. Magos, curandeiros e suporte sempre levam recuperação de MP; os físicos não. "Dano e sobrevivência" soma as defesas e as do inimigo que você marcar. "Farm" prioriza EXP, zell e velocidade.</li>
+<li><b>Inimigo:</b> a raça adiciona o killer e tira o que não serve contra ela. O elemento e o tipo de dano adicionam escudos.</li>
+<li><b>Bônus com condição</b> valem menos que os sempre ativos. <b>Arca e equipamento são escolhidos juntos.</b> Duas armas só se o conjunto render pelo menos 15% mais.</li>
+</ul>
+<h3>Equipe e esquadrões</h3>
+<p>Em "3 · Equipe" você monta até 4 esquadrões de 4. Os buffs de grupo não se repetem dentro de um esquadrão, as habilidades de grupo vão em dois ou mais quando somam, e avisa se há variantes do mesmo personagem em esquadrões diferentes ou se ninguém cura nem aguenta.</p>
+<h3>Dúvidas para testar no jogo</h3>
+<ul><li>Se as técnicas que escalam com INT contam como dano físico para todos os bônus.</li><li>Se o Guard do personagem soma com o sino que dá Guard.</li><li>Se Decoy soma com o reviver do equipamento.</li><li>Se os níveis diferentes de uma passiva sempre somam.</li></ul>
+</div>
 </section>
 </main>
 
@@ -265,9 +284,9 @@ footer p{margin:.3em 0;max-width:80ch}
 <p><a id="repLink" href="https://github.com/Edan1603/armador-builds/issues/new" target="_blank" rel="noopener" data-t="report"></a></p>
 </div></footer>
 
-<script src="i18n.js?v=3"></script>
-<script src="engine.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="extra.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
+<script src="engine.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="extra.js?v=4"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=3', tick)).concat([getJSON('data/keys.json?v=3', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=4', tick)).concat([getJSON('data/keys.json?v=4', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -53,11 +53,25 @@
     document.documentElement.classList.toggle('big', !!S.big); document.documentElement.classList.toggle('hc', !!S.hc);
     $('q').placeholder = t('search'); $('unit').placeholder = t('unitPh'); $('bk').placeholder = t('pasteCode');
     $('all').textContent = t('markAll'); $('none').textContent = t('unmarkAll');
-    document.querySelectorAll('.info .card[lang]').forEach(c => c.classList.toggle('on', c.lang === (T.lang === 'en' ? 'en' : 'es')));
+    document.querySelectorAll('.info .card[lang]').forEach(c => c.classList.toggle('on', c.lang === T.lang));
+    const th = S.theme || ''; if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme;
+    $('themeBtn').textContent = th === 'light' ? '☀' : th === 'dark' ? '🌙' : '◑'; $('themeBtn').title = t(th === 'light' ? 'themeLight' : th === 'dark' ? 'themeDark' : 'themeAuto'); $('themeBtn').setAttribute('aria-label', $('themeBtn').title);
+    $('expertBtn').title = t('expertHelp');
     if (DB) { fillSelects(); setupFilters(); renderList(); totals(); renderTeamSlots(); renderSaved(); remind(); newDataBanner(); if (curUnit) { showRoles(); if (last) go(); } }
   }
   $('langSel').addEventListener('change', () => { T.set($('langSel').value); applyLang(); window.dispatchEvent(new Event('lc-lang')); });
-  $('expertBtn').addEventListener('click', () => { S.expert = !S.expert; save(); applyLang(); });
+  // tocar = cambiar de modo; mantener apretado = ver qué cambia entre los modos
+  let lpT = null, lpDone = false;
+  $('expertBtn').addEventListener('pointerdown', () => { lpDone = false; lpT = setTimeout(() => { lpDone = true; expertHelp(); }, 550); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('expertBtn').addEventListener(ev, () => clearTimeout(lpT)));
+  $('expertBtn').addEventListener('contextmenu', e => e.preventDefault());
+  $('expertBtn').addEventListener('click', () => { if (lpDone) { lpDone = false; return; } S.expert = !S.expert; save(); applyLang(); });
+  function expertHelp() {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div><h3>${esc(t('expertHelpH'))}</h3><p>${esc(t('expertHelp'))}</p><button class="sm" id="ehC">${esc(t('close'))}</button></div>`;
+    document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.id === 'ehC') m.remove(); });
+  }
+  $('themeBtn').addEventListener('click', () => { S.theme = !S.theme ? 'light' : S.theme === 'light' ? 'dark' : ''; save(); applyLang(); });
   $('fontBtn').addEventListener('click', () => { S.big = !S.big; save(); applyLang(); });
   $('contrastBtn').addEventListener('click', () => { S.hc = !S.hc; save(); applyLang(); });
   function fillSelects() {
@@ -181,6 +195,7 @@
     curUnit = U || null;
     if (!U) { $('roles').innerHTML = ''; return; }
     if (S.u[U.n]) $('sc').value = String(S.u[U.n].sc || 100);
+    $('insWrap').hidden = !U.ins.length; if (!U.ins.length) $('ins').checked = false;
     if (!role || !U.md[role]) role = U.modes[0];
     const pe = $('el').value;
     $('el').innerHTML = `<option value="">${esc(t('allMine'))}${U.els.length ? ' (' + U.els.map(e => T.el(e, LCE)).join(', ') + ')' : ''}</option>` + ELX.slice().sort((x, y) => U.els.includes(y) - U.els.includes(x)).map(e => `<option value="${e}" ${e === pe ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}${U.els.includes(e) ? ' ★' : ''}</option>`).join('');
@@ -192,7 +207,7 @@
   $('stickyGo').addEventListener('click', () => go());
   ['el', 'focus', 'etype', 'eel', 'erace', 'ins', 'excl'].forEach(id => $(id).addEventListener('change', () => { if (curUnit) go(); }));
   $('sc').addEventListener('change', () => { if (curUnit) { if (S.u[curUnit.n]) { S.u[curUnit.n].sc = +$('sc').value; save(); } go(); } });
-  function optsNow() { return { sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked, lock: JSON.parse(JSON.stringify(lock)), ...exclOf($('excl').value) }; }
+  function optsNow() { return { sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked && !!(curUnit && curUnit.ins.length), lock: JSON.parse(JSON.stringify(lock)), ...exclOf($('excl').value) }; }
   function exclOf(k) {
     const b = S.saved[+k]; if (k === '' || !b || !b.res) return {};
     return { excludeItems: b.res.items || [], excludeArks: b.res.ark ? [b.res.ark] : [], exclName: b.name };
@@ -230,7 +245,7 @@
     [0, 1].forEach(k => rows.push([t('acc') + ' ' + (k + 1), gearCell(r.accs[k], 'acc' + k, r.subs.acc, r.why.acc[k])]));
     const c = r.crest;
     rows.push([t('crest'), `<b>${esc(c.name)}</b>${c.owned ? '' : ' <small>' + esc(t('notOwnedCrest')) + '</small>'}<small>${esc(t('crestTraits', c.traits.join(', '), c.stats))}</small>`]);
-    rows.push([t('ins'), U.ins.length ? `<small>${esc(t('insGives'))}: ${esc(U.ins.slice(0, 8).join(', '))}${U.ins.length > 8 ? '…' : ''}.${r.insight.length && !o.insight ? ' ' + esc(t('insRemove')) + ': ' + esc(r.insight.join(', ')) + '.' : ''}</small>` : `<small>${esc(t('noIns'))}</small>`]);
+    if (U.ins.length) rows.push([t('ins'), `<small>${esc(t('insGives'))}: ${esc(U.ins.slice(0, 8).join(', '))}${U.ins.length > 8 ? '…' : ''}.${r.insight.length && !o.insight ? ' ' + esc(t('insRemove')) + ': ' + esc(r.insight.join(', ')) + '.' : ''}</small>`]);
     const elTxt = r.els.map(e => T.el(e, LCE)).join(', ') || t('weaponEl');
     const dTxt = r.dmg === 'mag' ? t('dMag') : r.dmg === 'hyb' ? t('dHyb') : t('dPhys');
     const skRows = r.rows.map((x, k) => `<tr data-n="${esc(x.n)}"><td class="num">${k + 1}</td><td>${esc(x.n)}${(lock.skills || []).includes(x.n) ? ' <span class="lock">🔒</span>' : ''}<small class="desc">${esc(T.desc(x.d).slice(0, 140))}</small></td><td class="num">${x.sc}</td><td class="num">${x.acc}</td><td><small>${esc(x.arks.join('; '))}</small></td><td><button class="x" data-ban="${esc(x.n)}" aria-label="${esc(t('remove'))} ${esc(x.n)}">✕</button></td></tr>`).join('');
@@ -245,7 +260,7 @@
       <table class="eq"><thead><tr><th>${esc(t('slot'))}</th><th>${esc(t('what'))}</th></tr></thead><tbody>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join('')}</tbody></table>
       ${Object.keys(lock).length ? `<button class="sm" id="unlock" style="margin-top:8px">${esc(t('resetAll'))}</button>` : ''}</div>
       <div class="cols"><div class="card"><h3>${esc(t('play'))}</h3><ul>${r.play.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="count exp">${esc(t('power'))}: <b>${r.power}</b> — ${esc(t('powerNote'))}</p></div>
-      <div class="card exp"><h3>${esc(t('stats'))}</h3><table class="stats"><thead><tr><th></th>${['HP', 'MP', 'STR', 'DEF', 'INT', 'MND'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>
+      <div class="card"><h3>${esc(t('stats'))}</h3><table class="stats"><thead><tr><th></th>${['HP', 'MP', 'STR', 'DEF', 'INT', 'MND'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>
       <tr><td>${esc(t('statBase'))}</td>${r.stats.base.map(v => `<td>${v.toLocaleString()}</td>`).join('')}</tr><tr><td>${esc(t('statGear'))}</td>${r.stats.gear.map(v => `<td>+${v.toLocaleString()}</td>`).join('')}</tr>
       <tr><td>${esc(t('statPct'))}</td>${r.stats.pct.map(v => `<td>${v ? '+' + v + '%' : ''}</td>`).join('')}</tr><tr><td><b>${esc(t('statFinal'))}</b></td>${r.stats.final.map(v => `<td><b>${v.toLocaleString()}</b></td>`).join('')}</tr></tbody></table><p class="count">${esc(t('statNote'))}</p></div></div>
       ${notes.length ? `<div class="card warn"><ul>${notes.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
