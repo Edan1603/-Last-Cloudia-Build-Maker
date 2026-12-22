@@ -19,8 +19,9 @@ for (const u of db.units) for (const m of L.ALL_MODES) for (const focus of ['dmg
   let r; const ctx = `${u.n} ${m} ${focus} ${el || 'todos'}`;
   try { r = L.build(db, u.n, m, own, { sc: 100, focus, el }); } catch (e) { fail(ctx, 'error: ' + e.message); continue; }
   n++;
-  if (r.total > 130) fail(ctx, 'pasa de 130 SC (' + r.total + ')');
-  const names = r.rows.map(x => x.n);
+  if (r.total > 100) fail(ctx, 'pasa del SC elegido (' + r.total + ')');
+  const names = r.rows.concat(r.fss).map(x => x.n);
+  if (r.fss.length > 3 || r.fss.some(x => x.sc > x.max)) fail(ctx, 'FSS mal armado');
   if (new Set(names).size !== names.length) fail(ctx, 'habilidad repetida');
   for (const x of names) {
     if (!teach.has(x)) fail(ctx, x + ' no la enseña ninguna arca marcada');
