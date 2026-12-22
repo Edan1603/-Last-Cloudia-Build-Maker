@@ -137,9 +137,9 @@
     $('rkGo').onclick = () => {
       const S = A.S, DB = A.DB, own = A.own();
       const rows = Object.keys(S.u).map(n => DB.unitBy.get(n)).filter(Boolean).map(U => {
-        const best = U.modes.slice(0, 2).map(m => [m, LCE.build(DB, U.n, m, own, { sc: 130 })]).sort((a, b) => b[1].power - a[1].power)[0];
-        const sc = (S.u[U.n] && S.u[U.n].sc) || 100; const r = best[1];
-        const cut = sc < 130 ? LCE.build(DB, U.n, best[0], own, { sc }).cut.remove.length : 0;
+        const sc = (S.u[U.n] && S.u[U.n].sc) || 100;
+        const best = U.modes.slice(0, 2).map(m => [m, LCE.build(DB, U.n, m, own, { sc })]).sort((a, b) => b[1].power - a[1].power)[0];
+        const r = best[1], cut = 0;
         return [U, best[0], r.power, cut, sc];
       }).sort((a, b) => b[2] - a[2]);
       $('rk').innerHTML = `<table><thead><tr><th>#</th><th>${e(t('unit'))}</th><th>${e(t('role'))}</th><th class="num">${e(t('power'))}</th><th>SC</th></tr></thead><tbody>${rows.map(([U, m, p, c, sc], k) => `<tr><td>${k + 1}</td><td>${U.els.map(A.elDot).join('')}${e(U.n)}</td><td>${e(I18N.role(m, LCE))}</td><td class="num">${p}</td><td>${sc}${c ? ' · <small>' + e(x('rankMore')(c)) + '</small>' : ''}</td></tr>`).join('')}</tbody></table>`;

@@ -30,7 +30,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=6', tick)).concat([getJSON('data/keys.json?v=6', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=7', tick)).concat([getJSON('data/keys.json?v=7', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -244,7 +244,7 @@
     else rows.push([t('armor'), gearCell(r.armor, 'armor', r.subs.armor, r.why.armor)]);
     [0, 1].forEach(k => rows.push([t('acc') + ' ' + (k + 1), gearCell(r.accs[k], 'acc' + k, r.subs.acc, r.why.acc[k])]));
     const c = r.crest;
-    rows.push([t('crest'), `<b>${esc(c.name)}</b>${c.owned ? '' : ' <small>' + esc(t('notOwnedCrest')) + '</small>'}<small>${esc(t('crestTraits', c.traits.join(', '), c.stats))}</small>`]);
+    rows.push([t('crest'), `<b>${esc(c.name)}</b>${c.none ? ' <small>' + esc(t('noneOwned')) + '</small>' : ''}<small>${c.none ? '' : esc(t('crestTraits', c.traits.join(', '), c.stats))}</small>`]);
     if (U.ins.length) rows.push([t('ins'), `<small>${esc(t('insGives'))}: ${esc(U.ins.slice(0, 8).join(', '))}${U.ins.length > 8 ? '…' : ''}.${r.insight.length && !o.insight ? ' ' + esc(t('insRemove')) + ': ' + esc(r.insight.join(', ')) + '.' : ''}</small>`]);
     const elTxt = r.els.map(e => T.el(e, LCE)).join(', ') || t('weaponEl');
     const dTxt = r.dmg === 'mag' ? t('dMag') : r.dmg === 'hyb' ? t('dHyb') : t('dPhys');
@@ -293,7 +293,7 @@
       const ref = cur ? (kindOf === 'ark' ? LCE.rateArks(DB, [cur], r.ctx)[0][0] : LCE.rateItems(DB, U, [cur], r.ctx)[0][0]) : 0;
       rated.sort((a, b) => b[0] - a[0]);
       $('poL').innerHTML = rated.slice(0, 200).map(([sc, x]) => { const id = kindOf === 'ark' ? x[0] : x[0], nm = kindOf === 'ark' ? x[0] : x[1], mine = kindOf === 'ark' ? S.a.includes(x[0]) : S.i.includes(x[0]);
-        return `<button class="row" data-id="${esc(id)}" style="text-align:left;width:100%;cursor:pointer"><span>${kindOf === 'ark' ? '' : elDot(x[5])}</span><span><b>${esc(nm)}</b>${x === cur ? ' <small class="lock">' + esc(t('curLbl')) + '</small>' : ''}<small>${kindOf === 'ark' ? '' : esc(T.type(x[3], LCE)) + ' · '}${esc(t('vsCur'))} ${ref > 0 ? Math.round(sc / ref * 100) : '—'}%${mine ? '' : ' · ' + esc(t('notOwnedTag'))}</small></span>${rarB(kindOf === 'ark' ? x[1] : x[4])}</button>`; }).join('');
+        return `<button class="row" data-id="${esc(id)}" ${mine ? '' : 'disabled'} style="text-align:left;width:100%;cursor:${mine ? 'pointer' : 'default;opacity:.55'}"><span>${kindOf === 'ark' ? '' : elDot(x[5])}</span><span><b>${esc(nm)}</b>${x === cur ? ' <small class="lock">' + esc(t('curLbl')) + '</small>' : ''}<small>${kindOf === 'ark' ? '' : esc(T.type(x[3], LCE)) + ' · '}${esc(t('vsCur'))} ${ref > 0 ? Math.round(sc / ref * 100) : '—'}%${mine ? '' : ' · ' + esc(t('notOwnedTag'))}</small></span>${rarB(kindOf === 'ark' ? x[1] : x[4])}</button>`; }).join('');
     };
     $('poQ').oninput = draw; $('poAll').onchange = draw; draw();
     m.addEventListener('click', e => {
@@ -528,8 +528,11 @@
       try {
         const p = await unpack(h.slice(3));
         let acc = 0;
+        const no = ' <small class="lock">' + esc(t('notOwnedTag')) + '</small>';
+        const ai = n => !n ? '-' : esc(n) + (S.a.includes(n) ? '' : no);
+        const ii = n => !n ? '-' : esc(n) + (DB.items.some(it => it[1] === n && S.i.includes(it[0])) ? '' : no);
         $('sharedView').innerHTML = `<div class="card" style="border-color:var(--gold)"><h3>${esc(t('sharedBuild'))}: ${esc(p.u)} · ${esc(T.role(p.m, LCE))}</h3><p class="count">${esc(t('sharedBy'))}</p>
-          <table class="eq"><tbody><tr><td><b>${esc(t('ark'))}</b></td><td>${esc(p.ark || '-')}</td></tr><tr><td><b>${esc(t('weapon'))}</b></td><td>${esc(p.w1 || '-')}</td></tr><tr><td><b>${esc(p.w2 ? t('weapon2') : t('armor'))}</b></td><td>${esc(p.w2 || p.ar || '-')}</td></tr><tr><td><b>${esc(t('acc'))}</b></td><td>${esc((p.acc || []).join(' + '))}</td></tr><tr><td><b>${esc(t('crest'))}</b></td><td>${esc(p.cr[0])} (${esc(p.cr[1].join(', '))})</td></tr></tbody></table>
+          <table class="eq"><tbody><tr><td><b>${esc(t('ark'))}</b></td><td>${ai(p.ark)}</td></tr><tr><td><b>${esc(t('weapon'))}</b></td><td>${ii(p.w1)}</td></tr><tr><td><b>${esc(p.w2 ? t('weapon2') : t('armor'))}</b></td><td>${ii(p.w2 || p.ar)}</td></tr><tr><td><b>${esc(t('acc'))}</b></td><td>${(p.acc || []).map(ii).join(' + ')}</td></tr><tr><td><b>${esc(t('crest'))}</b></td><td>${esc(p.cr[0])}${S.c.includes(p.cr[0]) || p.cr[0] === '—' ? '' : no} (${esc(p.cr[1].join(', '))})</td></tr></tbody></table>
           <table class="stack" style="margin-top:10px"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th></tr></thead><tbody>${p.sk.map(([n, sc], k) => `<tr><td class="num">${k + 1}</td><td>${esc(n)}</td><td class="num">${sc}</td><td class="num">${acc += sc}</td></tr>`).join('')}</tbody></table>
           ${p.cut && p.cut[1].length ? `<div class="cut">${esc(t('cutFor', p.cut[0], p.cut[1].join(', '), ''))}</div>` : ''}
           <button class="main" id="rebuildMine" style="margin-top:10px">${esc(t('rebuildMine'))}</button></div>`;

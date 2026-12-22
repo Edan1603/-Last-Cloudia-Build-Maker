@@ -179,14 +179,16 @@
   const RACE_ES = { Beast: 'Bestia', Bird: 'Ave', Creature: 'Criatura', Dragon: 'Dragón', Fish: 'Pez', God: 'Dios', Insect: 'Insecto', Knight: 'Caballero', Machine: 'Máquina', Plant: 'Planta', Sniper: 'Tirador', Soldier: 'Soldado', Sorcerer: 'Hechicero', Spirit: 'Espíritu', Stone: 'Piedra', Undead: 'No muerto' };
   // mensajes del motor (que vienen en español) pasados al inglés
   const MSG_EN = [
+    [/^Algo que habías fijado.*$/, "Something you pinned isn't marked as yours (or this unit can't use it): another option was chosen."],
+    [/^No marcaste ninguna cresta\.$/, "You haven't marked any crest."],
     [/^No marcaste ningún arma que este personaje pueda usar\.$/, "You haven't marked any weapon this unit can use."],
     [/^No marcaste armadura, ropa ni túnica que pueda usar\.$/, "You haven't marked armor, clothes or a robe it can use."],
     [/^Marcá más accesorios: la build usa dos\.$/, 'Mark more accessories: the build uses two.'],
     [/^No marcaste ninguna arca\.$/, "You haven't marked any ark."],
     [/^(.*) no la enseña ninguna de tus arcas marcadas\.$/, "$1 isn't taught by any of your marked arks."],
     [/^Con tus arcas solo se llegan a (\d+) SC útiles: marcá más arcas para completar\.$/, 'Your arks only reach $1 useful SC: mark more arks to fill it.'],
-    [/^Con tus arcas no alcanzan habilidades de daño para llegar a 130 \(quedó en (\d+)\)\..*$/, 'Your arks lack enough damage skills to reach 130 (it stopped at $1). Try "Damage and survival" to fill it.'],
-    [/^Con tus arcas quedó en (\d+) de 130\.$/, 'With your arks it reached $1 of 130.'],
+    [/^Con tus arcas no alcanzan habilidades de daño para llegar a (\d+) \(quedó en (\d+)\)\..*$/, 'Your arks lack enough damage skills to reach $1 (it stopped at $2). Try "Damage and survival" to fill it.'],
+    [/^Con tus arcas quedó en (\d+) de (\d+)\.$/, 'With your arks it reached $1 of $2.'],
     [/^Su rasgo ya sube mucho el tope de daño.*$/, 'Its trait already raises the damage cap a lot: cap skills (Breakthrough) go last.'],
     [/^(.*) y (.*) son variantes de (.*): no pueden ir en escuadrones distintos\.$/, "$1 and $2 are variants of $3: they can't go in different squads."],
     [/^(.*) y (.*) son el mismo personaje \((.*)\)\.$/, '$1 and $2 are the same character ($3).'],
