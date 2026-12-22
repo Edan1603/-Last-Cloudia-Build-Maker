@@ -8,7 +8,7 @@
   const MODES = LCE.ALL_MODES;
   const KEY = 'lcbm1';
   let DB = null, KEYS = null, S = { u: {}, a: [], i: [], c: [], saved: [], team: null, lastBk: 0 };
-  let kind = 'u', shown = 150, cur = [], role = null, curUnit = null, lock = {}, last = null, pinned = null;
+  let kind = 'u', shown = 150, cur = [], role = null, curUnit = null, lock = {}, last = null, pinned = null, ver = 0, verKey = '';
 
   // ---------- guardado local ----------
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} totals(); }
@@ -30,7 +30,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=7', tick)).concat([getJSON('data/keys.json?v=7', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=8', tick)).concat([getJSON('data/keys.json?v=8', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -218,9 +218,12 @@
     if (!U) { const m = matches($('unit').value); $('res').innerHTML = `<div class="card warn"><ul><li>${esc(m.length ? t('many', m.length) : t('pickUnit'))}</li></ul></div>`; if (m.length) fillSug(); return; }
     $('unit').value = U.n; curUnit = U; if (!role || !U.md[role]) role = U.modes[0]; showRoles();
     const o = optsNow();
-    const r = LCE.build(DB, U.n, role, own(), o);
+    const key = U.n + '|' + role; if (key !== verKey) { ver = 0; verKey = key; }
+    const vs = LCE.versions(DB, U.n, role, own(), o); if (!vs[ver]) ver = 0;
+    const r = vs[ver]; o.ver = ver;
     last = { r, o, unit: U.n, mode: role };
     render(r, o);
+    if (vs.length > 1) $('res').insertAdjacentHTML('afterbegin', `<div class="bar" style="margin-bottom:10px">${vs.map((v, k) => `<button class="sm ${k === ver ? 'on' : ''}" data-ver="${k}" style="${k === ver ? 'border:3px solid var(--gold)' : ''}">${k === ver ? '✓ ' : ''}Versión ${k + 1}<br><small>${esc(v.ark ? v.ark[0] : '-')}</small></button>`).join('')}</div>`);
     renderCompare();
   }
   function gearCell(it, slot, subs, why, extraOpts) {
@@ -249,6 +252,7 @@
     const elTxt = r.els.map(e => T.el(e, LCE)).join(', ') || t('weaponEl');
     const dTxt = r.dmg === 'mag' ? t('dMag') : r.dmg === 'hyb' ? t('dHyb') : t('dPhys');
     const skRows = r.rows.map((x, k) => `<tr data-n="${esc(x.n)}"><td class="num">${k + 1}</td><td>${esc(x.n)}${(lock.skills || []).includes(x.n) ? ' <span class="lock">🔒</span>' : ''}<small class="desc">${esc(T.desc(x.d).slice(0, 140))}</small></td><td class="num">${x.sc}</td><td class="num">${x.acc}</td><td><small>${esc(x.arks.join('; '))}</small></td><td><button class="x" data-ban="${esc(x.n)}" aria-label="${esc(t('remove'))} ${esc(x.n)}">✕</button></td></tr>`).join('');
+    const fssTxt = r.fss.length ? `<p><b>FSS (espacios libres, no gastan SC)</b></p><ul>${r.fss.map(x => `<li>Espacio de ${x.max}: <b>${esc(x.n)}</b> (${x.sc}) <button class="x" data-ban="${esc(x.n)}" aria-label="${esc(t('remove'))} ${esc(x.n)}">✕</button><small>${esc(T.desc(x.d).slice(0, 140))} · ${esc(x.arks.join('; '))}</small></li>`).join('')}</ul>` : '';
     const cutTxt = r.limit < 130 && r.cut.remove.length ? `<div class="cut"><b>${esc(t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left))}</b></div>` : (r.limit < 130 ? `<div class="cut">${esc(t('allFits', r.limit, r.total))}</div>` : '');
     const skip = r.skip.length ? `<p><b>${esc(t('noVan'))}</b> ${esc(t('noVanWhy'))}: ${esc(r.skip.map(([n, w]) => n + ' — ' + T.msg(w)).join('; '))}.</p>` : '';
     const drop = r.dropped.length ? `<p><b>${esc(t('dropped'))}</b> ${esc(t('droppedWhy'))}: ${esc(r.dropped.join(', '))}.</p>` : '';
@@ -268,7 +272,7 @@
       ${r.stats.condSrc.length ? `<details class="exp"><summary class="count">${esc(t('condList'))} (${r.stats.condSrc.length})</summary><ul>${r.stats.condSrc.map(c => `<li><small>${esc(T.desc(c))}</small></li>`).join('')}</ul></details>` : ''}
       <p class="count">${esc(t('statNote2'))}</p></div></div>
       ${notes.length ? `<div class="card warn"><ul>${notes.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
-      <div class="card"><h3>${esc(t('skills'))} (${r.total})</h3>${cutTxt}
+      <div class="card"><h3>${esc(t('skills'))} (${r.total})</h3>${fssTxt}${cutTxt}
       <div class="scroll"><table class="stack sk"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th><th>${esc(t('teaches'))}</th><th></th></tr></thead><tbody>${skRows}</tbody></table></div>
       <div class="bar" style="margin-top:10px"><input type="search" id="addSk" list="teachList" placeholder="${esc(t('addPh'))}" style="flex:1 1 240px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px"><datalist id="teachList">${teachable.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist><button class="sm" id="addBtn">${esc(t('add'))}</button></div>
       ${drop}${skip}
@@ -318,6 +322,7 @@
     const b = e.target.closest('button');
     const tr = e.target.closest('tr[data-n]'); if (tr && !b) tr.classList.toggle('open');
     if (!b) return;
+    if (b.dataset.ver) { ver = +b.dataset.ver; go(); return; }
     if (b.dataset.ban) { const n = b.dataset.ban; lock.ban = [...new Set([...(lock.ban || []), n])]; lock.skills = (lock.skills || []).filter(x => x !== n); go(); return; }
     if (b.id === 'unlock') { lock = {}; go(); return; }
     if (b.id === 'addBtn') { const n = $('addSk').value.trim(); if (!DB.skillIdx.has(n)) return; lock.skills = [...new Set([...(lock.skills || []), n])]; lock.ban = (lock.ban || []).filter(x => x !== n); go(); return; }
@@ -341,14 +346,14 @@
   function buildText(r, o) {
     return [`${r.unit.n} — ${T.role(r.mode, LCE)}${o.el ? ' (' + T.el(o.el, LCE) + ')' : ''}`, `${t('ark')}: ${r.ark ? r.ark[0] : '-'}`, `${t('weapon')}: ${r.w1 ? r.w1[1] : '-'}`,
       r.w2 ? `${t('weapon')} 2: ${r.w2[1]}` : `${t('armor')}: ${r.armor ? r.armor[1] : '-'}`, `${t('acc')}: ${r.accs.map(a => a[1]).join(' + ') || '-'}`,
-      `${t('crest')}: ${r.crest.name} (${r.crest.traits.join(', ')})`, `${t('skills')} (${r.total}): ` + r.rows.map(x => `${x.n} ${x.sc}`).join(', '),
+      `${t('crest')}: ${r.crest.name} (${r.crest.traits.join(', ')})`, `${t('skills')} (${r.total}): ` + r.rows.map(x => `${x.n} ${x.sc}`).join(', '), r.fss.length ? 'FSS: ' + r.fss.map(x => x.n).join(', ') : '',
       r.limit < 130 && r.cut.remove.length ? t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left) : ''].filter(Boolean).join('\n');
   }
   function discordText(r, o) {
     const E = { Fire: '🔥', Ice: '❄️', Earth: '🪨', Thunder: '⚡', Light: '✨', Dark: '🌑', None: '⚪' };
     return [`**${r.unit.n}** — ${T.role(r.mode, LCE)} ${r.els.map(e => E[e] || '').join('')}`, `> **${t('ark')}:** ${r.ark ? r.ark[0] : '-'}`, `> **${t('weapon')}:** ${r.w1 ? r.w1[1] : '-'}${r.w2 ? ' + ' + r.w2[1] : ''}`,
       r.w2 ? '' : `> **${t('armor')}:** ${r.armor ? r.armor[1] : '-'}`, `> **${t('acc')}:** ${r.accs.map(a => a[1]).join(' + ')}`, `> **${t('crest')}:** ${r.crest.name} (${r.crest.traits.join(', ')})`,
-      `**${t('skills')} (${r.total}):** ${r.rows.map(x => x.n + ' `' + x.sc + '`').join(', ')}`, r.limit < 130 && r.cut.remove.length ? `*${t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left)}*` : '', `<${location.href.split('#')[0]}>`].filter(Boolean).join('\n');
+      `**${t('skills')} (${r.total}):** ${r.rows.map(x => x.n + ' `' + x.sc + '`').join(', ')}`, r.fss.length ? '**FSS:** ' + r.fss.map(x => x.n).join(', ') : '', r.limit < 130 && r.cut.remove.length ? `*${t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left)}*` : '', `<${location.href.split('#')[0]}>`].filter(Boolean).join('\n');
   }
   function showVariants(r, o) {
     const U = r.unit, vs = DB.units.filter(u => (u.c || u.n) === (U.c || U.n) && u.md[r.mode]);
@@ -411,7 +416,7 @@
       sq.members.forEach(r => {
         h += `<div class="member"><b>${r.els.map(elDot).join('')}${esc(r.unit.n)}</b> · ${esc(T.role(r.mode, LCE))} <button class="sm" data-open="${esc(r.unit.n)}" data-mode="${r.mode}">${esc(t('open'))}</button>
           <small>${esc(t('ark'))}: ${esc(r.ark ? r.ark[0] : '-')} · ${esc(t('weapon'))}: ${esc(r.w1 ? r.w1[1] : '-')}${r.w2 ? ' + ' + esc(r.w2[1]) : ' · ' + esc(t('armor')) + ': ' + esc(r.armor ? r.armor[1] : '-')} · ${esc(t('acc'))}: ${esc(r.accs.map(a => a[1]).join(' + '))} · ${esc(t('crest'))}: ${esc(r.crest.name)}</small>
-          <small>${esc(t('skills'))} (${r.total}): ${esc(r.rows.map(x => x.n + ' ' + x.sc).join(', '))}</small>${r.limit < 130 && r.cut.remove.length ? `<small>${esc(t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left))}</small>` : ''}</div>`;
+          <small>${esc(t('skills'))} (${r.total}): ${esc(r.rows.map(x => x.n + ' ' + x.sc).join(', '))}</small>${r.fss.length ? `<small>FSS: ${esc(r.fss.map(x => x.n).join(', '))}</small>` : ''}${r.limit < 130 && r.cut.remove.length ? `<small>${esc(t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left))}</small>` : ''}</div>`;
       });
       h += '</div>';
     });
@@ -450,6 +455,7 @@
     $('sc').value = String(o.sc || 100); $('el').value = o.el || ''; $('focus').value = o.focus || 'dmg'; $('ins').checked = !!o.insight;
     $('etype').value = o.enemyType || ''; $('eel').value = o.enemyEl || ''; $('erace').value = o.race || '';
     lock = JSON.parse(JSON.stringify(o.lock || {}));
+    ver = o.ver || 0; verKey = unit + '|' + mode;
   }
 
   // ---------- compresión y códigos ----------
@@ -512,7 +518,7 @@
 
   // ---------- build compartida por link ----------
   function sharePayload(r, o) {
-    return { u: r.unit.n, m: r.mode, o: { sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight }, ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
+    return { u: r.unit.n, m: r.mode, o: { sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight, ver: o.ver }, fss: r.fss.map(x => x.n), ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
   }
   async function handleHash() {
     const h = location.hash;
@@ -534,6 +540,7 @@
         $('sharedView').innerHTML = `<div class="card" style="border-color:var(--gold)"><h3>${esc(t('sharedBuild'))}: ${esc(p.u)} · ${esc(T.role(p.m, LCE))}</h3><p class="count">${esc(t('sharedBy'))}</p>
           <table class="eq"><tbody><tr><td><b>${esc(t('ark'))}</b></td><td>${ai(p.ark)}</td></tr><tr><td><b>${esc(t('weapon'))}</b></td><td>${ii(p.w1)}</td></tr><tr><td><b>${esc(p.w2 ? t('weapon2') : t('armor'))}</b></td><td>${ii(p.w2 || p.ar)}</td></tr><tr><td><b>${esc(t('acc'))}</b></td><td>${(p.acc || []).map(ii).join(' + ')}</td></tr><tr><td><b>${esc(t('crest'))}</b></td><td>${esc(p.cr[0])}${S.c.includes(p.cr[0]) || p.cr[0] === '—' ? '' : no} (${esc(p.cr[1].join(', '))})</td></tr></tbody></table>
           <table class="stack" style="margin-top:10px"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th></tr></thead><tbody>${p.sk.map(([n, sc], k) => `<tr><td class="num">${k + 1}</td><td>${esc(n)}</td><td class="num">${sc}</td><td class="num">${acc += sc}</td></tr>`).join('')}</tbody></table>
+          ${p.fss && p.fss.length ? `<p><b>FSS:</b> ${esc(p.fss.join(', '))}</p>` : ''}
           ${p.cut && p.cut[1].length ? `<div class="cut">${esc(t('cutFor', p.cut[0], p.cut[1].join(', '), ''))}</div>` : ''}
           <button class="main" id="rebuildMine" style="margin-top:10px">${esc(t('rebuildMine'))}</button></div>`;
         $('rebuildMine').addEventListener('click', () => { loadOpts(p.u, p.m, p.o); $('sharedView').innerHTML = ''; go(); });
@@ -546,7 +553,7 @@
   function showImage(r, o) {
     const W = 900, pad = 28, lh = 26;
     const gear = [[t('ark'), r.ark && r.ark[0]], [t('weapon'), r.w1 && r.w1[1]], [r.w2 ? t('weapon') + ' 2' : t('armor'), r.w2 ? r.w2[1] : r.armor && r.armor[1]], [t('acc') + ' 1', r.accs[0] && r.accs[0][1]], [t('acc') + ' 2', r.accs[1] && r.accs[1][1]], [t('crest'), r.crest.name + ' — ' + r.crest.traits.join(', ')]];
-    const half = Math.ceil(r.rows.length / 2);
+    const half = Math.ceil((r.rows.length + r.fss.length) / 2);
     const H = pad * 2 + 70 + gear.length * lh + 50 + half * 24 + (r.limit < 130 && r.cut.remove.length ? 60 : 0) + 30;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.fillStyle = '#0b1830'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f7fe0'; g.fillRect(0, 0, W, 64);
@@ -555,7 +562,7 @@
     for (const [k, v] of gear) { g.fillStyle = '#9fb3cf'; g.fillText(k, pad, y); g.fillStyle = '#e7f0fc'; g.fillText(String(v || '-').slice(0, 70), pad + 150, y); y += lh; }
     y += 20; g.fillStyle = '#ffc23d'; g.font = 'bold 19px system-ui, sans-serif'; g.fillText(`${t('skills')} (${r.total})`, pad, y); y += 28;
     g.font = '15px system-ui, sans-serif'; g.fillStyle = '#e7f0fc';
-    r.rows.forEach((x, k) => { const col = k < half ? 0 : 1, row = k < half ? k : k - half; g.fillText(`${x.n} · ${x.sc}`.slice(0, 48), pad + col * (W / 2 - 10), y + row * 24); });
+    r.rows.concat(r.fss.map(x => ({ n: 'FSS ' + x.n, sc: x.sc }))).forEach((x, k) => { const col = k < half ? 0 : 1, row = k < half ? k : k - half; g.fillText(`${x.n} · ${x.sc}`.slice(0, 48), pad + col * (W / 2 - 10), y + row * 24); });
     y += half * 24 + 10;
     if (r.limit < 130 && r.cut.remove.length) { g.fillStyle = '#ffc23d'; g.font = '15px system-ui, sans-serif'; wrap(g, t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left), pad, y + 10, W - pad * 2, 20); }
     g.fillStyle = '#9fb3cf'; g.font = '13px system-ui, sans-serif'; g.fillText('edan1603.github.io/armador-builds', pad, H - 12);

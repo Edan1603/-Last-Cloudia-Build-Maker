@@ -2,10 +2,7 @@
    Mismas reglas que el revisor de las 38 builds de Edan (familias, buffs que no se suman, condiciones de equipo, elemento, tipo de daño).
    Funciona en el navegador (window.LCE) y en Node (module.exports) para pruebas. */
 (function (root) {
-  const ROLE = {
-    PHYS: 'Daño físico (técnicas)', HYB: 'Técnicas híbridas (STR + INT)', ULTI: 'Ulti (todo al especial)', BREAK: 'Break',
-    MAG: 'Magia de ataque', HEAL: 'Curación', SUPPORT: 'Soporte (buffs y debuffs)', TANK: 'Tanque'
-  };
+  const ROLE = { PHYS: 'Skill DPS', HYB: 'Técnicas híbridas (STR + INT)', ULTI: 'Special/Ultimate', BREAK: 'Breaker', MAG: 'Mage', HEAL: 'Healer', SUPPORT: 'Buffer and Debuffer', TANK: 'Tanque' };
   const ALL_MODES = ['PHYS', 'HYB', 'ULTI', 'BREAK', 'MAG', 'HEAL', 'SUPPORT', 'TANK'];
   const WEAPONS = ['sword', 'axe', 'spear', 'hammer', 'bow', 'machine', 'claw', 'staff'];
   const ATTIRE = ['armor', 'cloth', 'robe', 'skin'];
@@ -448,13 +445,23 @@
         for (const i of cand) { if (!teach.has(i) || chosen.includes(i) || ban.has(i) || total + db.skills[i][1] > limit || check(i)) continue; add(i); }
       }
     }
+    const fss = [];
+    if (opts.fss !== false) {
+      const scTotal = total;
+      for (const max of [7, 12, 20]) { // primero el más chico, para dejar las caras al espacio grande
+        const i = cand.find(i => teach.has(i) && !chosen.includes(i) && db.skills[i][1] <= max && !check(i));
+        if (i === undefined) continue;
+        add(i); fss.push({ i, max, n: db.skills[i][0], sc: db.skills[i][1], arks: teach.get(i).slice(0, 2), d: db.skills[i][8] });
+      }
+      total = scTotal;
+    }
     const cut = { remove: [], left: total }; // la lista ya se arma con su SC
     // cresta
     const crest = pickCrest(db, U, mode, dmg, els, ctx, own);
     if (crest.none) warn.push('No marcaste ninguna cresta.');
     // insight
     const insHas = chosen.filter(i => U.ins.includes(db.skills[i][0])).map(i => db.skills[i][0]);
-    const rows = chosen.map(i => ({ n: db.skills[i][0], sc: db.skills[i][1], arks: teach.get(i).slice(0, 2), d: db.skills[i][8] }))
+    const rows = chosen.filter(i => !fss.some(f => f.i === i)).map(i => ({ n: db.skills[i][0], sc: db.skills[i][1], arks: teach.get(i).slice(0, 2), d: db.skills[i][8] }))
       .sort((a, b) => a.n.localeCompare(b.n, 'en', { sensitivity: 'base' }));
     let acc = 0; rows.forEach(r => { acc += r.sc; r.acc = acc; });
     if (total < limit - 4) warn.push(`Con tus arcas solo se llegan a ${total} SC útiles: marcá más arcas para completar.`);
@@ -531,8 +538,23 @@
     if (opts.race) play.push(`Contra ${opts.race}: lleva su killer si tus arcas lo enseñan; las técnicas pegan más contra esa raza.`);
     const partyOut = { S: [], P: [] };
     for (const i of chosen) { const [n, sc, k, groups, scope, , , , d] = db.skills[i]; for (const g of groups) { if (k === 'M' && scope >= 2) partyOut.S.push([g, scope]); if (k === 'P' && /all allies/i.test(d)) partyOut.P.push(g); } }
-    return { ctx, stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
+    return { ctx, stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), fss, subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
   }
+  // ---------- 3 versiones parecidas: cambia el arca y alguna pieza ----------
+  function versions(db, unitName, mode, own, opts) {
+    const first = build(db, unitName, mode, own, opts), out = [first];
+    const alt = (arks, items) => {
+      const r = build(db, unitName, mode, own, { ...opts, wishlist: false, excludeArks: (opts.excludeArks || []).concat(arks.filter(Boolean).map(x => x[0])), excludeItems: (opts.excludeItems || []).concat(items.filter(Boolean).map(x => x[0])) });
+      r.want = first.want;
+      const key = x => [x.ark, x.w1, x.w2, x.armor, ...x.accs].map(p => p ? p[0] : '').join('|');
+      if (r.w1 && r.ark && !out.some(x => key(x) === key(r))) out.push(r);
+    };
+    alt([first.ark], [first.accs[1]]);
+    alt([first.ark, out[1] && out[1].ark], [first.w1, first.accs[0]]);
+    if (out.length < 3) alt([first.ark, out[1] && out[1].ark], [first.accs[0], first.armor]);
+    return out;
+  }
+
   // ---------- equipos: uno o varios escuadrones ----------
   const ENSEMBLE = { Fire: 'Fire Ensemble', Ice: 'Ice Ensemble', Earth: 'Stone Ensemble', Thunder: 'Thunder Ensemble', Light: 'Holy Ensemble', Dark: 'Shadow Ensemble', None: 'No-attribute Ensemble' };
   function buildTeam(db, squads, own, common) {
@@ -620,6 +642,6 @@
   // puntaje de cualquier pieza para un personaje (para el buscador de otras armas/equipo)
   function rateItems(db, U, items, ctx) { return items.map(it => [scoreItem(U, it, { ...ctx, wtypes: it[2] === 'weapon' ? [it[3]] : ctx.wtypes, atype: it[2] === 'attire' ? it[3] : ctx.atype }), it]); }
   function rateArks(db, arks, ctx) { return arks.map(a => [tagScore(a[4], ctx) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0), a]); }
-  const api = { rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, ES, ELES, makeDB, build, canEquip };
+  const api = { versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, ES, ELES, makeDB, build, canEquip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LCE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

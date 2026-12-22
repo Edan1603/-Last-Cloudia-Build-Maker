@@ -170,10 +170,10 @@
     shareTeam: 'Compartilhar equipe', friendH: 'Comparar com um amigo', friendPh: 'Cole o código ou link de backup do seu amigo…', friendGo: 'Comparar',
     friendHas: 'Ele tem e você não', youHave: 'Você tem e ele não', profileLink: 'Copiar link do meu perfil', completed: 'Completo', team2: 'Equipe compartilhada', buildTeamMine: 'Montar com a minha coleção'
   };
-  const ROLE_PT = { PHYS: 'Dano físico (técnicas)', HYB: 'Técnicas híbridas (STR + INT)', ULTI: 'Ulti (tudo no especial)', BREAK: 'Break', MAG: 'Magia de ataque', HEAL: 'Cura', SUPPORT: 'Suporte (buffs e debuffs)', TANK: 'Tanque' };
+  const ROLE_PT = { PHYS: 'Skill DPS', HYB: 'Técnicas híbridas (STR + INT)', ULTI: 'Special/Ultimate', BREAK: 'Breaker', MAG: 'Mage', HEAL: 'Healer', SUPPORT: 'Buffer and Debuffer', TANK: 'Tanque' };
   const EL_PT = { Fire: 'fogo', Ice: 'gelo', Earth: 'terra', Thunder: 'raio', Light: 'luz', Dark: 'trevas', None: 'sem atributo' };
   const RACE_PT = { Beast: 'Fera', Bird: 'Ave', Creature: 'Criatura', Dragon: 'Dragão', Fish: 'Peixe', God: 'Deus', Insect: 'Inseto', Knight: 'Cavaleiro', Machine: 'Máquina', Plant: 'Planta', Sniper: 'Atirador', Soldier: 'Soldado', Sorcerer: 'Feiticeiro', Spirit: 'Espírito', Stone: 'Pedra', Undead: 'Morto-vivo' };
-  const ROLE_EN = { PHYS: 'Physical damage (skills)', HYB: 'Hybrid skills (STR + INT)', ULTI: 'Ulti (all-in on Special)', BREAK: 'Break', MAG: 'Attack magic', HEAL: 'Healing', SUPPORT: 'Support (buffs and debuffs)', TANK: 'Tank' };
+  const ROLE_EN = { PHYS: 'Skill DPS', HYB: 'Hybrid skills (STR + INT)', ULTI: 'Special/Ultimate', BREAK: 'Breaker', MAG: 'Mage', HEAL: 'Healer', SUPPORT: 'Buffer and Debuffer', TANK: 'Tank' };
   const EL_EN = { Fire: 'fire', Ice: 'ice', Earth: 'earth', Thunder: 'thunder', Light: 'light', Dark: 'dark', None: 'no attribute' };
   const TYPE_EN = { sword: 'sword', axe: 'axe', spear: 'spear', hammer: 'hammer', bow: 'bow', machine: 'machine', claw: 'claw', staff: 'staff', armor: 'armor', cloth: 'clothes', robe: 'robe', skin: 'skin', accessory: 'accessory', crest: 'crest' };
   const RACE_ES = { Beast: 'Bestia', Bird: 'Ave', Creature: 'Criatura', Dragon: 'Dragón', Fish: 'Pez', God: 'Dios', Insect: 'Insecto', Knight: 'Caballero', Machine: 'Máquina', Plant: 'Planta', Sniper: 'Tirador', Soldier: 'Soldado', Sorcerer: 'Hechicero', Spirit: 'Espíritu', Stone: 'Piedra', Undead: 'No muerto' };
