@@ -514,6 +514,13 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     S.lastBk = Date.now(); save(); remind();
   });
+  // descarga directa, sin pasar por el menú de compartir
+  $('dlFile').addEventListener('click', async () => {
+    const url = URL.createObjectURL(new Blob([await collCode()], { type: 'text/plain' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'lastcloudia-coleccion-' + new Date().toISOString().slice(0, 10) + '.txt';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+    S.lastBk = Date.now(); save(); remind(); $('bkmsg').textContent = t('dlOk');
+  });
   function remind() {
     const has = Object.keys(S.u).length + S.a.length + S.i.length > 0;
     const old = !S.lastBk || Date.now() - S.lastBk > 7 * 864e5;
