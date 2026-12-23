@@ -1,6 +1,6 @@
 # Armador de builds · Last Cloudia
 
-**Abrir la página:** (https://armador-builds-lc.netlify.app/)
+**Abrir la página:** (https://edan1603.github.io/armador-builds/)
 
 Página para armar builds de Last Cloudia con lo que cada jugador tiene. En español y en inglés.
 
