@@ -499,9 +499,12 @@
   function applyImport(v) { S.u = v.u; S.a = v.a; S.i = v.i; S.c = v.c; save(); renderList(); }
   $('copy').addEventListener('click', async () => { const code = await collCode(); $('bk').value = code; try { await navigator.clipboard.writeText(code); $('copied').textContent = t('codeCopied'); } catch (e) { $('copied').textContent = t('copyFail'); } S.lastBk = Date.now(); save(); remind(); });
   $('copyLink').addEventListener('click', async () => { const link = location.href.split('#')[0] + '#c=' + (await collCode()); try { await navigator.clipboard.writeText(link); $('copied').textContent = t('linkCopied'); } catch (e) { $('bk').value = link; $('copied').textContent = t('copyFail'); } S.lastBk = Date.now(); save(); remind(); });
+  const qrLabel = k => { const b = $('qrBtn'); b.dataset.t = k; b.textContent = t(k); };
   $('qrBtn').addEventListener('click', async () => {
+    if ($('qrBtn').dataset.t === 'hideQR') { $('qr').innerHTML = ''; qrLabel('showQR'); return; }
+    qrLabel('hideQR');
     const link = location.href.split('#')[0] + '#c=' + (await collCode());
-    const draw = () => { try { const q = qrcode(0, 'L'); q.addData(link); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { $('qr').textContent = t('copyFail'); } };
+    const draw = () => { if ($('qrBtn').dataset.t !== 'hideQR') return; try { const q = qrcode(0, 'L'); q.addData(link); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { $('qr').textContent = t('copyFail'); } };
     if (window.qrcode) draw(); else { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = draw; s.onerror = () => { $('qr').textContent = 'QR no disponible'; }; document.head.appendChild(s); }
     S.lastBk = Date.now(); save(); remind();
   });
