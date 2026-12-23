@@ -31,7 +31,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=12', tick)).concat([getJSON('data/keys.json?v=12', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=13', tick)).concat([getJSON('data/keys.json?v=13', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -200,9 +200,10 @@
     if (!role || !modesFor(U).includes(role)) role = modesFor(U)[0] || U.modes[0];
     const pe = $('el').value;
     const elLabel = $('el').closest('label');
-    elLabel.hidden = U.els.length < 2;
-    $('el').innerHTML = `<option value="">${esc(t('allMine'))}</option>` + U.els.map(e => `<option value="${e}" ${e === pe ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}</option>`).join('');
-    if (pe && !U.els.includes(pe)) $('el').value = '';
+    const elList = U.modes.includes('MAG') ? U.els.concat('None') : U.els;
+    elLabel.hidden = elList.length < 2;
+    $('el').innerHTML = `<option value="">${esc(t('allMine'))}</option>` + elList.map(e => `<option value="${e}" ${e === pe ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}</option>`).join('');
+    if (pe && !elList.includes(pe)) $('el').value = '';
     const order = modesFor(U);
     $('roles').innerHTML = order.map(m => `<button data-m="${m}" class="${m === role ? 'on ' : ''}${U.modes.slice(0, 2).includes(m) ? 'star' : ''}">${esc(T.role(m, LCE))}</button>`).join('');
   }
@@ -224,11 +225,13 @@
     const o = optsNow();
     const key = U.n + '|' + role; if (key !== verKey) { ver = 0; verKey = key; }
     const h = LCE.augment(DB, U.n, role, own(), o);
-    const vs = LCE.versions(DB, U.n, role, h.own, h.opts); if (!vs[ver]) ver = 0;
-    const r = vs[ver]; o.ver = ver;
+    const vs = LCE.versions(DB, U.n, role, h.own, h.opts); if (ver !== 9 && !vs[ver]) ver = 0;
+    const all = { arks: new Set(DB.arks.map(a => a[0])), items: new Set(DB.items.map(it => it[0])), crests: new Set(Object.keys(DB.crests.stats)) };
+    const r = ver === 9 ? LCE.build(DB, U.n, role, all, { ...o, lock: {}, excludeArks: [], excludeItems: [], wishlist: false }) : vs[ver];
+    o.ver = ver;
     last = { r, o, unit: U.n, mode: role };
     render(r, o);
-    if (vs.length > 1) $('res').insertAdjacentHTML('afterbegin', `<div class="bar" style="margin-bottom:10px">${vs.map((v, k) => `<button class="sm ${k === ver ? 'on' : ''}" data-ver="${k}" style="${k === ver ? 'border:3px solid var(--gold)' : ''}">${k === ver ? '✓ ' : ''}Versión ${k + 1}<br><small>${esc(v.ark ? v.ark[0] : '-')}</small></button>`).join('')}</div>`);
+    $('res').insertAdjacentHTML('afterbegin', `<div class="bar" style="margin-bottom:10px">${vs.map((v, k) => `<button class="sm ${k === ver ? 'on' : ''}" data-ver="${k}" style="${k === ver ? 'border:3px solid var(--gold)' : ''}">${k === ver ? '✓ ' : ''}Versión ${k + 1}<br><small>${esc(v.ark ? v.ark[0] : '-')}</small></button>`).join('')}<button class="sm" data-ver="9" style="${ver === 9 ? 'border:3px solid var(--gold)' : ''}">${ver === 9 ? '✓ ' : ''}★ ${esc(t('best'))}</button></div>`);
     ownPanel(r);
     renderCompare();
   }

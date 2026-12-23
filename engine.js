@@ -184,7 +184,8 @@
     const dmg = md[2];
     const warn = [];
     const ownItems = db.items.filter(it => own.items.has(it[0]) && canEquip(U, it));
-    let els = opts.el && U.els.includes(opts.el) ? [opts.el] : U.els.slice();
+    const neutral = opts.el === 'None' && U.modes.includes('MAG');
+    let els = neutral ? ['None'] : opts.el && U.els.includes(opts.el) ? [opts.el] : U.els.slice();
     const base = { mode, dmg, race: U.race, els, wtypes: [], atype: null, shape: 'one' };
 
     // ---------- equipo y arca (se eligen juntos; con sustitutos) ----------
@@ -362,6 +363,10 @@
     const DPS_EL = els.length === 1 && ['PHYS', 'HYB', 'ULTI', 'BREAK', 'MAG'].includes(mode);
     const rest = slot < 0 ? order : order.slice(0, slot).concat(order.slice(slot + 1));
     let cand = opts.el ? rr.concat(rest) : DPS_EL ? rest.slice(0, 6).concat(rr, rest.slice(6)) : (slot < 0 ? order : order.slice(0, slot).concat(rr, order.slice(slot + 1)));
+    if (neutral) { // los bonos sin atributo van primero
+      const nn = db.skills.map((s, i) => i).filter(i => db.skills[i][5] === 'None' && db.skills[i][2] === 'P' && !/Shield|Wall|Ensemble/.test(db.skills[i][0]) && !U.bd.includes(db.skills[i][0]));
+      cand = nn.concat(cand.filter(i => !nn.includes(i)));
+    }
 
     // ---- enfoque y enemigo ----
     const DPS = ['PHYS', 'HYB', 'ULTI', 'BREAK', 'MAG'].includes(mode);
