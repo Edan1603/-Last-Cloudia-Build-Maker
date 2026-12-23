@@ -10,6 +10,20 @@
     armor: 'armadura', cloth: 'ropa', robe: 'túnica', skin: 'piel', accessory: 'accesorio', crest: 'cresta' };
   const ELES = { Fire: 'fuego', Ice: 'hielo', Earth: 'tierra', Thunder: 'rayo', Light: 'luz', Dark: 'oscuridad', None: 'sin atributo' };
 
+  // Devuelve solo roles respaldados por los ataques reales del personaje.
+  // HYB requiere escalado STR + INT; MAG requiere escalado INT sin STR.
+  function availableModes(U) {
+    if (!U) return [];
+    const scales = Object.values(U.atk || {}).map(a => String(Array.isArray(a) ? a[3] : '').toUpperCase());
+    const hasSTR = scales.some(x => /\bSTR\b/.test(x));
+    const hasINT = scales.some(x => /\bINT\b/.test(x));
+    return (U.modes || []).filter(m => {
+      if (m === 'HYB') return hasSTR && hasINT;
+      if (m === 'MAG') return hasINT && !hasSTR;
+      return ALL_MODES.includes(m);
+    });
+  }
+
   function makeDB(d) {
     const db = { skills: d.skills, arks: d.arks, items: d.items, units: d.units, crests: d.crests, meta: d.meta };
     db.skillIdx = new Map(d.skills.map((s, i) => [s[0], i]));
@@ -170,7 +184,7 @@
     const dmg = md[2];
     const warn = [];
     const ownItems = db.items.filter(it => own.items.has(it[0]) && canEquip(U, it));
-    let els = opts.el ? [opts.el] : U.els.slice();
+    let els = opts.el && U.els.includes(opts.el) ? [opts.el] : U.els.slice();
     const base = { mode, dmg, race: U.race, els, wtypes: [], atype: null, shape: 'one' };
 
     // ---------- equipo y arca (se eligen juntos; con sustitutos) ----------
@@ -193,7 +207,7 @@
       const ws = wantW ? weapons.filter(it => it[3] === wantW) : weapons;
       const wr = rank(ws.length ? ws : weapons, it => ({ ...base, wtypes: [it[3]], shape: 'one' }));
       let w1 = (lock.w1 && byId(lock.w1)) || (wr.length ? wr[0][1] : null);
-      const els2 = els.slice(); if (!opts.el && w1 && U.wel && w1[5] && !els2.includes(w1[5])) els2.push(w1[5]);
+      const els2 = els.slice();
       const at = wantA ? attire.filter(it => it[3] === wantA) : attire;
       const ar = rank(at.length ? at : attire, it => ({ ...base, els: els2, wtypes: w1 ? [w1[3]] : [], atype: it[3], shape: 'one' }));
       let armor = (lock.armor && byId(lock.armor)) || (ar.length ? ar[0][1] : null), w2 = null;
@@ -642,6 +656,6 @@
   // puntaje de cualquier pieza para un personaje (para el buscador de otras armas/equipo)
   function rateItems(db, U, items, ctx) { return items.map(it => [scoreItem(U, it, { ...ctx, wtypes: it[2] === 'weapon' ? [it[3]] : ctx.wtypes, atype: it[2] === 'attire' ? it[3] : ctx.atype }), it]); }
   function rateArks(db, arks, ctx) { return arks.map(a => [tagScore(a[4], ctx) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0), a]); }
-  const api = { versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, ES, ELES, makeDB, build, canEquip };
+  const api = { versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, availableModes, ES, ELES, makeDB, build, canEquip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LCE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

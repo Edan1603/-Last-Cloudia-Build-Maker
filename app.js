@@ -6,6 +6,7 @@
   const T = I18N, t = (k, ...a) => T.t(k, ...a);
   const ELX = ['Fire', 'Ice', 'Earth', 'Thunder', 'Light', 'Dark', 'None'];
   const MODES = LCE.ALL_MODES;
+  const modesFor = u => LCE.availableModes ? LCE.availableModes(u) : (u.modes || []);
   const KEY = 'lcbm1';
   let DB = null, KEYS = null, S = { u: {}, a: [], i: [], c: [], saved: [], team: null, lastBk: 0 };
   let kind = 'u', shown = 150, cur = [], role = null, curUnit = null, lock = {}, last = null, pinned = null, ver = 0, verKey = '';
@@ -89,7 +90,7 @@
     const sel = (id, opts) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>`;
     const els = [['', t('allEls')], ...ELX.map(e => [e, T.el(e, LCE)])];
     let h = '';
-    if (kind === 'u') h = sel('f1', [['', t('allRoles')], ...MODES.map(m => [m, T.role(m, LCE)])]) + sel('f2', els);
+    if (kind === 'u') h = sel('f1', [['', t('allRoles')], ...MODES.filter(m => DB.units.some(u => modesFor(u).includes(m))).map(m => [m, T.role(m, LCE)])]) + sel('f2', els);
     if (kind === 'a') h = sel('f1', [['', t('allRar')], ['UR', 'UR'], ['LR', 'LR'], ['SSR', 'SSR'], ['SR', 'SR'], ['R', 'R']]);
     if (kind === 'i') h = sel('f1', [['', t('allGear')], ['weapon', t('weapons')], ['attire', t('attire')], ['accessory', t('accessories')], ...['sword', 'axe', 'spear', 'hammer', 'bow', 'machine', 'claw', 'staff', 'armor', 'cloth', 'robe'].map(x => ['t:' + x, T.type(x, LCE)])])
       + sel('f2', [['', t('allRar')], ...[8, 7, 6, 5, 4, 3].map(n => [String(n), n + '★'])]) + sel('f3', els);
@@ -101,7 +102,7 @@
     const q = norm($('q').value), mine = $('mine').checked, f1 = fv('f1'), f2 = fv('f2'), f3 = fv('f3');
     const hit = s => !q || q.split(' ').every(w => norm(s).includes(w));
     const nw = $('newOnly') && $('newOnly').checked, isNew = (list, k) => NEWK[list] && NEWK[list].has(k);
-    if (kind === 'u') return DB.units.filter(u => hit(u.n + ' ' + (u.c || '')) && (!f1 || u.modes.includes(f1)) && (!f2 || u.els.includes(f2)) && (!mine || S.u[u.n]) && (!nw || isNew('u', u.n))).sort((a, b) => (!!(S.fav || {})[b.n] - !!(S.fav || {})[a.n]));
+    if (kind === 'u') return DB.units.filter(u => hit(u.n + ' ' + (u.c || '')) && (!f1 || modesFor(u).includes(f1)) && (!f2 || u.els.includes(f2)) && (!mine || S.u[u.n]) && (!nw || isNew('u', u.n))).sort((a, b) => (!!(S.fav || {})[b.n] - !!(S.fav || {})[a.n]));
     if (nw && kind === 'a') return DB.arks.filter(a => isNew('a', a[0]) && hit(a[0]));
     if (nw && kind === 'i') return DB.items.filter(it => isNew('i', it[0]) && hit(it[1]));
     if (kind === 'a') return DB.arks.filter(a => hit(a[0]) && (!f1 || a[1] === f1) && (!mine || S.a.includes(a[0])));
@@ -194,12 +195,15 @@
     const U = findUnit($('unit').value); if (U && U !== curUnit) lock = {};
     curUnit = U || null;
     if (!U) { $('roles').innerHTML = ''; return; }
-    if (S.u[U.n]) $('sc').value = String(S.u[U.n].sc || 100);
+    if (S.u[U.n]) { const savedSC = Number(S.u[U.n].sc); $('sc').value = String([70, 80, 90, 100, 110, 120, 130].includes(savedSC) ? savedSC : 100); }
     $('insWrap').hidden = !U.ins.length; if (!U.ins.length) $('ins').checked = false;
-    if (!role || !U.md[role]) role = U.modes[0];
+    if (!role || !modesFor(U).includes(role)) role = modesFor(U)[0] || U.modes[0];
     const pe = $('el').value;
-    $('el').innerHTML = `<option value="">${esc(t('allMine'))}${U.els.length ? ' (' + U.els.map(e => T.el(e, LCE)).join(', ') + ')' : ''}</option>` + ELX.slice().sort((x, y) => U.els.includes(y) - U.els.includes(x)).map(e => `<option value="${e}" ${e === pe ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}${U.els.includes(e) ? ' ★' : ''}</option>`).join('');
-    const order = U.modes.concat(MODES.filter(m => !U.modes.includes(m)));
+    const elLabel = $('el').closest('label');
+    elLabel.hidden = U.els.length < 2;
+    $('el').innerHTML = `<option value="">${esc(t('allMine'))}</option>` + U.els.map(e => `<option value="${e}" ${e === pe ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}</option>`).join('');
+    if (pe && !U.els.includes(pe)) $('el').value = '';
+    const order = modesFor(U);
     $('roles').innerHTML = order.map(m => `<button data-m="${m}" class="${m === role ? 'on ' : ''}${U.modes.slice(0, 2).includes(m) ? 'star' : ''}">${esc(T.role(m, LCE))}</button>`).join('');
   }
   $('roles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; role = b.dataset.m; lock = {}; showRoles(); go(); });
@@ -216,7 +220,7 @@
   function go() {
     const U = findUnit($('unit').value);
     if (!U) { const m = matches($('unit').value); $('res').innerHTML = `<div class="card warn"><ul><li>${esc(m.length ? t('many', m.length) : t('pickUnit'))}</li></ul></div>`; if (m.length) fillSug(); return; }
-    $('unit').value = U.n; curUnit = U; if (!role || !U.md[role]) role = U.modes[0]; showRoles();
+    $('unit').value = U.n; curUnit = U; if (!role || !modesFor(U).includes(role)) role = modesFor(U)[0] || U.modes[0]; showRoles();
     const o = optsNow();
     const key = U.n + '|' + role; if (key !== verKey) { ver = 0; verKey = key; }
     const vs = LCE.versions(DB, U.n, role, own(), o); if (!vs[ver]) ver = 0;

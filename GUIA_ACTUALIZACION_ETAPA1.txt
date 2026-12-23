@@ -1,0 +1,37 @@
+ARMADOR DE BUILDS — ACTUALIZACIÓN ETAPA 1
+
+QUÉ CAMBIA
+- Los roles visibles se limitan a los roles declarados para el personaje y se filtra HYB/MAG según los escalados de sus ataques.
+- Judecca y Arkh no muestran HYB porque sus ataques registrados escalan con STR, no con INT.
+- Telestío conserva HYB porque sus ataques tienen escalado STR + (INT).
+- El selector de elemento se oculta cuando el personaje tiene un solo elemento.
+- Cuando tiene varios, solo permite elegir entre los elementos declarados para ese personaje.
+- El atributo del arma ya no se agrega como si fuera un elemento adicional de los ataques del personaje.
+- El enfoque en inglés se llama “Damage Only”; en español “Solo daño”.
+- Se incrementó la versión de caché de los archivos JavaScript para que el navegador cargue las correcciones.
+
+ANTES DE SUBIR
+1. Guardá el ZIP original como respaldo. No lo borres.
+2. Tu colección se guarda en el almacenamiento local del navegador, no en estos archivos. Por precaución, abrí la página actual y entrá a “Respaldo”; guardá el código o archivo de respaldo antes de actualizar.
+
+CÓMO SUBIR A GITHUB (WEB)
+1. Descomprimí el ZIP de esta actualización.
+2. Abrí https://github.com/Edan1603/armador-builds
+3. Entrá en “Add file” → “Upload files”.
+4. Arrastrá el CONTENIDO de la carpeta armador-builds-main, no la carpeta externa como una carpeta anidada.
+5. GitHub debe mostrar archivos como app.js, engine.js, i18n.js e index.html, y carpetas como data/ y tools/.
+6. Esperá que termine la carga.
+7. En “Commit changes”, escribí: Correcciones etapa 1 — roles, elementos y enfoque.
+8. Confirmá con “Commit changes”.
+9. Esperá a que GitHub Pages/Netlify publique los cambios según la configuración que ya tenga el proyecto.
+
+IMPORTANTE
+- No borres ni reemplaces la colección del navegador.
+- Si GitHub muestra conflictos o no te deja subir, no fuerces ni borres archivos: sacá una captura y pedí ayuda.
+- Este ZIP no publica automáticamente los cambios en Netlify; solo contiene los archivos para subir al repositorio.
+
+PRUEBAS
+Con Node.js instalado, desde la carpeta del proyecto ejecutá:
+  node tools/test-etapa1.js
+La prueba completa existente es:
+  node tools/test.js
