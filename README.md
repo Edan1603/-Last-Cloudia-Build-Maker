@@ -1,22 +1,33 @@
-# Armador de builds · Last Cloudia
+# Last Cloudia Build Maker
 
-**Abrir la página:** (https://edan1603.github.io/armador-builds/)
+**Open the website:** https://edan1603.github.io/armador-builds/
 
-Página para armar builds de Last Cloudia con lo que cada jugador tiene. En español y en inglés.
+A build-planning tool for **Last Cloudia** that helps players create optimized character builds using only the characters, Arks, equipment, and resources available in their own collection. Available in **English and Spanish**.
 
-- **Tu colección:** marcás personajes (con sus SC), arcas, equipo y crestas, con filtros por rol, elemento, rareza y tipo.
-- **Armar build:** elegís personaje, rol, elemento, enfoque (solo daño o daño y aguante), enemigo (raza, elemento, tipo de daño) y si tiene el Insight. Arma arca, equipo, cresta y habilidades SC hasta 130, con lo que hay que sacar para tus SC.
-  - Dice **por qué** eligió cada pieza y ofrece **sustitutos**; lo que cambiás queda fijado.
-  - Podés sacar o agregar habilidades a mano, **guardar** la build, **compararla** con otra, **compartirla con un link**, sacar una **imagen** y **reportar un error**.
-  - Muestra **qué conviene conseguir** para mejorarla.
-- **Equipo:** hasta 4 escuadrones de 4, sin buffs de grupo repetidos, con habilidades de grupo (Ensemble y otras) y aviso de variantes del mismo personaje.
-- **Respaldo:** código corto, link o QR para pasar la colección a otro dispositivo.
+## Features
 
-La colección se guarda en el navegador de cada uno.
+- **Your Collection:** Track your characters (including their SC limits), Arks, equipment, and Crests. Organize and filter everything by role, element, rarity, and type.
 
-## Créditos
-- Datos del juego: [Last Cloudia Goldmine](https://lastcloudia-goldmine.com).
-- Last Cloudia es un juego de AIDIS Inc. Esta página es de un fan, no es oficial.
-- Hecha por Edan.
+- **Build Maker:** Generate optimized builds by selecting a character, role, element, build focus (damage or damage and survivability), enemy characteristics (race, element, and damage type), and whether Insight is available.
+  - Automatically selects the most suitable Ark, equipment, Crests, and SC skills, up to the 130 SC limit.
+  - Identifies which SC skills must be removed when a character has a lower SC limit.
+  - Explains **why each item or skill was selected** and provides alternative options.
+  - Keeps manually selected replacements locked in place when updating the build.
+  - Add or remove skills manually, save builds, compare builds, share them through a link, export them as images, and report errors.
+  - Highlights **which items and resources you should obtain next** to improve your build.
 
-Para actualizar datos o correr las pruebas: ver [tools/LEEME.md](tools/LEEME.md).
+- **Squad Management:** Create up to 4 squads with 4 characters each. Prevents duplicate party-wide buffs, supports party-wide abilities such as Ensemble and other group effects, and warns about different versions of the same character being used together.
+
+- **Collection Backup:** Export and transfer your collection to another device using a short code, a shareable link, or a QR code.
+
+## Data Storage
+
+Your collection is stored locally in your browser. Your inventory remains under your control and is not automatically uploaded to a server.
+
+## Credits and Disclaimer
+
+- **Game data:** [Last Cloudia Goldmine](https://lastcloudia-goldmine.com).
+- **Last Cloudia** is a game developed by AIDIS Inc. This is an independent fan-made project and is not affiliated with, endorsed by, or officially associated with AIDIS Inc.
+- **Created and maintained by Edan.**
+
+For instructions on updating game data and running project tests, see [tools/LEEME.md](tools/LEEME.md).
