@@ -31,7 +31,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=13', tick)).concat([getJSON('data/keys.json?v=13', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=14', tick)).concat([getJSON('data/keys.json?v=14', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -398,12 +398,12 @@
     const link = location.href.split('#')[0] + '#b=' + code;
     const title = `[Build] ${r.unit.n} · ${r.mode}${o.el ? ' · ' + o.el : ''}`;
     const body = `<!-- lcb:${code} -->\n${buildText(r, o)}\n\n[Abrir en el armador / Open in the builder](${link})\n\n_Votá con 👍 si te funcionó y 👎 si no. / Vote 👍 if it worked, 👎 if not._`;
-    return 'https://github.com/Edan1603/armador-builds/issues/new?labels=build&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body.slice(0, 7000));
+    return 'https://github.com/Edan1603/-Last-Cloudia-Build-Maker/issues/new?labels=build&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body.slice(0, 7000));
   }
   function issueURL(r, o) {
     const title = `Build: ${r.unit.n} · ${r.mode}`;
     const body = `**Qué está mal / What's wrong:**\n\n\n---\n${buildText(r, o)}\n\nOpciones: ${JSON.stringify({ sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight })}\nDatos: ${DB.meta.exported}`;
-    return 'https://github.com/Edan1603/armador-builds/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body.slice(0, 6000));
+    return 'https://github.com/Edan1603/-Last-Cloudia-Build-Maker/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body.slice(0, 6000));
   }
 
   // ---------- comparar ----------
@@ -607,7 +607,7 @@
     r.rows.concat(r.fss.map(x => ({ n: 'FSS ' + x.n, sc: x.sc }))).forEach((x, k) => { const col = k < half ? 0 : 1, row = k < half ? k : k - half; g.fillText(`${x.n} · ${x.sc}`.slice(0, 48), pad + col * (W / 2 - 10), y + row * 24); });
     y += half * 24 + 10;
     if (r.limit < 130 && r.cut.remove.length) { g.fillStyle = '#ffc23d'; g.font = '15px system-ui, sans-serif'; wrap(g, t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left), pad, y + 10, W - pad * 2, 20); }
-    g.fillStyle = '#9fb3cf'; g.font = '13px system-ui, sans-serif'; g.fillText('edan1603.github.io/armador-builds', pad, H - 12);
+    g.fillStyle = '#9fb3cf'; g.font = '13px system-ui, sans-serif'; g.fillText('edan1603.github.io/-Last-Cloudia-Build-Maker', pad, H - 12);
     const url = cv.toDataURL('image/png');
     const m = document.createElement('div'); m.className = 'modal';
     m.innerHTML = `<div><p>${esc(t('imgHint'))}</p><img src="${url}" alt="${esc(r.unit.n)}"><div class="bar"><a class="sm" download="build-${esc(r.unit.n.replace(/\W+/g, '-'))}.png" href="${url}">PNG</a><button class="sm" id="shImg">${esc(t('shareImg'))}</button><button class="sm" id="clImg">${esc(t('close'))}</button></div></div>`;

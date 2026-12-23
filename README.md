@@ -1,6 +1,6 @@
 # Last Cloudia Build Maker
 
-**Visit the website:** [https://edan1603.github.io/armador-builds/](https://edan1603.github.io/armador-builds/)
+**Visit the website:** [https://edan1603.github.io/-Last-Cloudia-Build-Maker/](https://edan1603.github.io/-Last-Cloudia-Build-Maker/)
 
 Last Cloudia Build Maker is a build-planning tool designed to help players create optimized character builds using only the characters, Arks, equipment, and resources available in their own collection. The website is available in **English and Spanish** and provides tools to manage your inventory, optimize builds, organize squads, and plan future upgrades.
 

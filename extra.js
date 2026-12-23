@@ -86,7 +86,7 @@
   }
 
   // ---------- comunidad (GitHub Issues del repo) ----------
-  const API = 'https://api.github.com/repos/Edan1603/armador-builds/issues?state=open&per_page=100';
+  const API = 'https://api.github.com/repos/Edan1603/-Last-Cloudia-Build-Maker/issues?state=open&per_page=100';
   async function getIssues() {
     try { const c = JSON.parse(sessionStorage.getItem('lc-iss') || 'null'); if (c && Date.now() - c.t < 5 * 60e3) return c.d; } catch (e) {}
     const r = await fetch(API, { headers: { Accept: 'application/vnd.github+json' } }); if (!r.ok) throw new Error('gh');
@@ -99,7 +99,7 @@
     $('commUI').innerHTML = `<div class="card"><h3>${e(x('galH'))}</h3><p class="count">${e(x('galP'))}</p><input type="search" id="gF" placeholder="${e(x('galFilter'))}" style="width:100%;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;margin-bottom:10px"><div id="gal" class="gal"><p class="count">${e(x('galLoad'))}</p></div></div>
       <div class="card"><h3>${e(x('usedH'))}</h3><div id="used" class="cols"></div></div>
       <div class="card"><h3>${e(x('pollH'))}</h3><p class="count">${e(x('pollP'))}</p><div id="polls"></div></div>
-      <div class="card"><h3>${e(x('helpH'))}</h3><p>${e(x('helpP'))}</p><p><a href="https://github.com/Edan1603/armador-builds/issues" target="_blank" rel="noopener">GitHub Issues</a> · <a href="https://cafecito.app/panel-interfaz12" target="_blank" rel="noopener">Cafecito</a></p><p class="count" id="thanks"></p></div>`;
+      <div class="card"><h3>${e(x('helpH'))}</h3><p>${e(x('helpP'))}</p><p><a href="https://github.com/Edan1603/-Last-Cloudia-Build-Maker/issues" target="_blank" rel="noopener">GitHub Issues</a> · <a href="https://cafecito.app/panel-interfaz12" target="_blank" rel="noopener">Cafecito</a></p><p class="count" id="thanks"></p></div>`;
     let iss;
     try { iss = await getIssues(); } catch (er) { $('gal').innerHTML = `<p class="count">${e(x('galFail'))}</p>`; return; }
     const builds = [];
