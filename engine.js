@@ -656,6 +656,31 @@
   // puntaje de cualquier pieza para un personaje (para el buscador de otras armas/equipo)
   function rateItems(db, U, items, ctx) { return items.map(it => [scoreItem(U, it, { ...ctx, wtypes: it[2] === 'weapon' ? [it[3]] : ctx.wtypes, atype: it[2] === 'attire' ? it[3] : ctx.atype }), it]); }
   function rateArks(db, arks, ctx) { return arks.map(a => [tagScore(a[4], ctx) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0), a]); }
-  const api = { versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, availableModes, ES, ELES, makeDB, build, canEquip };
+  // ---------- inventario híbrido: completa con el catálogo solo lo que falta ----------
+  function augment(db, unitName, mode, own, opts) {
+    const U = db.units.find(u => u.n === unitName);
+    const out = { arks: new Set(own.arks), items: new Set(own.items), crests: new Set(own.crests) };
+    let lock = { ...(opts.lock || {}) };
+    for (const type of ['weapon', 'attire', 'accessory']) {
+      const all = db.items.filter(it => it[2] === type && canEquip(U, it));
+      const mine = all.filter(it => own.items.has(it[0]));
+      if (mine.length >= (type === 'accessory' ? 2 : 1)) continue;
+      all.forEach(it => out.items.add(it[0]));
+      if (type === 'accessory' && mine.length && !lock.acc) lock.acc = [mine[0][0]]; // el suyo se queda
+    }
+    if (!Object.keys(db.crests.stats).some(c => own.crests.has(c))) Object.keys(db.crests.stats).forEach(c => out.crests.add(c));
+    const catalog = () => db.arks.forEach(a => out.arks.add(a[0]));
+    if (!db.arks.some(a => own.arks.has(a[0]))) catalog();
+    else { // con arcas propias: si no llenan el SC, se conservan su arca y sus habilidades y se completa el resto
+      const r = build(db, unitName, mode, out, { ...opts, lock, wishlist: false });
+      if (r.total < Math.min(130, opts.sc || 130) - 4) {
+        catalog();
+        lock = { ...lock, ark: lock.ark || (r.ark && r.ark[0]), skills: [...(lock.skills || []), ...r.rows.map(x => x.n)] };
+      }
+    }
+    return { own: out, opts: { ...opts, lock } };
+  }
+
+  const api = { augment, versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, availableModes, ES, ELES, makeDB, build, canEquip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LCE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

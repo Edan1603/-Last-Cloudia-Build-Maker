@@ -31,7 +31,7 @@
     let got = 0; const tick = b => { got += b; $('prog').textContent = Math.round(got / 1024) + ' KB'; };
     try {
       const names = ['skills', 'arks', 'items', 'units', 'crests', 'meta'];
-      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=8', tick)).concat([getJSON('data/keys.json?v=8', tick)]));
+      const data = await Promise.all(names.map(n => getJSON('data/' + n + '.json?v=12', tick)).concat([getJSON('data/keys.json?v=12', tick)]));
       const d = {}; names.forEach((n, i) => d[n] = data[i]); KEYS = data[6];
       DB = LCE.makeDB(d); DB.crestNames = Object.keys(DB.crests.stats);
     } catch (e) { $('load').textContent = t('loadFail'); return; }
@@ -223,12 +223,30 @@
     $('unit').value = U.n; curUnit = U; if (!role || !modesFor(U).includes(role)) role = modesFor(U)[0] || U.modes[0]; showRoles();
     const o = optsNow();
     const key = U.n + '|' + role; if (key !== verKey) { ver = 0; verKey = key; }
-    const vs = LCE.versions(DB, U.n, role, own(), o); if (!vs[ver]) ver = 0;
+    const h = LCE.augment(DB, U.n, role, own(), o);
+    const vs = LCE.versions(DB, U.n, role, h.own, h.opts); if (!vs[ver]) ver = 0;
     const r = vs[ver]; o.ver = ver;
     last = { r, o, unit: U.n, mode: role };
     render(r, o);
     if (vs.length > 1) $('res').insertAdjacentHTML('afterbegin', `<div class="bar" style="margin-bottom:10px">${vs.map((v, k) => `<button class="sm ${k === ver ? 'on' : ''}" data-ver="${k}" style="${k === ver ? 'border:3px solid var(--gold)' : ''}">${k === ver ? '✓ ' : ''}Versión ${k + 1}<br><small>${esc(v.ark ? v.ark[0] : '-')}</small></button>`).join('')}</div>`);
+    ownPanel(r);
     renderCompare();
+  }
+  // qué piezas de la build tiene y cuáles son teóricas
+  function ownPanel(r) {
+    const P = [];
+    const add = (list, key, name) => { if (!P.some(p => p.list === list && p.key === key)) P.push({ list, key, name, has: S[list].includes(key) }); };
+    if (r.ark) add('a', r.ark[0], r.ark[0]);
+    [r.w1, r.w2, r.armor, ...r.accs].filter(Boolean).forEach(it => add('i', it[0], it[1]));
+    if (r.crest && !r.crest.none) add('c', r.crest.name, r.crest.name);
+    // arcas que hacen falta para habilidades que no enseña ninguna arca suya
+    r.rows.concat(r.fss).forEach(x => {
+      const teach = DB.arks.filter(a => a[3].some(i => DB.skills[i][0] === x.n));
+      if (teach.length && !teach.some(a => S.a.includes(a[0]))) add('a', teach[0][0], teach[0][0]);
+    });
+    const miss = P.filter(p => !p.has).length;
+    const kind = !miss ? 'kInv' : miss === P.length ? 'kTheory' : 'kHybrid';
+    $('res').insertAdjacentHTML('afterbegin', `<div class="card"><h3>${esc(t(kind))}</h3><details ${miss ? 'open' : ''}><summary>${esc(t('toGet'))}: ${miss}</summary>${P.sort((a, b) => a.has - b.has).map(p => `<p style="margin:8px 0"><b>${esc(p.name)}</b><br><button class="sm" data-has="1" data-list="${p.list}" data-key="${esc(p.key)}" ${p.has ? 'style="border:3px solid var(--gold)"' : ''}>${p.has ? '✓ ' : ''}${esc(t('haveIt'))}</button> <button class="sm" data-has="0" data-list="${p.list}" data-key="${esc(p.key)}" ${p.has ? '' : 'style="border:3px solid var(--gold)"'}>${p.has ? '' : '✓ '}${esc(t('dontHave'))}</button></p>`).join('')}</details></div>`);
   }
   function gearCell(it, slot, subs, why, extraOpts) {
     const locked = slot === 'acc0' || slot === 'acc1' ? lock.acc && lock.acc[+slot.slice(3)] : lock[slot];
@@ -326,6 +344,13 @@
     const b = e.target.closest('button');
     const tr = e.target.closest('tr[data-n]'); if (tr && !b) tr.classList.toggle('open');
     if (!b) return;
+    if (b.dataset.has) {
+      const list = b.dataset.list, key = list === 'i' ? DB.items.find(it => String(it[0]) === b.dataset.key)[0] : b.dataset.key;
+      const k = S[list].indexOf(key);
+      if (b.dataset.has === '1' && k < 0) S[list].push(key);
+      if (b.dataset.has === '0' && k >= 0) S[list].splice(k, 1);
+      save(); renderList(); remind(); go(); return;
+    }
     if (b.dataset.ver) { ver = +b.dataset.ver; go(); return; }
     if (b.dataset.ban) { const n = b.dataset.ban; lock.ban = [...new Set([...(lock.ban || []), n])]; lock.skills = (lock.skills || []).filter(x => x !== n); go(); return; }
     if (b.id === 'unlock') { lock = {}; go(); return; }
