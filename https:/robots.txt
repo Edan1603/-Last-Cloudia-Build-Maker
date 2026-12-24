@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://edan1603.github.io/-Last-Cloudia-Build-Maker/sitemap.xml
