@@ -33,7 +33,8 @@
     // "buff a un atributo al azar" (ej. Game Master): en promedio toca 1 de 7 atributos
     const rnd = (desc, tags) => /random attribute/i.test(desc || '') ? tags.map(t => t[1].some(c => c.startsWith('e:')) ? [t[0], t[1], t[2] / 7, t[3] / 7] : t) : tags;
     db.arks = d.arks.map(a => { const t = rnd(a[2], a[4]); return t === a[4] ? a : [a[0], a[1], a[2], a[3], t]; });
-    db.items = d.items.map(it => { const t = rnd(it[10], it[11]); return t === it[11] ? it : it.slice(0, 11).concat([t], it.slice(12)); });
+    // efectos buenos y malos al azar (ej. Dealer Suit): no están garantizados, no suman al puntaje
+    db.items = d.items.map(it => { const t = /happen at random/i.test(it[10] || '') ? [] : rnd(it[10], it[11]); return t === it[11] ? it : it.slice(0, 11).concat([t], it.slice(12)); });
     db.itemBy = new Map(db.items.map(it => [it[0], it]));
     return db;
   }
@@ -202,7 +203,7 @@
     const ownArks = allArks.filter(a => !exA.has(a[0]));
     const rank = (arr, ctxf) => arr.map(it => [scoreItem(U, it, ctxf(it)), it]).sort((a, b) => b[0] - a[0]);
     const arkScore = (a, c) => tagScore(a[4], c) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0);
-    const dualOk = U.dw && !U.one && !['TANK', 'HEAL', 'SUPPORT', 'MAG', 'BREAK'].includes(mode);
+    const dualOk = U.dw && !U.one && !['TANK', 'HEAL', 'SUPPORT', 'BREAK'].includes(mode);
     // arma un juego completo con un tipo de arma / armadura pedido (para probar arcas que piden equipo)
     function gearSet(wantW, wantA) {
       const ws = wantW ? weapons.filter(it => it[3] === wantW) : weapons;
