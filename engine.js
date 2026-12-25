@@ -11,7 +11,7 @@
   const ELES = { Fire: 'fuego', Ice: 'hielo', Earth: 'tierra', Thunder: 'rayo', Light: 'luz', Dark: 'oscuridad', None: 'sin atributo' };
 
   // Devuelve solo roles respaldados por los ataques reales del personaje.
-  // HYB requiere escalado STR + INT; MAG requiere escalado INT sin STR.
+  // HYB requiere escalado STR + INT; MAG: personajes con magia de ataque según los datos.
   function availableModes(U) {
     if (!U) return [];
     const scales = Object.values(U.atk || {}).map(a => String(Array.isArray(a) ? a[3] : '').toUpperCase());
@@ -19,7 +19,7 @@
     const hasINT = scales.some(x => /\bINT\b/.test(x));
     return (U.modes || []).filter(m => {
       if (m === 'HYB') return hasSTR && hasINT;
-      if (m === 'MAG') return hasINT && !hasSTR;
+      if (m === 'MAG') return true; // los datos ya marcan Mage solo a quien tiene magia de ataque
       return ALL_MODES.includes(m);
     });
   }
