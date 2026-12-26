@@ -1,7 +1,8 @@
 /* Pestañas Jefes, Comunidad y Herramientas, perfil, tutorial y novedades. Usa window.APP (app.js). */
 (function () {
-  const VERSION = 9;
+  const VERSION = 10;
   const CHANGES = [
+    [10,'2026-12-26',{es:'Equipos por sinergias y escenario. Se comparan combinaciones e intercambios entre escuadrones según objetivos, raza, duración, oleadas, roles y pasivas. Insight por personaje, destinatarios estimados y catálogo consultable. Eris distingue el bono mágico aleatorio del escudo por INT.',en:'Scenario-based team search, party effects, squad swaps, optional Insight and a searchable passive catalog. Separate Eris shield and random magic bonus.',pt:'Busca de equipes por cenário e sinergia, trocas entre grupos, Insight opcional e catálogo de passivas. Escudo e bônus mágico de Eris separados.'}],
     [9,'2026-12-26',{es:'Equipos manuales o automáticos con tu colección, objetivo de combate, oleadas, ajustes de jefe y arcas únicas. Revisión de condiciones de habilidades, SC y roles de Labyreth y Lelouch. Análisis plegable.',en:'Automatic teams, unique arks, encounter settings, skill conditions, roles and collapsible analysis.',pt:'Equipes automáticas, arcas únicas, ajustes de combate, condições de habilidades, funções e análise recolhível.'}],
     [8, '2026-12-26', {
       es: 'Arcas, crestas y habilidades por rol. El buscador de arcas y la build automática usan la misma puntuación. Las crestas se comparan por estadísticas fijas y hasta tres rasgos posibles según elemento, armas, debilidad y límite de daño. Las habilidades se priorizan según el objetivo del combate dentro de tus SC y FSS.',
