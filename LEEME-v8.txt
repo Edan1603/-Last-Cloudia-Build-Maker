@@ -1,0 +1,4 @@
+Last Cloudia Build Maker · v8
+Respaldá y reemplazá index.html, engine.js, app.js y extra.js en la raíz del sitio. Conservá data/ e i18n.js. Después de publicar, recargá con Ctrl + F5 y abrí Info > Novedades.
+Los archivos de tools/ y el catálogo son opcionales. Para probar la actualización usá node tools/test-roles.js desde la raíz.
+El buscador y la selección automática de arcas usan los mismos pesos por rol y equipo. Las crestas combinan estadísticas fijas y hasta tres rasgos recomendados de su lista posible. Verificá las tiradas de tu cuenta. Las habilidades se comparan dentro del conjunto de candidatas compatibles con el personaje, sus arcas y equipo. Las prioridades usan SC y espacios FSS. El índice de potencia cambió y conviene regenerar las builds para compararlas dentro de la misma versión. Las puntuaciones son estimaciones y no predicen el DPS exacto.

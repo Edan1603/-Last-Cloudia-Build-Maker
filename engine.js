@@ -3885,6 +3885,64 @@
     if (it[9] && !U.grp.includes(it[9])) return false;
     return true;
   }
+  function arkValue(a,c){
+    const m=c.mode, magic=m==='MAG',phys=['PHYS','HYB','BREAK'].includes(m);
+    const tags=a[4].map(([k,cs,p,f])=>{
+      let w=1;
+      const kinds=cs.filter(v=>ATK_TYPES.includes(v));
+      if(kinds.length&&!typeFactor(cs,m)&&['crit','cdmg','brk','cast','sct','idef'].includes(k))w=0;
+      if(k==='dmg'||k==='cap'){
+        if(phys&&kinds.length&&kinds.every(v=>v==='sp'))w*=.12;
+        if(m==='ULTI'&&kinds.includes('sp'))w*=1.35;
+        if(magic&&kinds.includes('mg'))w*=1.25;
+        if(m==='BREAK')w*=.55;
+        if(c.offensive&&!kinds.length)w*=1.2;
+      }
+      if(k==='brk'&&c.breaker)w*=1.25;
+      if(k==='cdmg')w*=1-(c.capped||0);
+      if(k==='sct'&&phys)w*=c.long?1.45:1;
+      if(k==='tk'&&c.offensive)w*=.3;
+      if(k==='cast'&&c.nonstack&&magic)w*=c.long?.45:.15;
+      if(k==='mp'&&c.long&&!c.external)w*=1.6;
+      if(k==='str'&&m==='ULTI'&&c.dmg==='mag')w=0;
+      if(k==='int'&&m==='ULTI'&&c.dmg==='mag')k='str';
+      return [k,cs,p*w,f*w];
+    });
+    let score=tagScore(tags,{...c,castBase:c.arkCast??c.castBase})+(c.arkBonus?.(a,c)||0);
+    const desc=a[2]||'';
+    if(!c.solo&&m==='SUPPORT'){
+      if(/all allies|party members/i.test(desc))score+=16;
+      if(/duration of (?:stat )?(?:buff|debuff)|(?:buff|debuff) duration/i.test(desc))score+=c.long?24:10;
+    }
+    if(m==='HEAL'&&/healing magic|HP recovery from unit/i.test(desc))score+=12;
+    if(c.long&&!c.external&&['HEAL','MAG','SUPPORT'].includes(m)&&/gradually recover MP|continuous MP regeneration/i.test(desc))score+=16;
+    if(c.farm&&/item drop|chance to get an item/i.test(desc))score+=18;
+    return score;
+  }
+  function roleMerit(skill,c,weight){
+    if(weight<=0||weight>=10000)return weight;
+    const [n,cost,kind,groups,scope,el,cond,,desc='']=skill;
+    const m=c.mode, text=(n+' '+desc).replaceAll('％','%');
+    const pct=Math.min(60,Number(/\+(\d+(?:\.\d+)?)%/.exec(text)?.[1]||0));
+    let v=weight;
+    if(m==='MAG'&&/physical attack|skill [123] |special damage/i.test(text)&&!/magic|INT|MP|damage taken/i.test(text))return 0;
+    if(m==='MAG'&&c.spellOnly&&/SCT|Skill Charge|Stock Skill/i.test(text)&&!/(MP|magic damage)/i.test(text))return 0;
+    if(m==='MAG'&&/magic(?:al)? (?:attack )?(?:power|damage)|attack magic damage|No-Attribute Attack Raise/i.test(text))v+=Math.min(24,pct)*(1-c.capped);
+    if(m==='ULTI'&&/special (?:damage|power)|special boost|special gauge/i.test(text))v+=18;
+    if(['PHYS','HYB'].includes(m)&&/physical attack|skill damage|SCT recovery/i.test(text))v+=9;
+    if(m==='BREAK'&&/break (?:power|value)|Break \+|^Breaker/i.test(text))v+=20;
+    if(m==='HEAL'&&/healing magic|HP recovery|resurrect|revive/i.test(text))v+=15+pct*.4;
+    if(m==='SUPPORT'&&!c.solo&&(/all allies|debuff|all enemies/i.test(text)||kind==='M'&&scope>=2))v+=18;
+    if(m==='TANK'&&/guard|damage taken -|attention drawn \+|^Defense Up|^HP Up/i.test(text))v+=15;
+    if(c.long&&!c.external&&['HEAL','SUPPORT','MAG'].includes(m)&&/^(MP Up|Arcane Up)|restore MP/i.test(text))v+=7;
+    if(c.long&&/^Fast /.test(n))v*=.55;
+    if(c.speed&&/^Auto /.test(n))v*=.8;
+    if(el&&c.els.includes(el)&&c.els.length===1&&!/shield|resist/i.test(n))v*=1.15;
+    if(c.procCrit&&/^(Critical Up|Auto Critical|Ardor|Extra Attack Boost)/.test(n))v*=1.25;
+    if(c.capped&&/damage cap|breakthrough/i.test(text))v+=20*c.capped;
+    if(c.capped&&/^(Attack Up|Magic Up|Aim: Vitals)/.test(n))v*=1-.65*c.capped;
+    return v;
+  }
   function scoreItem(U, it, ctx) {
     if (it[1]==='Forbidden Coin' && (!ctx.broken || ctx.breaker)) return -100000;
     const m=ctx.mode, attack=ctx.offensive, cap=ctx.capped||0;
@@ -4024,6 +4082,7 @@
       if(keyP==='Yuda'&&a[0]==='Vell=de=Org')bonus=seconds>90?55:25;
       if(keyP==='Yuda'&&p==='earth')bonus+=45;
       if(profile&&p==='ice'&&['STele','SLoug','AMegius','Mem'].includes(keyP))bonus+=20*(1-num('iceRes')/100);
+      if(p==='ice'||p==='crit')bonus+=Math.min(c.equipCrit||0,100-num('critBase'));
       return bonus+proc*(32+60*capped)+(extend?32:0);
     };
     // lo fijado solo vale si lo tiene marcado y lo puede usar (exclusivos solo su dueño)
@@ -4040,7 +4099,7 @@
     // excluir un arca solo la saca del espacio de arca: sus habilidades se siguen pudiendo usar
     const ownArks = allArks.filter(a => !exA.has(a[0]));
     const rank = (arr, ctxf) => arr.map(it => [scoreItem(U, it, ctxf(it)), it]).filter(x=>x[0]>-99999).sort((a, b) => b[0] - a[0]);
-    const arkScore = (a, c) => synergy(a,c) + tagScore(a[4], c) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0);
+    base.arkBonus=synergy; const arkScore=arkValue;
     const dualOk = !!learnDual||U.dw&&(!U.one||keyP==='SArkh')&&(!['TANK','HEAL','SUPPORT','BREAK'].includes(mode)||keyP==='SArkh'||battery);
     // arma un juego completo con un tipo de arma / armadura pedido (para probar arcas que piden equipo)
     function gearSet(wantW, wantA, forceDual=false) {
@@ -4078,6 +4137,9 @@
         (['SShida','SArkh','Benimaru','STele'].includes(keyP)&&c.weaponEls.includes(profile[1])?85:0)+
         (keyP==='AMegius'&&c.wtypes.length===1&&c.wtypes[0]==='sword'&&base.broken?60:0)+
         (keyP==='Hinata'&&base.weak&&c.weaponEls.includes('Light')?50:0);
+      const equippedTags=[w1,w2,armor,...accs].filter(Boolean).flatMap(it=>it[11]).filter(t=>condFactor(t[1],c));
+      c.equipCrit=equippedTags.reduce((v,[k,cs,p])=>v+(k==='crit'?condFactor(cs,c)*p:0),0);
+      c.arkCast=Math.min(80,c.castBase+equippedTags.reduce((v,[k,cs,p])=>v+(k==='cast'&&typeFactor(cs,mode)?Math.max(0,-p):0),0));
       c.gearNames.push(...accs.map(i=>i[1]));
       const total = profilePair+[w1, w2, armor, ...accs].filter(Boolean).reduce((t, it) => t + scoreItem(U, it, c), 0);
       return { w1, w2, armor, accs, ctx: c, els: els2, total };
@@ -4097,9 +4159,7 @@
     for(const shape of shapes){
       const [w,b]=shape.split('|'), g=shape==='|'?G:gearSet(w,b==='dual'?'':b,b==='dual');
       for(const a of eligible.length?eligible:[null]){
-        const pro=pursuit(a,g.ctx);
-        const rate=[g.w1,g.w2,g.armor,...g.accs].filter(Boolean).flatMap(it=>it[11]).reduce((v,[k,cs,p])=>v+(k==='crit'?condFactor(cs,g.ctx)*p:0),0);
-        const score=g.total+(a?arkScore(a,g.ctx):0)+(['ice','crit'].includes(pro)?Math.min(rate,100-num('critBase')):0);
+        const score=g.total+(a?arkScore(a,g.ctx):0);
         if(score>best){best=score;G=g;ark=a;}
       }
     }
@@ -4241,6 +4301,7 @@
     const r = opts.race;
     const proc=pursuit(ark,ctx), procCrit=proc==='crit'||proc==='ice';
     const sumTag=k=>gearTags.reduce((v,t)=>v+(t[0]===k&&!t[1].includes('x')&&(!t[1].some(x=>ATK_TYPES.includes(x))||typeFactor(t[1],mode))?t[2]:0),0);
+    ctx.procCrit=procCrit;
     const cast0=Math.min(80,base.castBase+Math.max(0,-sumTag('cast')));
     const types=r?[r,...Object.keys(RACE_GROUP).filter(g=>RACE_GROUP[g].includes(r))]:[];
     const targetNames=types.flatMap(x=>mode==='MAG'?[x+' Geyser']:[x+' Slayer',x+' Buster']);
@@ -4393,8 +4454,9 @@
       if(mode==='SUPPORT'&&/all allies/i.test(d))w+=ctx.long?16:8;
       return w;
     }
-    const candidates=[...pool].map(i=>[i,merit(i)]).filter(x=>x[1]>0)
+    const candidates=[...pool].map(i=>[i,roleMerit(db.skills[i],ctx,merit(i))]).filter(x=>x[1]>0)
       .sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+    const utilityById=new Map(candidates);
     const stride=limit+1, size=stride*(1<<slots.length);
     // Las exclusiones de buffs se vuelven a comprobar al aplicar cada solución.
     // Si dos elecciones chocan se elimina la incompatible y se vuelve a resolver.
@@ -4525,11 +4587,11 @@
       return build(db,unitName,mode,own,{...opts,_chosen:chosen.map(i=>db.skills[i][0]),_stats:fin6});
     }
     ctx.inferred=refined;
-    const skillPow = chosen.reduce((t, i) => t + (isOff(db.skills[i], mode) || ['HEAL', 'SUPPORT', 'TANK'].includes(mode) ? val(db.skills[i]) * db.skills[i][1] : 0), 0);
+    const skillPow=chosen.reduce((v,i)=>v+Math.min(80,utilityById.get(i)||0),0)/3;
     const mainK = { MAG: 4, HEAL: 5, SUPPORT: 5, TANK: 3, HYB: 4 }[mode] || 2;
     const trPow = (U.tr || []).reduce((t, tr) => t + [...String(tr[1]).matchAll(/(?:damage|STR|INT|MND|healing)[^.+]{0,20}\+(\d+)%/gi)].reduce((a, m) => a + Math.min(+m[1], 300), 0), 0);
     const autoGear=G.total+[w1,w2,armorIt,...accs].filter(Boolean).reduce((v,it)=>v+scoreItem(U,it,ctx)-scoreItem(U,it,{...ctx,inferred:base.inferred}),0);
-    const power = Math.round((autoGear + (ark ? arkScore(ark, ctx) : 0)) * 2 + skillPow * 3 + fin6[mainK] / 20 + trPow * 1.5);
+    const power = Math.round((autoGear + (crest.sc||0)*.35 + (ark ? arkScore(ark, ctx) : 0)) * 2 + skillPow * 3 + fin6[mainK] / 20 + trPow * 1.5);
     // ---------- cómo jugarla ----------
     const A = U.atk || {}, play = [];
     const skl = ['skill1', 'skill2', 'skill3'].filter(k => A[k]).map(k => A[k]);
@@ -4644,46 +4706,63 @@
   const WB = { sword: 'Sword', axe: 'Axe', spear: 'Spear', hammer: 'Hammer', bow: 'Bow', machine: 'Machine', claw: 'Claw', staff: 'Staff' };
   function pickCrest(db, U, mode, dmg, els, ctx, own) {
     const pool = c => new Set(db.crests.common.concat(db.crests.own[c] || []));
-    const wb = WB[ctx.wtypes[0]];
-    const want = c => {
-      const p = pool(c); const el = els.find(e => p.has(e + ' Damage'));
-      const elD = el ? el + ' Damage' : null;
-      switch (mode) {
-        case 'ULTI': return ['Special Damage', 'Special Breakthrough', elD || (dmg === 'phys' ? 'STR Up' : 'INT Up')];
-        case 'PHYS': return [elD || 'Physical Weak Point Boost', wb ? wb + ' Boost' : 'Critical Damage', 'STR Up'];
-        case 'HYB': return ['Physical Weak Point Boost', elD || 'Magic Weak Point Boost', 'INT Up'];
-        case 'BREAK': return ['Breaker', 'Break LB', elD || 'STR Up'];
-        case 'MAG': return [elD,ctx.weak?'Magic Weak Point Boost':null,...(ctx.wtypes.includes('staff')?['Staff Boost','Staff Boost LB']:[]),'INT Up'];
-        case 'HEAL': return ['Boost Healing', 'Healing LB', 'Boost Healing Magic Casting Speed'];
-        case 'SUPPORT': return ['Boost Healing', 'Healing LB', 'Cut Magic Damage Taken'];
-        case 'TANK': return ctx.atype === 'armor' ? ['Armor Cut Physical Damage Taken', 'Cut Special Damage Taken', 'HP Up'] : ['Cut Special Damage Taken', 'HP Up', 'DEF Up'];
+    const order=CREST_ORDER[mode]||CREST_ORDER[dmg]||CREST_ORDER.phys;
+    const wanted=new Map(),add=(n,v)=>{if(n&&v>0)wanted.set(n,Math.max(wanted.get(n)||0,v));};
+    const offensive=['MAG','PHYS','HYB','ULTI','BREAK'].includes(mode),cap=ctx.capped||0;
+    const phys=['PHYS','HYB','BREAK'].includes(mode),magic=mode==='MAG';
+    if(offensive){
+      for(const el of els){
+        const key=el==='None'?'No-Attribute':el;
+        add(key+' Damage',(1-cap*.8)*(els.length===1?22:10));
+        add(key+' LB',6+20*cap);
       }
-      return ['STR Up', 'HP Up', 'DEF Up'];
-    };
-    const order = CREST_ORDER[mode] || CREST_ORDER[dmg] || CREST_ORDER.phys;
-    const owned = new Set([...own.crests]);
-    // solo crestas marcadas: primero las recomendadas para el rol, después cualquier otra que tenga
-    const list = order.concat(Object.keys(db.crests.stats).filter(c => !order.includes(c))).filter(c => owned.has(c));
-    if (!list.length) return { name: '—', traits: [], stats: '', owned: false, none: true };
-    let best = null;
-    list.forEach((c, k) => {
-      const w = want(c).filter(Boolean); const p = pool(c);
-      if(ctx.profile?.[0]==='Leena')w.unshift('MP Up');
-      if(mode==='MAG'&&ctx.castBase<80&&ctx.profile?.[0]==='Yuda')w.unshift('Boost Attack Magic Casting Speed');
-      if(ctx.breaker)w.unshift('Breaker','Break LB');
-      if(ctx.capped&&wb)w.unshift(wb+' Boost LB');
-      if(ctx.wtypes.length===2&&WB[ctx.wtypes[1]])w.push(WB[ctx.wtypes[1]]+' Boost');
-      if(ctx.castBase>=80)for(let j=w.length-1;j>=0;j--)if(/Casting Speed/.test(w[j]))w.splice(j,1);
-      const ok=[...new Set(w)].filter(t=>p.has(t)&&(!/Weak Point/.test(t)||ctx.weak)).slice(0,3);
-      const sc = ok.length * 10 - k*.2+(ctx.profile?.[0]==='Leena'&&/MP 50/.test(db.crests.stats[c])?50:0);
-      if (!best || sc > best.sc) best = { sc, name: c, traits: ok, stats: db.crests.stats[c], owned: true };
-    });
-    return best;
+      if(ctx.battle?.race){add(ctx.battle.race+' Damage',18*(1-.8*cap));add(ctx.battle.race+' Damage LB',6+18*cap);}
+      if(ctx.weak&&(phys||magic)){
+        const t=magic?'Magic':'Physical';
+        add(t+' Weak Point Boost',19*(1-cap*.8));add(t+' Weakpoint LB',6+18*cap);
+      }
+      if(ctx.canCrit){add('Critical Damage',10*(1-cap));add('Critical LB',5+12*cap);}
+      if(mode==='ULTI'){add('Special Damage',24*(1-cap*.75));add('Special Breakthrough',14+20*cap);}
+      for(const t of ctx.wtypes){
+        const w=WB[t];if(!w||magic&&t!=='staff')continue;
+        add(w+' Boost',15*(1-cap*.7));add(w+' Boost LB',7+14*cap);
+      }
+      if(phys&&ctx.speed)for(const i of [1,2,3])add('Skill Charge '+i,ctx.profile?.[4]?.test('Skill '+i+' Boost')?18:7);
+      if(ctx.breaker){add('Breaker',34);add('Break LB',28);}
+      add(magic||mode==='ULTI'&&dmg==='mag'?'INT Up':'STR Up',11*(1-cap*.7));
+      if(mode==='HYB')add('INT Up',11);
+    }
+    if(magic&&ctx.castBase<80&&(!ctx.nonstack||ctx.long))add('Boost Attack Magic Casting Speed',17);
+    if(mode==='HEAL'||mode==='SUPPORT'){
+      add('Boost Healing',mode==='HEAL'?25:14);add('Healing LB',mode==='HEAL'?21:10);
+      if(ctx.castBase<80)add('Boost Healing Magic Casting Speed',16);
+      add('MND Up',14);
+    }
+    const batt=ctx.profile?.[0]==='Leena';
+    if(magic||mode==='HEAL'||mode==='SUPPORT')add('MP Up',batt?35:ctx.long&&!ctx.external?18:5);
+    if(!ctx.offensive||mode==='TANK'){
+      const v=mode==='TANK'?21:ctx.solo?14:9;
+      const a=ctx.atype?ctx.atype[0].toUpperCase()+ctx.atype.slice(1):'Unclad';
+      add(a+' Cut Damage Taken',v+3);
+      for(const t of ['Physical','Magic']){add(a+' Cut '+t+' Damage Taken',v);add('Cut '+t+' Damage Taken',v);}
+      add('HP Up',v*.8);add('DEF Up',v*.7);add('Cut Special Damage Taken',v*.8);
+      if(ctx.battle?.race)add(ctx.battle.race+' Shield',v+2);
+    }
+    let best=null;
+    for(const name of Object.keys(db.crests.stats)){
+      if(!own.crests.has(name))continue;
+      const allowed=pool(name);
+      const choices=[...wanted].filter(([t])=>allowed.has(t)).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      const stats=db.crests.stats[name],flat=['HP','MP','STR','DEF','INT','MND'].map(k=>Number((new RegExp('\\b'+k+' ([0-9.]+)').exec(stats)?.[1]||'0').replaceAll('.','')));
+      const fixed=itemStats({6:flat},mode==='ULTI'&&dmg==='mag'?'MAG':mode)*.45+flat[1]*(batt?.9:(magic||mode==='HEAL'||mode==='SUPPORT')&&ctx.long&&!ctx.external?.22:0);
+      const sc=fixed+choices.reduce((s,t)=>s+t[1],0)+(order.includes(name)?.01*(order.length-order.indexOf(name)):0);
+      if(!best||sc>best.sc)best={name,sc,traits:choices.map(t=>t[0]),stats,owned:true};
+    }
+    return best||{name:'—',traits:[],stats:'',owned:false,none:true};
   }
-
   // puntaje de cualquier pieza para un personaje (para el buscador de otras armas/equipo)
   function rateItems(db, U, items, ctx) { return items.map(it => [scoreItem(U, it, { ...ctx, wtypes: it[2] === 'weapon' ? [it[3]] : ctx.wtypes, atype: it[2] === 'attire' ? it[3] : ctx.atype }), it]); }
-  function rateArks(db, arks, ctx) { return arks.map(a => [tagScore(a[4], ctx) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0), a]); }
+  function rateArks(db, arks, ctx) { return arks.map(a=>[arkValue(a,ctx),a]); }
   // ---------- inventario híbrido: completa con el catálogo solo lo que falta ----------
   function augment(db, unitName, mode, own, opts) {
     const U = db.units.find(u => u.n === unitName);
@@ -4703,6 +4782,6 @@
     return { own: out, opts: { ...opts, lock } };
   }
 
-  const api = { AUTO_KEYS,inferPvE,FLAG_KEYS,battleState,activation,condFactor, augment, versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, availableModes, ES, ELES, makeDB, build, canEquip };
+  const api = { roleMerit,pickCrest,AUTO_KEYS,inferPvE,FLAG_KEYS,battleState,activation,condFactor, augment, versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, availableModes, ES, ELES, makeDB, build, canEquip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LCE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

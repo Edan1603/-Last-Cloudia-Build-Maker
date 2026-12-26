@@ -1,7 +1,12 @@
 /* Pestañas Jefes, Comunidad y Herramientas, perfil, tutorial y novedades. Usa window.APP (app.js). */
 (function () {
-  const VERSION = 7;
+  const VERSION = 8;
   const CHANGES = [
+    [8, '2026-12-26', {
+      es: 'Arcas, crestas y habilidades por rol. El buscador de arcas y la build automática usan la misma puntuación. Las crestas se comparan por estadísticas fijas y hasta tres rasgos posibles según elemento, armas, debilidad y límite de daño. Las habilidades se priorizan según el objetivo del combate dentro de tus SC y FSS.',
+      en: 'Arks, crests and skills by role. Ark search and automatic builds share a scoring system. Crest rankings use fixed stats and up to three possible traits based on element, weapons, weakness and damage cap. Skill priorities follow the battle goal within SC and FSS limits.',
+      pt: 'Arcas, cristas e habilidades por função. A busca de arcas e a build automática usam a mesma pontuação. As cristas são comparadas por atributos fixos e até três características possíveis conforme elemento, armas, fraqueza e limite de dano. As habilidades respeitam o objetivo da batalha e os limites de SC e FSS.'
+    }],
     [7, '2026-12-26', {
       es: 'Equipo por rol y escenario. El generador compara armas, accesorios y prendas según el tipo de daño, la velocidad de lanzamiento, el consumo de MP y la supervivencia. En builds de daño mágico puro, el SCT deja de penalizar accesorios. Los buffs aleatorios se ponderan por separado. También se incorporaron los perfiles PvE, nueve escenarios y el análisis automático de condiciones con ajustes opcionales.',
       en: 'Gear scoring now considers role, damage type, casting speed, MP costs and survival. Pure spell damage builds ignore SCT penalties. Random buffs receive separate weights. This release also includes PvE profiles, nine scenarios and automatic condition checks with optional overrides.',
