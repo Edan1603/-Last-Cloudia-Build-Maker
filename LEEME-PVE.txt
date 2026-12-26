@@ -1,0 +1,15 @@
+Last Cloudia Build Maker · PvE
+Base GitHub main 888eda7f5089a242fedfc6c0b707611a0803f286
+https://edan1603.github.io/-Last-Cloudia-Build-Maker/
+
+1. Guardá una copia del proyecto antes de reemplazar archivos. Si cambiaste alguno desde la revisión indicada, compará primero.
+2. Copiá index.html, engine.js, app.js e i18n.js a la raíz del proyecto existente. Conservá extra.js, data/ y los demás archivos originales. tools/test-pve.js es opcional.
+3. Probá con un servidor local (python -m http.server 8000 en la raíz y http://localhost:8000). Abrir el HTML con doble clic puede bloquear la lectura de datos.
+4. Para probar tus datos en localhost, importá el TXT LC2 en la colección de ese origen. No subas el TXT a GitHub. La copia de tu inventario no se distribuye con el sitio.
+5. Prueba opcional con Node desde la raíz
+node tools/test-pve.js "C:\ruta\lastcloudia-coleccion-2026-12-25.txt"
+
+El selector de escenarios se aplica al armador individual. Para Lenius elegí Mage, sin atributo y magia no acumulable para Stargazer. Auto presupone magia no acumulable solo para Lenius neutro. La comprobación de debilidad elemental se omite en magia neutra. Solo marcá Break/Faint si querés evaluar esa ventana. No se aplica en Especialista en Break.
+Para una estimación inicial ingresá el coste base de MP sin Magic Aura. Se usa el MP aproximado de la ficha y se redondea hacia arriba el coste modificado. No incluye regeneración, redondeos internos del juego u otros descuentos. La recuperación manual con Goddess Kiss es probabilística.
+La selección usa programación dinámica con SC y espacios FSS y vuelve a resolver conflictos de buffs. Los pesos son heurísticos. La selección de equipo compara configuraciones candidatas, no todas las permutaciones. Los escenarios cambian prioridades, no simulan tiempos reales, transiciones de piso, IA ni daño garantizado. No todos los efectos de texto del catálogo tienen etiquetas completas.
+No se modifican sitemap, robots, canonical, datos, formato de colección o URL. Publicar es una decisión aparte.

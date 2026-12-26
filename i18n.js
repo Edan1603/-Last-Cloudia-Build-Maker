@@ -2,7 +2,7 @@
 (function (root) {
   const ES = {
     title: 'Armador de builds', sub: 'Last Cloudia · Marcá lo que tenés y la página arma la build con eso: arca, equipo, cresta y habilidades SC hasta 130.',
-    tabColl: '1 · Tu colección', tabBuild: '2 · Armar build', tabTeam: '3 · Equipo', tabSaved: 'Mis builds', tabBackup: 'Respaldo', tabInfo: 'Cómo funciona',
+    tabColl: '1 · Tu colección', tabBuild: '2 · Generar build optimizada', tabTeam: '3 · Equipo', tabSaved: 'Mis builds', tabBackup: 'Respaldo', tabInfo: 'Cómo funciona',
     loading: 'Cargando los datos del juego…', loadFail: 'No se pudieron cargar los datos. Recargá la página.',
     yourColl: 'Tu colección', units: 'Personajes', arks: 'Arcas', gear: 'Equipo', crests: 'Crestas',
     search: 'Buscar por nombre…', onlyMine: 'Solo lo que tengo', markAll: 'Marcar todos los filtrados', unmarkAll: 'Desmarcar todos los filtrados',
@@ -35,7 +35,7 @@
     shared: 'Buffs de grupo que ya da alguien', groupSk: 'Habilidades de grupo', open: 'Abrir', del: 'Borrar', noSaved: 'Todavía no guardaste builds. Armá una y tocá "Guardar build".',
     backupH: 'Respaldo y pasar a otro dispositivo',
     backupP: 'Tu colección se guarda solo en este navegador. Para no perderla o pasarla al celular o a otra PC, usá el código, el link o el QR.',
-    copyCode: 'Copiar código', copyLink: 'Copiar link para otro dispositivo', hideQR: 'Ocultar QR', kInv: "Build de inventario (todo es tuyo)", kHybrid: "Build híbrida (parte tuya, parte teórica)", kTheory: "Build teórica (todavía no tenés estas piezas)", toGet: "Te falta conseguir", haveIt: "La tengo", dontHave: "No la tengo", best: 'Versión óptima', showQR: 'Mostrar QR', pasteCode: 'Pegá acá tu código de respaldo…',
+    copyCode: 'Copiar código', copyLink: 'Copiar link para otro dispositivo', hideQR: 'Ocultar QR', kInv: "Build de inventario (todo es tuyo)", kHybrid: "Build híbrida (parte tuya, parte teórica)", kTheory: "Build teórica (todavía no tenés estas piezas)", toGet: "Te falta conseguir", haveIt: "La tengo", dontHave: "No la tengo", best: 'Catálogo completo', showQR: 'Mostrar QR', pasteCode: 'Pegá acá tu código de respaldo…',
     loadCode: 'Cargar código', orFile: 'o un archivo', codeOk: 'Colección cargada.', codeBad: 'Ese código no es válido.', codeCopied: 'Código copiado.',
     linkCopied: 'Link copiado: abrilo en el otro dispositivo.', importAsk: '¿Cargar la colección que viene en este link? Reemplaza la que tenés en este navegador.',
     remind: 'Hace más de una semana que no hacés respaldo de tu colección.', remindGo: 'Hacerlo ahora',
@@ -69,7 +69,7 @@
     weapons: 'Weapons', attire: 'Armor, clothes and robes', accessories: 'Accessories',
     buildH: 'Make a build', unit: 'Unit', unitPh: 'Type part of the name, e.g. lenius', scFor: 'Your SC for this unit',
     element: 'Element', allMine: 'All of theirs', only: 'Only', focus: 'Focus', fDmg: 'Damage Only', fTank: 'Damage and survival',
-    go: 'Make build', insight: 'Insight unlocked', rolesHint: 'Roles with ★ suit the unit best.',
+    go: 'Generate Optimized Build', insight: 'Insight unlocked', rolesHint: 'Roles with ★ suit the unit best.',
     enemy: 'Against which enemy (optional)', hitsWith: 'It hits with', dunno: "Don't know", phys: 'Physical damage', magic: 'Magic', both: 'Both',
     enemyEl: 'Element of its attacks', enemyRace: 'Enemy type',
     enemyHint: 'The type adds its killer (Geyser for mages, Buster or Slayer for physical). Damage type and element add shields, used only with "Damage and survival" or for tanks, healers and support.',
@@ -92,7 +92,7 @@
     shared: 'Party buffs already given', groupSk: 'Group skills', open: 'Open', del: 'Delete', noSaved: 'No saved builds yet. Make one and tap "Save build".',
     backupH: 'Backup and move to another device',
     backupP: 'Your collection is saved only in this browser. To keep it or move it to your phone or another PC, use the code, the link or the QR.',
-    copyCode: 'Copy code', copyLink: 'Copy link for another device', hideQR: 'Hide QR', kInv: "Inventory build (all yours)", kHybrid: "Hybrid build (partly theoretical)", kTheory: "Theoretical build (you don't have these yet)", toGet: "Still to get", haveIt: "I have it", dontHave: "I don't", best: 'Best version', showQR: 'Show QR', pasteCode: 'Paste your backup code here…',
+    copyCode: 'Copy code', copyLink: 'Copy link for another device', hideQR: 'Hide QR', kInv: "Inventory build (all yours)", kHybrid: "Hybrid build (partly theoretical)", kTheory: "Theoretical build (you don't have these yet)", toGet: "Still to get", haveIt: "I have it", dontHave: "I don't", best: 'Full database', showQR: 'Show QR', pasteCode: 'Paste your backup code here…',
     loadCode: 'Load code', orFile: 'or a file', codeOk: 'Collection loaded.', codeBad: "That code isn't valid.", codeCopied: 'Code copied.',
     linkCopied: 'Link copied: open it on the other device.', importAsk: 'Load the collection in this link? It replaces the one in this browser.',
     remind: "It's been over a week since you backed up your collection.", remindGo: 'Do it now',
@@ -117,7 +117,7 @@
 
   const PT = {
     title: 'Montador de builds', sub: 'Last Cloudia · Marque o que você tem e a página monta a build com isso: arca, equipamento, brasão e habilidades SC até 130.',
-    tabColl: '1 · Sua coleção', tabBuild: '2 · Montar build', tabTeam: '3 · Equipe', tabSaved: 'Minhas builds', tabBackup: 'Backup', tabInfo: 'Como funciona',
+    tabColl: '1 · Sua coleção', tabBuild: '2 · Gerar build otimizada', tabTeam: '3 · Equipe', tabSaved: 'Minhas builds', tabBackup: 'Backup', tabInfo: 'Como funciona',
     loading: 'Carregando os dados do jogo…', loadFail: 'Não foi possível carregar os dados. Recarregue a página.',
     yourColl: 'Sua coleção', units: 'Personagens', arks: 'Arcas', gear: 'Equipamento', crests: 'Brasões',
     search: 'Buscar pelo nome…', onlyMine: 'Só o que eu tenho', markAll: 'Marcar todos os filtrados', unmarkAll: 'Desmarcar todos os filtrados',
@@ -149,7 +149,7 @@
     teamGo: 'Montar equipe', teamHint: 'Cada esquadrão compartilha buffs: se um colega já dá um buff de grupo, os outros não repetem. Habilidades de grupo vão em dois ou mais quando somam. Em vários esquadrões não podem ir duas variantes do mesmo personagem.',
     shared: 'Buffs de grupo que alguém já dá', groupSk: 'Habilidades de grupo', open: 'Abrir', del: 'Apagar', noSaved: 'Você ainda não salvou builds.',
     backupH: 'Backup e passar para outro aparelho', backupP: 'Sua coleção fica só neste navegador. Use o código, o link ou o QR para não perdê-la.',
-    copyCode: 'Copiar código', copyLink: 'Copiar link para outro aparelho', hideQR: 'Ocultar QR', kInv: "Build do inventário (tudo seu)", kHybrid: "Build híbrida (em parte teórica)", kTheory: "Build teórica (você ainda não tem estas peças)", toGet: "Falta conseguir", haveIt: "Tenho", dontHave: "Não tenho", best: 'Versão ótima', showQR: 'Mostrar QR', pasteCode: 'Cole aqui seu código de backup…',
+    copyCode: 'Copiar código', copyLink: 'Copiar link para outro aparelho', hideQR: 'Ocultar QR', kInv: "Build do inventário (tudo seu)", kHybrid: "Build híbrida (em parte teórica)", kTheory: "Build teórica (você ainda não tem estas peças)", toGet: "Falta conseguir", haveIt: "Tenho", dontHave: "Não tenho", best: 'Banco de dados completo', showQR: 'Mostrar QR', pasteCode: 'Cole aqui seu código de backup…',
     loadCode: 'Carregar código', orFile: 'ou um arquivo', codeOk: 'Coleção carregada.', codeBad: 'Esse código não é válido.', codeCopied: 'Código copiado.',
     linkCopied: 'Link copiado: abra no outro aparelho.', importAsk: 'Carregar a coleção deste link? Substitui a deste navegador.',
     remind: 'Faz mais de uma semana que você não faz backup.', remindGo: 'Fazer agora',

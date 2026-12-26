@@ -10,6 +10,72 @@
   const KEY = 'lcbm1';
   let DB = null, KEYS = null, S = { u: {}, a: [], i: [], c: [], saved: [], team: null, lastBk: 0 };
   let kind = 'u', shown = 150, cur = [], role = null, curUnit = null, lock = {}, last = null, pinned = null, ver = 0, verKey = '';
+  const scenarios=['BOSS_SHORT','BOSS_LONG_MANUAL','BOSS_LONG_AUTO','MULTI_WAVE','TOWER','FARMING','BREAK_SPECIALIST','TIME_ATTACK','SOLO_CHALLENGE'];
+  const fields=['broken','weak','nonstack','external','adds','finalBoss','loot','noAura'];
+  const labels={
+    en:'Combat scenario|Short boss battle|Long boss · Manual|Long boss · Auto|Multiple waves|Tower of Trials|Farming|Break specialist|Time attack|Solo challenge|Combat settings|Target in Break or Faint|Elemental weakness confirmed|Nonstacking magic|External MP recovery|Additional enemies|Final boss|Prioritize loot|Disable Magic Aura|Optimized Build|Your collection|Mixed collection|Full database|PvE only. Recommendations depend on the encounter, gear and team. Scores are estimates.|Base MP cost per cast|Casts before recovery|Estimated MP|No confirmed passive MP recovery|Passive MP recovery|Manual attacks|Between waves|Staff + robe|Active|Inactive|Check automatic spell selection and stance.|Available SC|MP from external support|MP from kills|Break requires a suitable role.|Base cost before Magic Aura. Excludes other modifiers and regeneration.|Missing from your collection',
+    es:'Escenario de combate|Jefe corto|Jefe largo · Manual|Jefe largo · Automático|Muchas oleadas|Torre de las Pruebas|Farmeo|Especialista en Break|Contrarreloj|Desafío en solitario|Ajustes del combate|Enemigo en Break o Faint|Debilidad elemental confirmada|Magia no acumulable|Recuperación externa de MP|Enemigos adicionales|Jefe final|Priorizar objetos|Desactivar Magic Aura|Build optimizada|Tu colección|Colección mixta|Catálogo completo|Solo PvE. Las recomendaciones dependen del combate, el equipo y los aliados. Las puntuaciones son estimaciones.|Coste base de MP por lanzamiento|Lanzamientos antes de recuperar MP|MP estimado|Sin regeneración pasiva de MP confirmada|Regeneración pasiva de MP|Ataques normales manuales|Entre oleadas|Bastón + túnica|Activo|Inactivo|Verificá la postura y la magia que usa la IA.|SC libres|MP por apoyo externo|MP por bajas|Break requiere un rol compatible.|Coste previo a Magic Aura. Excluye otros modificadores y regeneración.|Fuera de tu colección',
+    pt:'Cenário de combate|Chefe curto|Chefe longo · Manual|Chefe longo · Automático|Múltiplas ondas|Torre das Provações|Farm|Especialista em Break|Contra o relógio|Desafio solo|Opções de combate|Inimigo em Break ou Faint|Fraqueza elemental confirmada|Magia não acumulável|Recuperação externa de MP|Inimigos adicionais|Chefe final|Priorizar itens|Desativar Magic Aura|Build otimizada|Sua coleção|Coleção mista|Banco de dados completo|Apenas PvE. As recomendações dependem da batalha, equipamentos e aliados. Pontuações estimadas.|Custo base de MP por magia|Magias antes de recuperar MP|MP estimado|Sem regeneração passiva de MP confirmada|Regeneração passiva de MP|Ataques normais manuais|Entre ondas|Cajado + túnica|Ativo|Inativo|Confira a postura e a magia usadas pela IA.|SC livres|MP por suporte externo|MP por abates|Break requer uma função compatível.|Custo antes de Magic Aura. Exclui outros modificadores e regeneração.|Fora da sua coleção'
+  };
+  const pv=i=>(labels[T.lang]||labels.en).split('|')[i];
+  const sceneName=o=>pv(1+Math.max(0,scenarios.indexOf(o?.scenario)));
+  function readScene(){
+    const o={scenario:$('scene').value||scenarios[0],mpCost:Math.max(0,Number($('mpCost').value)||0)};
+    for(const f of fields) o[f]=$('pv_'+f).checked;
+    o.nonstack=$('pv_nonstack').value==='auto'?undefined:$('pv_nonstack').value==='yes';
+    return o;
+  }
+  function redraw(o=readScene()){
+    $('scene').innerHTML=scenarios.map((s,i)=>'<option value="'+s+'">'+pv(i+1)+'</option>').join('');
+    $('scene').value=scenarios.includes(o.scenario)?o.scenario:scenarios[0];
+    $('sceneTitle').textContent=pv(0);
+    $('pvNote').textContent=pv(23);
+    $('pvSummary').textContent=pv(10);
+    $('pvCost').textContent=pv(24);
+    $('mpCost').value=Number(o.mpCost)||'';
+    $('pvCostHelp').textContent=pv(39);
+    const s=$('scene').value;
+    fields.forEach((f,i)=>{
+      const el=$('pv_'+f);
+      $('pvText_'+f).textContent=pv(11+i);
+      if(f==='nonstack'){
+        el.options[1].text=pv(32);el.options[2].text=pv(33);
+        el.value=o[f]==null?'auto':o[f]?'yes':'no';
+      }else el.checked=!!o[f];
+      el.closest('label').hidden=(f==='external'&&s==='SOLO_CHALLENGE')||(f==='loot'&&s!=='FARMING')||(f==='finalBoss'&&!['TOWER','FARMING','MULTI_WAVE'].includes(s));
+    });
+  }
+  function summary(r,o){
+    const c=r.ctx, names=r.rows.concat(r.fss).map(x=>x.n), out=[];
+    const items=[r.w1,r.w2,r.armor,...r.accs].filter(Boolean);
+    const missing=items.filter(x=>!S.i.includes(x[0])).map(x=>x[1]);
+    if(r.ark&&!S.a.includes(r.ark[0]))missing.push(r.ark[0]);
+    if(!r.crest.none&&!S.c.includes(r.crest.name))missing.push(r.crest.name);
+    const full=o.ver===9||!(S.a.length+S.i.length+S.c.length);
+    const source=pv(full?22:missing.length||(!S.a.length&&names.length)?21:20);
+    out.push([pv(19),sceneName(o),source,r.total+'/'+r.limit+' SC'].join(' · '));
+    if(missing.length&&!full)out.push(pv(40)+' · '+missing.join(', '));
+    if(r.limit>r.total)out.push(pv(35)+' · '+(r.limit-r.total));
+    if(r.ark?.[0]==='Ancient Fairyland Mamanap')out.push(pv(31)+' · '+pv(c.wtypes.includes('staff')&&c.atype==='robe'?32:33)+' / '+pv(13)+' · '+pv(c.nonstack?32:33));
+    if(items.some(x=>x[1]==='Forbidden Coin'))out.push('Forbidden Coin · Break −50%');
+    if(c.breaker && r.mode!=='BREAK')out.push(pv(38));
+    if(['MAG','HEAL','SUPPORT'].includes(r.mode)){
+      const mp=r.stats.final[1], info=[pv(26)+' '+mp];
+      const aura=names.includes('Magic Aura')||r.unit.bd.includes('Magic Aura');
+      if(aura)info.push('Magic Aura · MP +50%');
+      if(o.mpCost>0 && r.mode==='MAG')info.push(pv(25)+' ≈ '+Math.floor(mp/Math.ceil(o.mpCost*(aura?1.5:1))));
+      info.push(pv(items.some(it=>/MP regeneration|gradually restore MP|restore HP and MP/i.test(it[10]))?28:27));
+      if(c.external) info.push(pv(36));
+      if(names.includes('Goddess Kiss'))info.push(pv(29)+' · Goddess Kiss');
+      if(c.waves&&names.some(n=>/Blessing|Ale of Honor/.test(n)))info.push(pv(30));
+      if(c.adds&&names.concat(r.unit.bd).includes('Pose of Honor'))info.push(pv(37));
+      if(c.auto)info.push(pv(34));
+      out.push(info.join(' · '));
+    }
+    return out;
+  }
+  $('scene').addEventListener('change',()=>{redraw();if(curUnit)go();});
+  $('pvDetails').addEventListener('change',()=>{if(curUnit)go();});
 
   // ---------- guardado local ----------
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} totals(); }
@@ -46,6 +112,7 @@
 
   // ---------- idioma ----------
   function applyLang() {
+    redraw();
     document.documentElement.lang = T.lang;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
     $('langSel').value = T.lang;
@@ -212,7 +279,7 @@
   $('stickyGo').addEventListener('click', () => go());
   ['el', 'focus', 'etype', 'eel', 'erace', 'ins', 'excl'].forEach(id => $(id).addEventListener('change', () => { if (curUnit) go(); }));
   $('sc').addEventListener('change', () => { if (curUnit) { if (S.u[curUnit.n]) { S.u[curUnit.n].sc = +$('sc').value; save(); } go(); } });
-  function optsNow() { return { sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked && !!(curUnit && curUnit.ins.length), lock: JSON.parse(JSON.stringify(lock)), ...exclOf($('excl').value) }; }
+  function optsNow() { return { ...readScene(), sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked && !!(curUnit && curUnit.ins.length), lock: JSON.parse(JSON.stringify(lock)), ...exclOf($('excl').value) }; }
   function exclOf(k) {
     const b = S.saved[+k]; if (k === '' || !b || !b.res) return {};
     return { excludeItems: b.res.items || [], excludeArks: b.res.ark ? [b.res.ark] : [], exclName: b.name };
@@ -284,7 +351,7 @@
     const want = r.want.length ? `<div class="card"><h3>${esc(t('want'))}</h3><ul>${r.want.map(w => `<li><b>${esc(w.name)}</b> ${rarB(w.r)} — ${esc(w.slot === 'Arca' ? t('ark') : w.slot === 'Arma' ? t('weapon') : w.slot === 'Armadura' ? t('armor') : t('acc'))}${esc(t('wantGain', w.gain))}${w.why ? '<small>' + esc(T.why(w.why)) + '</small>' : ''}</li>`).join('')}</ul></div>` : '';
     const teachable = [...new Set(DB.arks.filter(a => S.a.includes(a[0])).flatMap(a => a[3]))].map(i => DB.skills[i][0]).filter(n => !r.rows.some(x => x.n === n)).sort();
     const notes = r.notes.concat(warn).map(x => T.msg(x));
-    $('res').innerHTML = `<div class="card"><h3>${esc(U.n)} · ${esc(T.role(r.mode, LCE))}${o.el ? ' · ' + esc(t('only') + ' ' + T.el(o.el, LCE)) : ''}</h3>
+    $('res').innerHTML = `<section class="card" style="border-left:3px solid var(--gold)">${summary(r,o).map((s,i)=>i?`<p>${esc(s)}</p>`:`<h3>${esc(s)}</h3>`).join("")}</section><div class="card"><h3>${esc(U.n)} · ${esc(T.role(r.mode, LCE))}${o.el ? ' · ' + esc(t('only') + ' ' + T.el(o.el, LCE)) : ''}</h3>
       <p class="count">${esc(t('dmgLine', elTxt, dTxt, r.soloDmg ? t('fSolo') : t('fWith'), o.race ? T.race(o.race) : ''))}</p>
       <table class="eq"><thead><tr><th>${esc(t('slot'))}</th><th>${esc(t('what'))}</th></tr></thead><tbody>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join('')}</tbody></table>
       ${Object.keys(lock).length ? `<button class="sm" id="unlock" style="margin-top:8px">${esc(t('resetAll'))}</button>` : ''}</div>
@@ -360,8 +427,8 @@
     if (b.id === 'addBtn') { const n = $('addSk').value.trim(); if (!DB.skillIdx.has(n)) return; lock.skills = [...new Set([...(lock.skills || []), n])]; lock.ban = (lock.ban || []).filter(x => x !== n); go(); return; }
     if (b.id === 'bSave') {
       const res = { items: [last.r.w1, last.r.w2, last.r.armor, ...last.r.accs].filter(Boolean).map(i => i[0]), ark: last.r.ark && last.r.ark[0], text: buildText(last.r, last.o) };
-      const entry = { name: `${last.unit} · ${T.role(last.mode, LCE)}${last.o.el ? ' · ' + T.el(last.o.el, LCE) : ''}${last.o.focus === 'farm' ? ' · ' + t('fFarm').split(' (')[0] : ''}`, unit: last.unit, mode: last.mode, o: { ...last.o, excludeItems: undefined, excludeArks: undefined }, res, date: Date.now() };
-      const k = S.saved.findIndex(x => x.unit === entry.unit && x.mode === entry.mode && (x.o.el || '') === (entry.o.el || '') && (x.o.focus || '') === (entry.o.focus || ''));
+      const entry = { name: `${sceneName(last.o)} · ${last.unit} · ${T.role(last.mode, LCE)}${last.o.el ? ' · ' + T.el(last.o.el, LCE) : ''}${last.o.focus === 'farm' ? ' · ' + t('fFarm').split(' (')[0] : ''}`, unit: last.unit, mode: last.mode, o: { ...last.o, excludeItems: undefined, excludeArks: undefined }, res, date: Date.now() };
+      const k = S.saved.findIndex(x => (x.o.scenario||scenarios[0])===entry.o.scenario && x.unit === entry.unit && x.mode === entry.mode && (x.o.el || '') === (entry.o.el || '') && (x.o.focus || '') === (entry.o.focus || ''));
       if (k >= 0) { const old = S.saved.splice(k, 1)[0]; entry.versions = [{ o: old.o, res: old.res, date: old.date }, ...(old.versions || [])].slice(0, 10); entry.tags = old.tags; entry.notes = old.notes; }
       S.saved.unshift(entry); S.saved = S.saved.slice(0, 100); save(); renderSaved(); fillSelects(); $('cpm').textContent = t('saved'); return;
     }
@@ -376,14 +443,14 @@
   $('res').addEventListener('keydown', e => { if (e.target.id === 'addSk' && e.key === 'Enter') $('addBtn').click(); });
   async function copyText(txt, ok) { try { await navigator.clipboard.writeText(txt); $('cpm') && ($('cpm').textContent = ok); return true; } catch (e) { $('cpm') && ($('cpm').textContent = t('copyFail')); prompt('', txt); return false; } }
   function buildText(r, o) {
-    return [`${r.unit.n} — ${T.role(r.mode, LCE)}${o.el ? ' (' + T.el(o.el, LCE) + ')' : ''}`, `${t('ark')}: ${r.ark ? r.ark[0] : '-'}`, `${t('weapon')}: ${r.w1 ? r.w1[1] : '-'}`,
+    return [...summary(r,o),`${r.unit.n} — ${T.role(r.mode, LCE)}${o.el ? ' (' + T.el(o.el, LCE) + ')' : ''}`, `${t('ark')}: ${r.ark ? r.ark[0] : '-'}`, `${t('weapon')}: ${r.w1 ? r.w1[1] : '-'}`,
       r.w2 ? `${t('weapon')} 2: ${r.w2[1]}` : `${t('armor')}: ${r.armor ? r.armor[1] : '-'}`, `${t('acc')}: ${r.accs.map(a => a[1]).join(' + ') || '-'}`,
       `${t('crest')}: ${r.crest.name} (${r.crest.traits.join(', ')})`, `${t('skills')} (${r.total}): ` + r.rows.map(x => `${x.n} ${x.sc}`).join(', '), r.fss.length ? 'FSS: ' + r.fss.map(x => x.n).join(', ') : '',
       r.limit < 130 && r.cut.remove.length ? t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left) : ''].filter(Boolean).join('\n');
   }
   function discordText(r, o) {
     const E = { Fire: '🔥', Ice: '❄️', Earth: '🪨', Thunder: '⚡', Light: '✨', Dark: '🌑', None: '⚪' };
-    return [`**${r.unit.n}** — ${T.role(r.mode, LCE)} ${r.els.map(e => E[e] || '').join('')}`, `> **${t('ark')}:** ${r.ark ? r.ark[0] : '-'}`, `> **${t('weapon')}:** ${r.w1 ? r.w1[1] : '-'}${r.w2 ? ' + ' + r.w2[1] : ''}`,
+    return [...summary(r,o),`**${r.unit.n}** — ${T.role(r.mode, LCE)} ${r.els.map(e => E[e] || '').join('')}`, `> **${t('ark')}:** ${r.ark ? r.ark[0] : '-'}`, `> **${t('weapon')}:** ${r.w1 ? r.w1[1] : '-'}${r.w2 ? ' + ' + r.w2[1] : ''}`,
       r.w2 ? '' : `> **${t('armor')}:** ${r.armor ? r.armor[1] : '-'}`, `> **${t('acc')}:** ${r.accs.map(a => a[1]).join(' + ')}`, `> **${t('crest')}:** ${r.crest.name} (${r.crest.traits.join(', ')})`,
       `**${t('skills')} (${r.total}):** ${r.rows.map(x => x.n + ' `' + x.sc + '`').join(', ')}`, r.fss.length ? '**FSS:** ' + r.fss.map(x => x.n).join(', ') : '', r.limit < 130 && r.cut.remove.length ? `*${t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left)}*` : '', `<${location.href.split('#')[0]}>`].filter(Boolean).join('\n');
   }
@@ -484,6 +551,7 @@
   });
   function loadOpts(unit, mode, o) {
     $('unit').value = unit; role = mode; curUnit = null; showRoles();
+    redraw(o);
     $('sc').value = String(o.sc || 100); $('el').value = o.el || ''; $('focus').value = o.focus || 'dmg'; $('ins').checked = !!o.insight;
     $('etype').value = o.enemyType || ''; $('eel').value = o.enemyEl || ''; $('erace').value = o.race || '';
     lock = JSON.parse(JSON.stringify(o.lock || {}));
@@ -560,7 +628,7 @@
 
   // ---------- build compartida por link ----------
   function sharePayload(r, o) {
-    return { u: r.unit.n, m: r.mode, o: { sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight, ver: o.ver }, fss: r.fss.map(x => x.n), ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
+    return { u: r.unit.n, m: r.mode, o: { ...Object.fromEntries([...fields,"scenario","mpCost"].map(k=>[k,o[k]])),sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight, ver: o.ver }, fss: r.fss.map(x => x.n), ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
   }
   async function handleHash() {
     const h = location.hash;
@@ -579,7 +647,7 @@
         const no = ' <small class="lock">' + esc(t('notOwnedTag')) + '</small>';
         const ai = n => !n ? '-' : esc(n) + (S.a.includes(n) ? '' : no);
         const ii = n => !n ? '-' : esc(n) + (DB.items.some(it => it[1] === n && S.i.includes(it[0])) ? '' : no);
-        $('sharedView').innerHTML = `<div class="card" style="border-color:var(--gold)"><h3>${esc(t('sharedBuild'))}: ${esc(p.u)} · ${esc(T.role(p.m, LCE))}</h3><p class="count">${esc(t('sharedBy'))}</p>
+        $('sharedView').innerHTML = `<div class="card" style="border-color:var(--gold)"><h3>${esc(t('sharedBuild'))}: ${esc(sceneName(p.o))} · ${esc(p.u)} · ${esc(T.role(p.m, LCE))}</h3><p class="count">${esc(t('sharedBy'))}</p>
           <table class="eq"><tbody><tr><td><b>${esc(t('ark'))}</b></td><td>${ai(p.ark)}</td></tr><tr><td><b>${esc(t('weapon'))}</b></td><td>${ii(p.w1)}</td></tr><tr><td><b>${esc(p.w2 ? t('weapon2') : t('armor'))}</b></td><td>${ii(p.w2 || p.ar)}</td></tr><tr><td><b>${esc(t('acc'))}</b></td><td>${(p.acc || []).map(ii).join(' + ')}</td></tr><tr><td><b>${esc(t('crest'))}</b></td><td>${esc(p.cr[0])}${S.c.includes(p.cr[0]) || p.cr[0] === '—' ? '' : no} (${esc(p.cr[1].join(', '))})</td></tr></tbody></table>
           <table class="stack" style="margin-top:10px"><thead><tr><th class="num">${esc(t('num'))}</th><th>${esc(t('skill'))}</th><th class="num">SC</th><th class="num">${esc(t('acc2'))}</th></tr></thead><tbody>${p.sk.map(([n, sc], k) => `<tr><td class="num">${k + 1}</td><td>${esc(n)}</td><td class="num">${sc}</td><td class="num">${acc += sc}</td></tr>`).join('')}</tbody></table>
           ${p.fss && p.fss.length ? `<p><b>FSS:</b> ${esc(p.fss.join(', '))}</p>` : ''}
@@ -596,18 +664,18 @@
     const W = 900, pad = 28, lh = 26;
     const gear = [[t('ark'), r.ark && r.ark[0]], [t('weapon'), r.w1 && r.w1[1]], [r.w2 ? t('weapon') + ' 2' : t('armor'), r.w2 ? r.w2[1] : r.armor && r.armor[1]], [t('acc') + ' 1', r.accs[0] && r.accs[0][1]], [t('acc') + ' 2', r.accs[1] && r.accs[1][1]], [t('crest'), r.crest.name + ' — ' + r.crest.traits.join(', ')]];
     const half = Math.ceil((r.rows.length + r.fss.length) / 2);
-    const H = pad * 2 + 70 + gear.length * lh + 50 + half * 24 + (r.limit < 130 && r.cut.remove.length ? 60 : 0) + 30;
+    const H = pad * 2 + 38 + 70 + gear.length * lh + 50 + half * 24 + (r.limit < 130 && r.cut.remove.length ? 60 : 0) + 30;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
     g.fillStyle = '#0b1830'; g.fillRect(0, 0, W, H); g.fillStyle = '#2f7fe0'; g.fillRect(0, 0, W, 64);
     g.fillStyle = '#fff'; g.font = 'bold 26px system-ui, sans-serif'; g.fillText(`${r.unit.n} · ${T.role(r.mode, LCE)}`, pad, 42);
-    let y = 64 + pad + 6; g.font = '17px system-ui, sans-serif';
+    g.font="16px system-ui";g.fillStyle="#ffc23d";g.fillText(summary(r,o)[0],pad,90,W-2*pad);let y = 102 + pad + 6; g.font = '17px system-ui, sans-serif';
     for (const [k, v] of gear) { g.fillStyle = '#9fb3cf'; g.fillText(k, pad, y); g.fillStyle = '#e7f0fc'; g.fillText(String(v || '-').slice(0, 70), pad + 150, y); y += lh; }
     y += 20; g.fillStyle = '#ffc23d'; g.font = 'bold 19px system-ui, sans-serif'; g.fillText(`${t('skills')} (${r.total})`, pad, y); y += 28;
     g.font = '15px system-ui, sans-serif'; g.fillStyle = '#e7f0fc';
     r.rows.concat(r.fss.map(x => ({ n: 'FSS ' + x.n, sc: x.sc }))).forEach((x, k) => { const col = k < half ? 0 : 1, row = k < half ? k : k - half; g.fillText(`${x.n} · ${x.sc}`.slice(0, 48), pad + col * (W / 2 - 10), y + row * 24); });
     y += half * 24 + 10;
     if (r.limit < 130 && r.cut.remove.length) { g.fillStyle = '#ffc23d'; g.font = '15px system-ui, sans-serif'; wrap(g, t('cutFor', r.limit, r.cut.remove.join(', '), r.cut.left), pad, y + 10, W - pad * 2, 20); }
-    g.fillStyle = '#9fb3cf'; g.font = '13px system-ui, sans-serif'; g.fillText('edan1603.github.io/-Last-Cloudia-Build-Maker', pad, H - 12);
+    g.fillStyle = '#9fb3cf'; g.font = '13px system-ui, sans-serif'; g.fillText('PvE · edan1603.github.io/-Last-Cloudia-Build-Maker', pad, H - 12);
     const url = cv.toDataURL('image/png');
     const m = document.createElement('div'); m.className = 'modal';
     m.innerHTML = `<div><p>${esc(t('imgHint'))}</p><img src="${url}" alt="${esc(r.unit.n)}"><div class="bar"><a class="sm" download="build-${esc(r.unit.n.replace(/\W+/g, '-'))}.png" href="${url}">PNG</a><button class="sm" id="shImg">${esc(t('shareImg'))}</button><button class="sm" id="clImg">${esc(t('close'))}</button></div></div>`;
