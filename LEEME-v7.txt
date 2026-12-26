@@ -1,0 +1,4 @@
+Last Cloudia Build Maker · v7
+Guardá una copia de index.html, app.js, engine.js y extra.js. Extraé este paquete y reemplazá los cuatro juntos en la raíz del sitio. Conservá data/ e i18n.js. Tras publicar recargá con Ctrl + F5 y abrí Info para ver Novedades. Para revertir restaurá los cuatro originales.
+El catálogo y tools/ son opcionales. Podés ejecutar node tools/test-gear.js desde la raíz.
+El motor puntúa equipo según rol, elemento, SC disponible para doble arma, objetivo y duración. Los buffs de cuatro resultados aleatorios se ponderan al 25% por alternativa como estimación. El modo estricto los descarta. La simulación de MP aproxima los modificadores porcentuales de magia ofensiva de forma aditiva. No mide DPS real ni garantiza la combinación óptima. Las pruebas usan la base local y colecciones de ejemplo.

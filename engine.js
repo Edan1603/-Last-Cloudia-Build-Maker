@@ -58,6 +58,13 @@
     db.items=d.items.map(it=>[...it.slice(0,11),/happen at random/i.test(it[10]||'')?[]:rnd(it[10],itemRules(it)),...it.slice(12)]);
     db.itemBy = new Map(db.items.map(it => [it[0], it]));
     attachRules(db);
+    // Separate possible outcomes from unconditional stats and guaranteed buff groups.
+    for(const it of db.items){
+      const random=/randomly cast either|or Metis at random|STR[,/] DEF[,/] INT[,]? or MND/i.test(it[10]);
+      if(!random)continue;
+      it[11]=it[11].filter(([k,c,p])=>!k.startsWith('bs:')&&!(p<0&&['str','def','int','mnd'].includes(k))).map(([k,c,p,f])=>
+        ['str','def','int','mnd','tk'].includes(k)?[k,c.concat('lottery'),p,f]:[k,c,p,f]);
+    }
     return db;
   }
 
@@ -3738,6 +3745,7 @@
       if (c === 'one') { if (ctx.shape !== 'one'||ctx.wtypes.length!==1) return 0; continue; }
       if (c === 'two') { if (ctx.shape !== 'two') return 0; continue; }
       if (c.startsWith('u:')) { if (ctx.race !== c.slice(2)) return 0; continue; }
+      if(c==='lottery')f*=ctx.strictAuto?0:.25;
       if(c==='x')return 0;
       if(c.startsWith('q:')){f*=activation(c,ctx,conds);if(!f)return 0;}
     }
@@ -3768,7 +3776,7 @@
         case 'attn': v = (flat || 1) * (m === 'TANK' ? 8 : -4); break;
         case 'guard': v = m === 'TANK' ? 8 : 0.5; break;
         case 'cast': if(conds.some(x=>ATK_TYPES.includes(x))&&!typeFactor(conds,m))continue; v = Math.min(80-(ctx.castBase||0),-pct) * ({ MAG: 0.6, HEAL: 0.8, SUPPORT: 0.6 }[m] || 0); break;
-        case 'sct': v = (pct||flat) * ({ PHYS: 0.6, HYB: 0.6, BREAK: 0.6, SUPPORT: 0.4, HEAL: 0.3 }[m] || 0.1); break;
+        case 'sct': v = ctx.spellOnly?0:(pct||flat) * ({ PHYS: 0.6, HYB: 0.6, BREAK: 0.6, SUPPORT: 0.4, HEAL: 0.3 }[m] || 0.1); break;
         case 'hunt': v=ctx.battle?.states.anti?pct:0;break;
         case 'gauge': v = pct * (m === 'ULTI' ? 1 : 0.2); break;
         case 'rev': case 'surv': case 'null': v = m === 'TANK' ? 8 : 4; break;
@@ -3879,16 +3887,37 @@
   }
   function scoreItem(U, it, ctx) {
     if (it[1]==='Forbidden Coin' && (!ctx.broken || ctx.breaker)) return -100000;
-    let s=gearPreference(it,ctx)+itemStats(it,ctx.mode)+tagScore(it[11],ctx);
+    const m=ctx.mode, attack=ctx.offensive, cap=ctx.capped||0;
+    const [hp,mp,str,def,int,mnd]=it[6];
+    const flat=m==='ULTI'?(ctx.dmg==='mag'?int:str)/10:itemStats(it,m);
+    const utility=['HEAL','SUPPORT','MAG'].includes(m)&&!ctx.external?mp*(ctx.long?.16:.04):0;
+    const survival=attack?0:(m==='TANK'?0:hp/240+def/65+mnd/90);
+    const covered=new Set(it[11].filter(t=>/^b[sc]:/.test(t[0])&&U.bd.some(n=>n.startsWith('Auto ')&&n.toUpperCase().endsWith(t[0].slice(3)))).map(t=>t[0].slice(3)));
+    const tags=it[11].filter(([k])=>!covered.has(k.slice(3))&&!covered.has(({str:'BRAVE',int:'AURA',def:'FORT',mnd:'METIS'})[k])).map(([k,c,p,f])=>{
+      let w=1;
+      if(k==='dmg'||k==='wk'){
+        if(m==='MAG'&&!c.some(t=>ATK_TYPES.includes(t)))w=1/GENERIC.MAG;
+        if(attack)w*=1.6;
+      }
+      if(k==='cast'&&ctx.spellOnly&&ctx.nonstack)w=ctx.long?.45:.15;
+      if(k==='tk'&&attack)w=.25;
+      if(k==='sct'&&m==='ULTI')w=.25;
+      if(k==='dmg'&&/Battle Start: Apply.*buff/i.test(it[10]))w*=ctx.long?.3:.8;
+      if(k==='cdmg'&&attack)w*=1-cap;
+      if(k==='crit'&&c.some(t=>ATK_TYPES.includes(t))&&!typeFactor(c,m))w=0;
+      return [k,c,p*w,f*w];
+    });
+    let s=gearPreference(it,ctx)*.65+flat*(attack?.46*(1-cap*.6):1)+utility+survival+tagScore(tags,ctx);
+    if(m==='MAG'&&!ctx.external)s-=it[11].filter(([k,c])=>k==='mpc'&&c.includes('ma')&&condFactor(c,ctx)).reduce((v,t)=>v+t[2],0)*(ctx.long?1:.15);
     if(ctx.long && !ctx.external && ['MAG','HEAL','SUPPORT'].includes(ctx.mode)){
-      if (/MP regeneration|gradually restore MP|restore HP and MP/i.test(it[10])) s+=ctx.auto?55:12;
+      if (/MP regeneration|gradually restore MP|restore HP and MP/i.test(it[10])) s+=ctx.auto?32:12;
       if (/occasionally restore .*MP/i.test(it[10])) s+=ctx.auto?15:4;
     }
     if(ctx.breaker) s+=it[11].filter(t=>t[0]==='brk'&&condFactor(t[1],ctx)).reduce((v,t)=>v+t[2]*2,0);
     if(ctx.farm && /steal|item drop/i.test(it[10])) s+=25;
     if (it[2]==='weapon' && ctx.shape==='two' && U.wp===it[3]) s+=15;
-    if (it[7] === U.n) s += 25;
-    if (it[2] === 'weapon' && U.wp && ctx.shape!=='two') s += it[3] === U.wp ? 30 : -15;
+    if (it[7] === U.n) s += 4;
+    if (it[2] === 'weapon' && U.wp && ctx.shape!=='two') s += it[3] === U.wp ? 12 : 0;
     if (it[5] && it[2] === 'weapon' && ctx.els.length && !ctx.els.includes(it[5]) && !U.wel) s -= 3;
     return s;
   }
@@ -3956,7 +3985,7 @@
     const scenario=opts.scenario || (opts.focus==='farm'?'FARMING':'BOSS_SHORT');
     const waves=['MULTI_WAVE','FARMING','TOWER'].includes(scenario);
     const solo=scenario==='SOLO_CHALLENGE';
-    const base={noAura:!!opts.noAura,mode,dmg,race:U.race,els,wtypes:[],atype:null,shape:'one',scenario,solo,waves,
+    const base={strictAuto:!!opts.strictAuto,offensive:(!opts.focus||opts.focus==='dmg')&&['MAG','PHYS','HYB','ULTI'].includes(mode),spellOnly:mode==='MAG'&&(!opts.focus||opts.focus==='dmg'),noAura:!!opts.noAura,mode,dmg,race:U.race,els,wtypes:[],atype:null,shape:'one',scenario,solo,waves,
       farm:scenario==='FARMING' && opts.loot, boss:!waves || !!opts.finalBoss, adds:waves||!!opts.adds,
       long:solo||['TOWER','BOSS_LONG_AUTO','BOSS_LONG_MANUAL'].includes(scenario),
       speed:['TIME_ATTACK','FARMING','BOSS_SHORT'].includes(scenario),
@@ -4035,6 +4064,15 @@
       const c = { ...base, gearNames:[w1,w2,armor].filter(Boolean).map(it=>it[1]), weaponEls:[w1,w2].filter(Boolean).map(i=>i[5]), els: els2, wtypes: [w1, w2].filter(Boolean).map(it => it[3]), atype: armor ? armor[3] : null, shape: w2 ? 'two' : 'one' };
       const accR = rank(accsAll, () => c);
       let accs = accR.slice(0, 2).map(x => x[1]);
+      // Revalue the next accessory after counting casting speed and continuous buffs.
+      const first=lock.acc?.length?byId(lock.acc[0]):accs[0];
+      if(first&&accR.length>1){
+        const equipped=[w1,w2,armor,first].filter(Boolean).flatMap(i=>i[11]).filter(t=>condFactor(t[1],c));
+        const castBase=Math.min(80,(c.castBase||0)+equipped.reduce((s,[k,cs,p])=>s+(k==='cast'&&typeFactor(cs,mode)?Math.max(0,-p):0),0));
+        const remaining={...c,castBase};
+        const next=rank(accsAll.filter(i=>i!==first),()=>remaining)[0];
+        accs=[first,...(next?[next[1]]:[])];
+      }
       if (lock.acc) accs = lock.acc.map(byId).filter(Boolean).concat(accs.filter(a => !lock.acc.includes(a[0]))).slice(0, 2);
       const profilePair=(profile?.[3]&&w2?90:0)+
         (['SShida','SArkh','Benimaru','STele'].includes(keyP)&&c.weaponEls.includes(profile[1])?85:0)+
@@ -4442,7 +4480,7 @@
     for (const it of [w1, w2, armorIt, ...accs].filter(Boolean)) it[6].forEach((v, k) => flat[k] += v || 0);
     const crestStr = db.crests.stats[crest.name] || '';
     for (const m of crestStr.matchAll(/(HP|MP|STR|DEF|INT|MND) ([\d.]+)/g)) flat[SK6.indexOf(m[1].toLowerCase())] += +m[2].replace(/\./g, '');
-    const addPct = (code, conds, pct) => { const mul=condFactor(conds,ctx);if(!mul)return; pct*=mul;const k = SK6.indexOf(code); if (k >= 0 && pct) (conds.includes('x') ? condS : pctS)[k] += pct; };
+    const addPct = (code, conds, pct) => { const mul=condFactor(conds,ctx);if(!mul)return; pct*=mul;const k = SK6.indexOf(code); if (k >= 0 && pct) ((conds.includes('x')||conds.includes('lottery')) ? condS : pctS)[k] += pct; };
     for (const it of [w1, w2, armorIt, ...accs].filter(Boolean)) for (const tg of it[11]) addPct(tg[0], tg[1], tg[2]);
     if (ark) for (const tg of ark[4]) addPct(tg[0], tg[1], tg[2]);
     const GEARCOND = /(?:when )?(?:equipped with )?only one weapon|one weapon is equipped/i;
@@ -4511,7 +4549,8 @@
     const selected=chosen.map(i=>db.skills[i][0]);
     const crit=Math.min(100,Math.max(0,num('critBase')+sumTag('crit')+chosen.reduce((t,i)=>t+Number(/^Critical hit rate \+(\d+)%/i.exec(db.skills[i][8])?.[1]||0),0)));
     const speed=Math.min(80,cast0+chosen.reduce((t,i)=>t+castGain(i),0));
-    const cost=Math.ceil(num('mpCost',9999)*([...innate,...selected].includes('Magic Aura')?1.5:1));
+    const mpModifier=gearTags.reduce((v,[k,c,p])=>v+(k==='mpc'&&c.includes('ma')?p:0),0);
+    const cost=Math.ceil(num('mpCost',9999)*Math.max(.01,([...innate,...selected].includes('Magic Aura')?1.5:1)+mpModifier/100));
     const maxMP=fin6[1], tick=Math.floor(maxMP*num('regenPct')/100+num('regenFlat',9999));
     let mp=maxMP,casts=0,attempts=0,next=10;
     if(cost&&mode==='MAG')for(let sec=0;sec<seconds;sec+=Math.max(1,num('interval',600)||6)){

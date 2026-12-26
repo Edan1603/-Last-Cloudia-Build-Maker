@@ -1,7 +1,12 @@
 /* Pestañas Jefes, Comunidad y Herramientas, perfil, tutorial y novedades. Usa window.APP (app.js). */
 (function () {
-  const VERSION = 6;
+  const VERSION = 7;
   const CHANGES = [
+    [7, '2026-12-26', {
+      es: 'Equipo por rol y escenario. El generador compara armas, accesorios y prendas según el tipo de daño, la velocidad de lanzamiento, el consumo de MP y la supervivencia. En builds de daño mágico puro, el SCT deja de penalizar accesorios. Los buffs aleatorios se ponderan por separado. También se incorporaron los perfiles PvE, nueve escenarios y el análisis automático de condiciones con ajustes opcionales.',
+      en: 'Gear scoring now considers role, damage type, casting speed, MP costs and survival. Pure spell damage builds ignore SCT penalties. Random buffs receive separate weights. This release also includes PvE profiles, nine scenarios and automatic condition checks with optional overrides.',
+      pt: 'O equipamento agora considera função, tipo de dano, velocidade de conjuração, custo de MP e sobrevivência. Builds de dano mágico puro ignoram penalidades de SCT. Bônus aleatórios têm pesos próprios. Inclui perfis PvE, nove cenários e análise automática com ajustes opcionais.'
+    }],
     [6, '2026-12-18', { es: 'Stats más reales: suman las pasivas del tablero, los rasgos (y los que multiplican solo el arma) y una fila En combate con buffs y efectos con condición.', en: 'More realistic stats: board passives and traits (including weapon-only multipliers) are counted, plus an In battle row with buffs and conditional effects.', pt: 'Stats mais reais: somam as passivas do tabuleiro, os traços (e os que multiplicam só a arma) e uma linha Em combate com buffs e efeitos com condição.' }],
     [5, '2026-12-17', { es: 'En cada pieza: "Buscar otra…" para elegir cualquier arma, armadura, accesorio o arca, incluso de otro tipo o que no tengas.', en: 'On every piece: "Search another…" to pick any weapon, armor, accessory or ark, even another type or one you don\'t own.', pt: 'Em cada peça: "Buscar outra…" para escolher qualquer arma, armadura, acessório ou arca, até de outro tipo ou que você não tem.' }],
     [4, '2026-12-17', { es: 'Insight solo en los personajes que lo tienen; botón de tema claro u oscuro; mantener apretado Modo experto explica la diferencia; instrucciones en portugués; stats finales siempre visibles.', en: 'Insight only for units that have it; light or dark theme button; long-press Expert mode to see the difference; instructions in Portuguese; final stats always shown.', pt: 'Insight só nos personagens que têm; botão de tema claro ou escuro; segure Modo experiente para ver a diferença; instruções em português; stats finais sempre visíveis.' }],
