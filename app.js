@@ -21,6 +21,9 @@
   const sceneName=o=>pv(1+Math.max(0,scenarios.indexOf(o?.scenario)));
   const lab=(es,en,pt)=>({es,en,pt}[T.lang]||en);
   const metrics={
+    strictAuto:['Solo efectos comprobables y ajustes manuales','Verified conditions and manual overrides only','Somente condições verificáveis e ajustes manuais',true],
+    fishHeld:['Peces en inventario · Game Master','Fish held · Game Master','Peixes · Game Master',9000],
+    foodEnemy:['Enemigo · comida','Enemy food type','Tipo de alimento',['','Auto','Auto','Auto'],['tasty','Comestible','Tasty','Comestível'],['inedible','No comestible','Inedible','Não comestível']],
     battery:['Leena · batería SCT en curación','Leena · SCT battery in healing mode','Leena · bateria SCT em cura',true],
     rear:['Ataques por detrás','Rear attacks','Ataques por trás',true],
     s1Only:['Telestío · solo S1','Telestío · S1 only','Telestío · apenas S1',true],
@@ -53,7 +56,7 @@
     if(!root){root=document.createElement('details');root.id='rulePanel';$('pvDetails').append(root);}
     eventRates={...(o.eventRates||{})};
     const states=new Set(String(o.statuses||'').split(','));
-    root.innerHTML='<summary>'+lab('Condiciones de combate y equipo','Battle and gear conditions','Condições de combate e equipamento')+'</summary><p>'+lab('Completá solo lo que conozcas. Los valores son una instantánea de la pelea. Un campo vacío no activa bonos.','Enter known values for one moment in the fight. Empty fields grant no bonus.','Use valores conhecidos de um momento da luta. Campos vazios não ativam bônus.')+'</p><div class="rgrid" id="ruleInputs"></div><details><summary>'+lab('Estados y acciones','States and actions','Estados e ações')+'</summary><div class="rgrid" id="ruleFlags"></div></details><details id="eventEditor"><summary>'+lab('Efectos que requieren confirmación','Effects requiring confirmation','Efeitos que exigem confirmação')+'</summary><p>'+lab('Buscá por objeto o efecto. Indicá qué porcentaje del bono se cumple, de 0 a 100. Para condiciones binarias usá 100 si están activas. Para probabilidades desconocidas dejá el campo vacío.','Search items or effects. Enter 0–100% of each bonus. Use 100 for an active binary condition. Leave unknown chances blank.','Busque itens ou efeitos. Informe de 0 a 100% do bônus. Use 100 para condições ativas. Deixe chances desconhecidas em branco.')+'</p><input type="search" id="eventFind" placeholder="Nombre / Name / Nome"><button type="button" class="sm" id="evClear">'+lab('Borrar porcentajes','Clear percentages','Limpar percentuais')+'</button><div id="evRows"></div></details>';
+    root.innerHTML='<summary>'+lab('Condiciones de combate y equipo','Battle and gear conditions','Condições de combate e equipamento')+'</summary><p>'+lab('El motor estima los efectos compatibles con tu build y escenario. Los datos de combate permiten ajustar el cálculo.','The engine estimates compatible effects using your build and scenario. Enter observations to refine them.','O cálculo usa a build e o cenário. Informe dados de combate para ajustar as estimativas.')+'</p><div class="rgrid" id="ruleInputs"></div><details><summary>'+lab('Estados y acciones','States and actions','Estados e ações')+'</summary><div class="rgrid" id="ruleFlags"></div></details><details id="eventEditor"><summary>'+lab('Ajustes opcionales · cálculo automático','Optional overrides · automatic scoring','Ajustes opcionais · cálculo automático')+'</summary><p>'+lab('Dejá el campo vacío para usar el cálculo automático. Un valor entre 0 y 100 reemplaza el peso estimado. El 0 desactiva el efecto. Se respetan las restricciones de equipo.','Blank uses automatic scoring. Enter 0–100 to override the weight. Zero disables the effect.','Em branco usa o cálculo automático. Informe 0–100 para ajustar o peso. Zero desativa o efeito.')+'</p><input type="search" id="eventFind" placeholder="Nombre / Name / Nome"><button type="button" class="sm" id="evClear">'+lab('Borrar porcentajes','Clear percentages','Limpar percentuais')+'</button><div id="evRows"></div></details>';
     function input(key,title,max,options){
       const el=document.createElement(options?'select':'input'),l=document.createElement('label');el.id='obs_'+key;
       if(options){for(const v of options)el.add(new Option(v||'—',v));}
@@ -78,7 +81,7 @@
       for(const x of list){
         const row=document.createElement('label'),el=document.createElement('input'),span=document.createElement('span');
         span.textContent=x.name+' · '+x.key+' · '+x.k+' '+(x.p?x.p+'%':x.f||'')+' — '+x.desc;
-        el.type='number';el.min=0;el.max=100;el.placeholder='0 %';el.value=eventRates[x.id]??'';
+        el.type='number';el.min=0;el.max=100;el.placeholder='Auto';el.value=eventRates[x.id]??'';
         el.oninput=()=>{if(el.value==='')delete eventRates[x.id];else eventRates[x.id]=Math.min(100,Math.max(0,Number(el.value)||0));};
         row.append(span,el);root.append(row);
       }
@@ -102,8 +105,16 @@
     for(const [id,f] of r.analysis.activeRules){
       const a=DB.events.find(x=>x.id===id);if(!a)continue;
       const p=document.createElement('p');
-      p.textContent=(f?Math.round(100*f)+'%':'—')+' · '+a.name+' · '+a.k+' · '+a.key+' · '+a.desc;
+      const src=r.analysis.ruleSources?.[id];
+      const label={manual:'Manual',auto:'Auto',estimate:lab('Estimado','Estimate','Estimativa'),off:lab('Estimación excluida','Estimate excluded','Estimativa excluída'),unknown:lab('Falta un dato externo','Unknown input','Dado ausente')};
+      p.textContent=(src?label[src]+' · ':'')+Math.round(100*f)+'%'+' · '+a.name+' · '+a.k+' · '+a.key+' · '+a.desc;
       d.append(p);
+    }
+    const sources=Object.values(r.analysis.ruleSources||{});
+    if(sources.length){
+      const note=document.createElement('p');
+      note.textContent=lab('Pesos de selección según la build y el combate. Las estimaciones no son probabilidades del juego.','Selection weights based on build and battle. Estimates are not in-game probabilities.','Pesos de seleção por build e combate. Estimativas não são probabilidades do jogo.');
+      d.prepend(note);d.prepend(s);
     }
     root.append(d);
   }
@@ -664,7 +675,7 @@
   $('tgo').addEventListener('click', () => {
     const T0 = teamCfg();
     const squads = T0.sq.slice(0, T0.n || 1).map(sq => sq.filter(m => m.unit && DB.unitBy.get(m.unit)).map(m => { const U = DB.unitBy.get(m.unit); return { unit: U.n, mode: m.mode || U.modes[0], opts: { el: m.el || undefined, sc: (S.u[U.n] && S.u[U.n].sc) || 100 } }; }));
-    const common = { ...readBattle(),scenario:$('scene').value,seconds:$('cm_seconds')?.value, focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
+    const common = { ...readBattle(),strictAuto:!!$('cm_strictAuto')?.checked,scenario:$('scene').value,seconds:$('cm_seconds')?.value, focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
     const res = LCE.buildTeam(DB, squads, own(), common);
     let h = res.warn.length ? `<div class="card warn"><ul>${res.warn.map(w => `<li>${esc(T.msg(w))}</li>`).join('')}</ul></div>` : '';
     res.squads.forEach((sq, si) => {

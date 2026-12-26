@@ -1,0 +1,18 @@
+LAST CLOUDIA BUILD MAKER · EVALUACIÓN AUTOMÁTICA PvE
+
+Instalación
+Guardá una copia de index.html, app.js y engine.js. Reemplazá esos tres archivos juntos en la raíz del sitio. Conservá data/, i18n.js y extra.js. Publicá y recargá con Ctrl + F5. Para revertir restaurá los tres originales. Este paquete incluye las mejoras de las versiones anteriores. El catálogo HTML y las pruebas son opcionales.
+
+Uso
+Elegí personaje, rol y escenario. Generá la build sin completar porcentajes. Abrí Comprobar condiciones en el análisis para ver el peso de los efectos de las piezas elegidas.
+Auto indica una regla calculada con los datos disponibles. Estimado indica un peso orientativo de selección, no una probabilidad medida ni un porcentaje de daño. Manual indica que se usó el valor guardado. Falta un dato externo indica que no se suma ese efecto sin evidencia.
+Para excluir las estimaciones de estos 238 efectos marcá Solo efectos comprobables y ajustes manuales. Esto no elimina las demás ponderaciones del sistema de builds. Para volver a la evaluación automática de una condición, borrá el valor en Ajustes opcionales. Un 0 explícito desactiva el bono. Las restricciones de equipo, raza, modo o personaje se mantienen. Si abrís una build anterior, se conservan los porcentajes guardados.
+El entorno y los aliados afectan a la selección. Usá el modo equipo para comprobar sinergias de habilidades, géneros, armas, accesorios y arcas de otros personajes. Sin compañeros declarados no se da por hecho que existan. Los tipos de aliado por sí solos no aportan información de su equipo.
+Los peces de Game Master y la clasificación de enemigos comestibles son datos externos. Ingresalos una vez en las opciones PvE cuando los conozcas. El motor calcula la fracción del tope por cada 200 peces hasta 9000 y aplica la restricción de tipo Fish. Sin datos no suma esos efectos.
+
+Alcance
+Las 238 condiciones de 160 entradas se agrupan en 123 reglas. Se recalcula con habilidades elegidas y estadísticas de la primera pasada cuando cambian las ponderaciones. En equipo se toma la primera selección de los compañeros como referencia. Es una búsqueda acotada y no garantiza el óptimo global.
+Se usan requisitos del catálogo y pesos de preferencia para los efectos sin tasa conocida. Por ejemplo, la progresión temporal sin curva publicada usa como referencia una subida lineal durante 60 s y su valor medio. Se toma la duración por oleada y, si no se ingresó, se parte de 60 s o de 180 s para escenarios largos. Para ciertos efectos de azar sin tasa hay pesos convencionales, por ejemplo 0,15. No representan la tasa real del juego. No se simula la rotación completa ni se detectan eventos en vivo. El modo estricto permite comparar qué cambia al quitar esas estimaciones.
+La guía de perfiles usa algunas fichas provisionales como Judecca-Samekh, Mem y Sera. Los efectos de cresta dependen de los rasgos reales obtenidos.
+El catálogo Condiciones-PVE.html funciona localmente y permite buscar por nombre o por la etiqueta automático. Para repetir las pruebas copiá tools/ y ejecutá node tools/test-auto.js, node tools/test-rules.js, node tools/test-analysis.js y node tools/test-profiles.js.
+Base 47c6242811661168c9994b6c079986156e2ca56f con las actualizaciones locales PvE, Perfiles y 669.

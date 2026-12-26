@@ -3518,6 +3518,113 @@
       night:o.field==='night',mountain:o.field==='mountain',town:o.field==='town',water:o.field==='water',desert:o.field==='desert',forest:o.field==='forest',heat:o.field==='heat',foreign:o.field==='foreign'
     }};
   }
+  const AUTO_KEYS=new Set('random Atrophy castTime Demonplate OrderToCharge Fear DT Chocolat OL FoamDeluge Decay Wall SandWeapon SandWall chance Explode evade WitchTime LockOn critChance consecutive FixedTarget Slayer hits Infinity Recharge StarsLull CrossingSouls slow Exsanguinate bruteChance Ace undeadAllies Therion kick Alchemy allyRevive chest maleHeal Geass counterChance tasty GoldenDango leftMate rightMate lowestRes strongest earthHit lightHit thunderHit fireHit iceHit darkHit inedible resistDeath surviveChance SoulSpark guardChance sins staffCrit mysticalDemon demonGod topStr topDef topInt topMnd skillKill cooking mysterial spiritKO ramp spendStock swordArmorTime neutralWeak intDown shield hitStacks speedProc changedClose captain intHigher mndHigher blackKnights nonhumanAllies swordAllies poisoned reverence HydroShell thunderStacks knights sameArk liveParty scout manaStacks deaths4 humanTypes plainHit copies diffGender fishStock femaleAllies femaleSupport machineRamp sharedType costume tastyKill FromZero fireUnits iceUnits cleansed size deadUndead AstralRay emptyMP soldiers mixedGender startStacks magicSurvive Grudge dragonPresent fauna femaleKO mpChance'.split(' '));
+  function inferPvE(db,u,x,o,seconds,skills,stats){
+    const b=x.battle, flags=b.flags, s=b.states, cap=n=>Math.min(1,Math.max(0,Number(n)||0));
+    const modes={},weights={},has=re=>skills.some(k=>re.test(k)),team=x.solo?[]:(o._friends||[]), other=x.solo?[]:b.party.slice(1);
+    const races=team.length?team.map(t=>t.race):other,party=[u.race.toLowerCase(),...races];
+    const count=r=>party.filter(t=>t===r).length;
+    const female=team.filter(v=>v.g==='female').length, alive=x.solo?0:o.alive==null||o.alive===''?races.length:+o.alive;
+    const set=(keys,v,m='auto')=>{for(const k of keys.split(' ')){weights[k]=cap(v);modes[k]=m;}};
+    const est=(k,v)=>set(k,o.strictAuto?0:v,o.strictAuto?'off':'estimate');
+    const known=(k,v)=>set(k,v?1:0);
+    const observed=k=>o[k]!==''&&o[k]!=null;
+    const duration=observed('elapsed')?+o.elapsed:seconds/(x.waves?3:1);
+    const tempo=cap(duration/90),hit=observed('combo')?cap(+o.combo/100):cap(duration*(x.mode==='MAG'?1:2)/100);
+    const magic=x.mode==='MAG',physical=['PHYS','HYB','BREAK'].includes(x.mode),press=x.boss?.65:.35;
+    const spells=Math.ceil(duration/Math.max(1,+o.interval||6));
+    const attacked=flags.has('hit')?1:cap(press*tempo+(x.solo?.35:.1));
+    const special=observed('specialsUsed')?Number(+o.specialsUsed>0):x.mode==='ULTI'?.8:tempo*.55;
+    const enemyEl=String(o.enemyEl||'').toLowerCase(),trait=JSON.stringify(u.tr);
+    const dead=flags.has('dead'),own=(name)=>u.n===name;
+    const names=team.flatMap(t=>t.skills),items=team.flatMap(t=>t.items);
+    known('Atrophy',own('Jeanne'));known('OrderToCharge',/Order to Charge/i.test(trait));
+    if(own('Demonplate Alice'))known('Demonplate',!dead);
+    else est('Demonplate',/Demonplate/.test(trait)?x.boss?.4:.2:0);
+    est('Fear',own('Diablo')?cap(.2+tempo*.45):0);
+    if(observed('specialsUsed'))set('DT CrossingSouls',dead?0:special);else est('DT CrossingSouls',dead?0:special);
+    if(b.hp!=null)known('Chocolat',s.full);else est('Chocolat',x.long?.35:.7);
+    est('OL',own('Alphen')?Math.min(.6,hit*.75):tempo*.45);
+    est('FoamDeluge LockOn',cap(.15+hit*.45));est('Decay',s.close?1:s.far?0:.45);
+    known('Wall',has(/Wall( II)?$/i)||names.some(n=>/Wall( II)?$/i.test(n)));
+    const sand=flags.has('skill')?1:observed('elapsed')&&+o.elapsed===0?0:x.mode==='TANK'?.25:.7;
+    if(flags.has('skill')||observed('elapsed')&&+o.elapsed===0){set('SandWeapon',sand);set('SandWall',1-sand);}else{est('SandWeapon',sand);est('SandWall',1-sand);}
+    est('Explode',special);est('WitchTime evade',s.evaded||flags.has('evaded')?1:attacked*(has(/Evade|Mirage|Illusion/)? .35:.12));
+    est('FixedTarget',flags.has('untargeted')?0:flags.has('debuff')?.9:.4);
+    est('Slayer',x.mode==='ULTI'?.8:tempo*.45);
+    if(x.boss||dead)known('Infinity',!dead);else est('Infinity',special);
+    est('Recharge',attacked*.35);est('StarsLull',tempo*.45);est('slow',has(/Slow|Speed Down/)? .8:x.debuff?.4:0);
+    est('Exsanguinate',/Exsanguinate/i.test(trait)||names.some(v=>/Exsanguinate/i.test(v))?.6:0);
+    known('Ace',!dead&&(!flags.has('lethal')||duration>=40));
+    est('Therion',o.s1Only?1:cap(8/Math.max(8,Number(o.interval||6)*3)));
+    known('kick',own('Chun-Li')&&physical);known('Alchemy',/Alchemy/.test(trait)&&physical);
+    est('Geass',/Lelouch/.test(u.n)?.55:0);est('GoldenDango',o.s1Only?.5:.18);
+    known('leftMate',items.includes('Kithdrake Medallion (Left)'));known('rightMate',items.includes('Kithdrake Medallion (Right)'));
+    known('swordAllies',false);set('swordAllies',team.filter(t=>t.weapons.includes('sword')).length/3);
+    known('sins',names.some(n=>/Seven Deadly Sins (Captain|Member)/.test(n)));
+    known('mysticalDemon mysterial',has(/^Mysterial Power/));known('cooking',has(/Shion.s Cooking is Terrible/));
+    known('blackKnights',skills.includes('Order of the Black Knights'));known('scout',skills.includes('Scout Regiment'));
+    known('HydroShell',skills.includes('Hydro Shell'));known('SoulSpark',skills.includes('Soul Spark'));
+    known('AstralRay',skills.includes('Astral Ray'));known('FromZero',skills.includes('From Zero'));
+    known('Grudge',has(/Grudge/));known('costume',has(/^Mimicry /));
+    known('demonGod',['beast','creature','undead','spirit'].includes(party[0])||has(/Mimicry .(Beast|Creature|Undead|Spirit)/));
+    const vals=stats.slice(2,6),max=Math.max(...vals);
+    for(const [i,k] of ['topStr','topDef','topInt','topMnd'].entries())known(k,vals[i]===max&&vals.filter(v=>v===max).length===1);
+    const int=b.int??stats[4],mnd=b.mnd??stats[5];
+    known('intHigher',int>mnd);known('mndHigher',int<=mnd);
+    const strongest=team.every(a=>a.str<stats[2]);
+    known('strongest',team.length===3&&strongest);known('captain',strongest);
+    known('reverence',party[0]==='god'&&team.filter(a=>a.race==='god').every(a=>a.str<stats[2]));
+    const human=['soldier','sorcerer','knight','sniper'];
+    set('nonhumanAllies',party.filter(r=>!human.includes(r)).length/4);
+    set('humanTypes',new Set(party.filter(r=>human.includes(r))).size/4);
+    set('undeadAllies',count('undead')/4);set('soldiers',count('soldier')/4);set('knights',count('knight')/4);
+    set('liveParty',(alive+1)/4);set('femaleAllies',female/3);set('diffGender',team.filter(t=>t.g!==u.g).length/3);
+    const sexes=new Set([u.g,...team.map(t=>t.g)]);
+    known('mixedGender',sexes.size===3);known('dragonPresent',count('dragon'));known('fauna',party.some(r=>/^(beast|bird|fish|dragon)$/.test(r)));
+    known('femaleSupport',team.some(t=>t.g==='female'&&['HEAL','SUPPORT'].includes(t.mode)));
+    known('sameArk',team.some(t=>t.ark==='Sworn Ally (My Bestie)'));
+    set('copies',(1+team.filter(t=>t.ark==='Paradise Rubel').length)/4);
+    for(const el of ['Fire','Ice'])set(el.toLowerCase()+'Units',(+u.els.includes(el)+team.filter(t=>t.els.includes(el)).length)/4);
+    const fallen=x.solo?0:Math.min(3,+o.fallen||Number(s.allyKO)||0);
+    set('deaths4',fallen/4);set('deadUndead',(fallen+count('undead'))/4);
+    est('femaleKO',fallen&&female?female/Math.max(1,team.length):0);est('spiritKO',fallen&&races.includes('spirit')?.5:0);
+    est('allyRevive',fallen&&has(/Revive|Resurrection|Reviv/)? .65:0);
+    est('maleHeal',team.length?team.filter(t=>t.g==='male').length/team.length:Number(u.g==='male'));
+    const ramp=duration<=60?duration/120:1-30/duration;
+    est('ramp swordArmorTime',ramp);est('machineRamp',ramp*(1-attacked*.5));
+    est('spendStock',magic?Math.min(1,3/spells):0);
+    est('castTime',magic?(1-cap((+o.castBase||x.castBase||0)/80))*(x.nonstack?.35:.6):0);
+    est('consecutive',magic?cap((spells-1)/10):hit);
+    est('hits',hit);est('hitStacks',attacked*tempo);est('startStacks',cap((+o.waveN||1)/3));
+    est('manaStacks',has(/Mana Magic|Mana Power|Mana Burst/)?cap(spells/10):0);
+    const mp=b.mp??(stats[1]>0?100*Math.max(0,1-(+o.mpCost||0)*spells/stats[1]):100);
+    est('emptyMP',cap(1-mp/25));est('random',.25);est('chance',.15);
+    est('critChance',x.canCrit===false?0:cap((observed('critBase')?+o.critBase:10)/100)*.25);
+    est('bruteChance',attacked*.15);est('counterChance',flags.has('counter')?.3:attacked*.1);
+    est('guardChance',flags.has('guard')?.25:u.guard||has(/Guard/)?attacked*.12:0);
+    est('resistDeath surviveChance',flags.has('lethal')?.5:attacked*.05);
+    est('magicSurvive',flags.has('lethal')?.25:attacked*.03);
+    est('mpChance speedProc',attacked*.15);est('shield',attacked*.2);est('staffCrit',.25);
+    for(const el of ['fire','ice','light','dark','earth','thunder'])est(el+'Hit',el===enemyEl?attacked*.2:0);
+    est('thunderStacks',enemyEl==='thunder'?attacked*ramp:0);
+    const res=Object.entries(u.res||{}),low=Math.min(...res.map(a=>a[1]));
+    set('lowestRes',enemyEl&&u.res?.[enemyEl]===low?1/res.filter(a=>a[1]===low).length:0);
+    est('plainHit',x.weak||o.antiReady||flags.has('critical')?0:1-cap((observed('critBase')?+o.critBase:10)/100));
+    known('neutralWeak',!!o.weak);est('intDown',has(/Lostoma|Blazer.*Magic/)?.7:x.debuff?.35:0);
+    est('poisoned',flags.has('Poison')||s.selfPoison?.5:has(/Poison/)? .25:0);
+    est('cleansed',s.afflicted&&has(/Cure|Cleanse|Recovery|Yggdrasil/)? .5:0);
+    const many=x.waves||x.adds||b.n>1;
+    est('size',x.boss?.85:.3);est('changedClose',many&&physical?.45:0);
+    est('sharedType',Math.min(6,b.n|| (many?3:1))/6);est('skillKill',s.kill?1:many&&physical?.65:0);
+    est('chest',x.farm?.55:x.waves?.15:0);
+    // No inferred fish inventory or edible classification without evidence.
+    set('fishStock',Math.floor((+o.fishHeld||0)/200)/45,observed('fishHeld')?'auto':'unknown');
+    const food=o.foodEnemy||'';
+    set('tasty tastyKill',food==='tasty'&&(s.kill||many)?1:0,food?'auto':'unknown');
+    set('inedible',food==='inedible'&&(s.kill||many)?1:0,food?'auto':'unknown');
+    return {weights,modes,roland:own('Ascended Roland')};
+  }
   function activation(c,x,cs){
     const [key,id]=c.slice(2).split('#'),b=x.battle;
     if(!b)return 0;
@@ -3535,7 +3642,15 @@
     if(key==='onlyGod'&&b.self!=='god')return 0;
     if(key==='otherGods'&&x.solo)return 0;
     if(key==='neutralWeak'&&!x.els?.includes('None'))return 0;
-    if(key==='changedClose'&&!s.close)return 0;
+    if(key==='changedClose'&&s.far)return 0;
+    if(AUTO_KEYS.has(key)&&x.inferred){
+      if(key==='Demonplate'&&x.inferred.roland&&w.length!==1)return 0;
+      if(key==='mysticalDemon'&&!s.demon||key==='staffCrit'&&!w.includes('staff')||key==='swordArmorTime'&&(!w.includes('sword')||x.atype!=='armor')||key==='machineRamp'&&!w.includes('machine')||key==='bruteChance'&&!s.brute)return 0;
+      if((key==='SandWeapon'||key==='GoldenDango')&&w.length!==1)return 0;
+      if(key==='SandWall'&&w.length!==1&&!Object.hasOwn(b.manual,id))return 1;
+      if(Object.hasOwn(b.manual,id))return Math.min(1,Math.max(0,Number(b.manual[id])/100))||0;
+      return x.inferred.weights[key]||0;
+    }
     if(key==='same'&&b.flags.has('same'))return 1;
     if(key==='kills')return s.kills6;
     if(key==='killStacks')return s.kills10;
@@ -3864,6 +3979,8 @@
     const pressure=({never:0,sometimes:.25,often:.65,always:1})[opts.capState]??(ceiling&&hit>=ceiling?1:0);
     const capped=typeof pressure==='number'?pressure:0;
     Object.assign(base,{capped,canCrit,castBase:keyP==='Yuda'&&!String(opts.castBase??'')?70:num('castBase',80)});
+    const initialSkills=[...new Set([...(opts._chosen?[...U.bd,...U.bm]:base.skillSet),...(opts.insight?U.ins:[]),...(opts._chosen||[])])];
+    base.inferred=inferPvE(db,U,base,opts,seconds,initialSkills,opts._stats||U.st||[0,0,0,0,0,0]);
     const pursuit=(a,c)=>!a?'':a[0]==='Sandwyrm'&&mode==='MAG'&&c.els.length===1&&c.els[0]==='Earth'?'earth':
       a[0]==='Icy Guardian'&&canCrit&&mode!=='MAG'&&num('iceRes')<100?'ice':
       a[0]==="Heaven's Bow Star-Lord"&&canCrit?'crit':'';
@@ -4300,6 +4417,9 @@
 
     const cut = { remove: [], left: total }; // la lista ya se arma con su SC
     // cresta
+    const finalSkills=[...new Set([...U.bd,...U.bm,...(opts.insight?U.ins:[]),...chosen.map(i=>db.skills[i][0])])];
+    ctx.skillSet=finalSkills;
+    ctx.inferred=inferPvE(db,U,ctx,opts,seconds,finalSkills,opts._stats||U.st||[0,0,0,0,0,0]);
     const crest = pickCrest(db, U, mode, dmg, els, {...ctx,castBase:Math.min(80,cast0+chosen.reduce((s,i)=>s+castGain(i),0))}, own);
     if (crest.none) warn.push('No marcaste ninguna cresta.');
     // insight
@@ -4362,10 +4482,16 @@
     const stats = { base: base6, gear: gearFlat.map(Math.round), pct: pctS, cond: condS, wMul, aMul, final: fin6, condSrc: [...new Set(condSrc)].slice(0, 12),
       battle: (buffPct, withCond) => base6.map((b, k) => Math.round((b + gearFlat[k]) * (1 + (pctS[k] + (withCond ? condS[k] : 0) + ([2, 3, 4, 5].includes(k) ? buffPct : 0)) / 100))) };
     // ---------- potencia: un número para comparar builds del mismo rol (no es daño real) ----------
+    const refined=inferPvE(db,U,ctx,opts,seconds,finalSkills,fin6);
+    if(!opts._chosen&&[...AUTO_KEYS].some(k=>refined.weights[k]!==base.inferred.weights[k])){
+      return build(db,unitName,mode,own,{...opts,_chosen:chosen.map(i=>db.skills[i][0]),_stats:fin6});
+    }
+    ctx.inferred=refined;
     const skillPow = chosen.reduce((t, i) => t + (isOff(db.skills[i], mode) || ['HEAL', 'SUPPORT', 'TANK'].includes(mode) ? val(db.skills[i]) * db.skills[i][1] : 0), 0);
     const mainK = { MAG: 4, HEAL: 5, SUPPORT: 5, TANK: 3, HYB: 4 }[mode] || 2;
     const trPow = (U.tr || []).reduce((t, tr) => t + [...String(tr[1]).matchAll(/(?:damage|STR|INT|MND|healing)[^.+]{0,20}\+(\d+)%/gi)].reduce((a, m) => a + Math.min(+m[1], 300), 0), 0);
-    const power = Math.round((G.total + (ark ? arkScore(ark, ctx) : 0)) * 2 + skillPow * 3 + fin6[mainK] / 20 + trPow * 1.5);
+    const autoGear=G.total+[w1,w2,armorIt,...accs].filter(Boolean).reduce((v,it)=>v+scoreItem(U,it,ctx)-scoreItem(U,it,{...ctx,inferred:base.inferred}),0);
+    const power = Math.round((autoGear + (ark ? arkScore(ark, ctx) : 0)) * 2 + skillPow * 3 + fin6[mainK] / 20 + trPow * 1.5);
     // ---------- cómo jugarla ----------
     const A = U.atk || {}, play = [];
     const skl = ['skill1', 'skill2', 'skill3'].filter(k => A[k]).map(k => A[k]);
@@ -4395,7 +4521,12 @@
     const duration=num('buffTime',3600)*(ark?.[0]==='Vell=de=Org'&&opts.extendOK?1.5:1);
     const selectedItems=[w1,w2,armorIt,...accs].filter(Boolean);
     const activeRules=selectedItems.flatMap(it=>it[11]).concat(ark?ark[4]:[]).flatMap(t=>t[1].filter(c=>c.startsWith('q:')).map(c=>[c.split('#')[1],condFactor(t[1],ctx)]));
-    const analysis={activeRules,profile:keyP,needDual, effective:hit&&ceiling?Math.min(hit,ceiling):0,seconds,proc,crit,canCrit,speed,covered,anti:covered||keyP==='SShida'&&selected.includes('Mimicry ['+r+']')||selected.some(n=>targetNames.includes(n)),len,duration,casts,attempts,cost,tick,
+    const ruleSources={};
+    for(const [id] of activeRules){
+      const key=db.events.find(e=>e.id===id)?.key;
+      if(AUTO_KEYS.has(key))ruleSources[id]=Object.hasOwn(ctx.battle.manual,id)?'manual':refined.modes[key];
+    }
+    const analysis={ruleSources,activeRules,profile:keyP,needDual, effective:hit&&ceiling?Math.min(hit,ceiling):0,seconds,proc,crit,canCrit,speed,covered,anti:covered||keyP==='SShida'&&selected.includes('Mimicry ['+r+']')||selected.some(n=>targetNames.includes(n)),len,duration,casts,attempts,cost,tick,
       extra:proc&&num('procPct',1000)?+(num('procPct',1000)*(proc==='earth'?1:crit/100)*(proc==='ice'?1-num('iceRes')/100:1)*(selected.includes('Extra Attack Boost')?1.1:1)).toFixed(2):null};
     return { analysis, ctx, stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), fss, subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
   }
@@ -4423,10 +4554,14 @@
     squads.forEach((sq, si) => sq.forEach(m => { const U = db.unitBy.get(m.unit); if (!U) return; const k = U.c || U.n; if (seen.has(k) && seen.get(k).sq !== si) out.warn.push(`${seen.get(k).n} y ${U.n} son variantes de ${k}: no pueden ir en escuadrones distintos.`); else if (seen.has(k)) out.warn.push(`${seen.get(k).n} y ${U.n} son el mismo personaje (${k}).`); else seen.set(k, { n: U.n, sq: si }); }));
     for (const sq of squads) {
       const members = sq.filter(m => db.unitBy.get(m.unit));
-      const runOnce = extra => { const party = { S: [], P: [] }; const result=[];
+      const runOnce = (extra,previous=[]) => { const party = { S: [], P: [] }; const result=[];
         // Resolve party-wide buffs first while preserving display and lock indices.
         const priority=m=>m.mode==='SUPPORT'?2:m.mode==='HEAL'?1:0;
-        members.map((m,k)=>({m,k})).sort((a,b)=>priority(b.m)-priority(a.m)).forEach(({m,k})=>{ const opts = { ...common, ...m.opts, teamTypes:members.map(m=>db.unitBy.get(m.unit).race.toLowerCase()),alive:members.length-1, lock: { ...(m.opts && m.opts.lock || {}), skills: [...((m.opts && m.opts.lock && m.opts.lock.skills) || []), ...((extra[k]) || [])] }, party }; const r = build(db, m.unit, m.mode, own, opts); party.S.push(...r.partyOut.S); party.P.push(...r.partyOut.P); result[k]=r; }); return result; };
+        members.map((m,k)=>({m,k})).sort((a,b)=>priority(b.m)-priority(a.m)).forEach(({m,k})=>{ const opts = { ...common, ...m.opts, _friends:members.flatMap((v,index)=>{
+          if(index===k)return [];
+          const u=db.unitBy.get(v.unit),p=previous[index];
+          return [{race:u.race.toLowerCase(),g:u.g,els:u.els,mode:v.mode,skills:[...u.bd,...u.bm,...(p?.chosenIdx||[]).map(i=>db.skills[i][0])],str:p?.stats.final[2]||u.st?.[2]||0,items:p?.accs.map(i=>i[1])||[],weapons:p?.ctx.wtypes||[],ark:p?.ark?.[0]}];
+        }), teamTypes:members.map(m=>db.unitBy.get(m.unit).race.toLowerCase()),alive:members.length-1, lock: { ...(m.opts && m.opts.lock || {}), skills: [...((m.opts && m.opts.lock && m.opts.lock.skills) || []), ...((extra[k]) || [])] }, party }; const r = build(db, m.unit, m.mode, own, opts); party.S.push(...r.partyOut.S); party.P.push(...r.partyOut.P); result[k]=r; }); return result; };
       let res = runOnce({});
       // habilidades de grupo: si 2 o más pegan con el mismo elemento (o van al especial), las llevan juntos
       const extra = {}, notes = [];
@@ -4441,7 +4576,7 @@
       const ph = dps.filter(k => ['PHYS', 'HYB'].includes(res[k].mode));
       if (ph.length >= 2 && teachAll('Order of the Black Knights')) { ph.forEach(k => (extra[k] = extra[k] || []).push('Order of the Black Knights')); notes.push('Order of the Black Knights: la llevan los de técnicas.'); }
       if (common.race === 'God' && dps.length >= 2 && teachAll('Demon Slayers')) { dps.forEach(k => (extra[k] = extra[k] || []).push('Demon Slayers')); notes.push('Demon Slayers: contra Dioses, la llevan los atacantes.'); }
-      if (Object.keys(extra).length) res = runOnce(extra);
+      if (members.length>1||Object.keys(extra).length) res = runOnce(extra,res);
       // sinergias de rasgos: uno pone un estado y otro pega más contra enemigos con ese estado
       const ST = ['Poison', 'Burn', 'Freeze', 'Paralysis', 'Blind', 'Silence', 'Stun', 'Sleep', 'Curse', 'Bleed', 'Weakness', 'Break', 'debuff'];
       const gives = r => ST.filter(x => new RegExp('(inflict|apply|applies|cause|give)[^.]{0,40}' + x, 'i').test(JSON.stringify(r.unit.tr) + ' ' + r.rows.map(y => y.d).join(' ')));
@@ -4529,6 +4664,6 @@
     return { own: out, opts: { ...opts, lock } };
   }
 
-  const api = { FLAG_KEYS,battleState,activation,condFactor, augment, versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, availableModes, ES, ELES, makeDB, build, canEquip };
+  const api = { AUTO_KEYS,inferPvE,FLAG_KEYS,battleState,activation,condFactor, augment, versions, rateItems, rateArks, buildTeam, RACES, RACE_GROUP, ROLE, ALL_MODES, availableModes, ES, ELES, makeDB, build, canEquip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LCE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
