@@ -21,6 +21,9 @@
   const sceneName=o=>pv(1+Math.max(0,scenarios.indexOf(o?.scenario)));
   const lab=(es,en,pt)=>({es,en,pt}[T.lang]||en);
   const metrics={
+    otherSpells:['Fysolophr · magias ofensivas de otros entre lanzamientos','Fysolophr · other attack spells between casts','Fysolophr · magias de outros entre ataques',10],
+    hasTank:['Otro aliado atrae al enemigo (en equipos se detecta el tanque)','Ally tank','Aliado tanque',true],
+    moving:['Movimiento continuo durante el combate','Continuous movement','Movimento contínuo',true],
     strictAuto:['Solo efectos comprobables y ajustes manuales','Verified conditions and manual overrides only','Somente condições verificáveis e ajustes manuais',true],
     fishHeld:['Peces en inventario · Game Master','Fish held · Game Master','Peixes · Game Master',9000],
     foodEnemy:['Enemigo · comida','Enemy food type','Tipo de alimento',['','Auto','Auto','Auto'],['tasty','Comestible','Tasty','Comestível'],['inedible','No comestible','Inedible','Não comestível']],
@@ -98,7 +101,12 @@
     return o;
   }
   function showRules(r){
-    const root=document.querySelector('#res .combatReport');if(!root||!r.analysis?.activeRules?.length)return;
+    const root=document.querySelector('#res .combatReport');if(root&&root.firstElementChild?.tagName==='H3'){
+      const d=document.createElement('details'),title=document.createElement('summary');
+      d.open=true;title.textContent=root.firstElementChild.textContent;root.firstElementChild.remove();
+      d.append(title,...root.childNodes);root.append(d);
+    }
+    if(!root||!r.analysis?.activeRules?.length)return;
     const d=document.createElement('details'),s=document.createElement('summary');
     s.textContent=lab('Comprobar condiciones','Check conditions','Verificar condições')+' · '+r.analysis.activeRules.length;
     d.append(s);
@@ -116,7 +124,7 @@
       note.textContent=lab('Pesos de selección según la build y el combate. Las estimaciones no son probabilidades del juego.','Selection weights based on build and battle. Estimates are not in-game probabilities.','Pesos de seleção por build e combate. Estimativas não são probabilidades do jogo.');
       d.prepend(note);d.prepend(s);
     }
-    root.append(d);
+    (root.querySelector('details')||root).append(d);
   }
   function drawMetrics(o){
     const root=$('combatMetrics');
@@ -443,14 +451,14 @@
     $('el').innerHTML = `<option value="">${esc(t('allMine'))}</option>` + elList.map(e => `<option value="${e}" ${e === pe ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}</option>`).join('');
     if (pe && !elList.includes(pe)) $('el').value = '';
     const order = modesFor(U);
-    $('roles').innerHTML = order.map(m => `<button data-m="${m}" class="${m === role ? 'on ' : ''}${U.modes.slice(0, 2).includes(m) ? 'star' : ''}">${esc(T.role(m, LCE))}</button>`).join('');
+    $('roles').innerHTML = order.map(m => `<button data-m="${m}" class="${m === role ? 'on ' : ''}${U.modes.slice(0, 2).includes(m) ? 'star' : ''}">${m==="SUPPORT"&&U.n==="Archbeing Labyreth"?"Debuffer / Soporte":esc(T.role(m, LCE))}</button>`).join('');
   }
   $('roles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; role = b.dataset.m; lock = {}; showRoles(); go(); });
   $('go').addEventListener('click', () => go());
   $('stickyGo').addEventListener('click', () => go());
   ['el', 'focus', 'etype', 'eel', 'erace', 'ins', 'excl'].forEach(id => $(id).addEventListener('change', () => { if (curUnit) go(); }));
   $('sc').addEventListener('change', () => { if (curUnit) { if (S.u[curUnit.n]) { S.u[curUnit.n].sc = +$('sc').value; save(); } go(); } });
-  function optsNow() { return { ...readScene(), sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked && !!(curUnit && curUnit.ins.length), lock: JSON.parse(JSON.stringify(lock)), ...exclOf($('excl').value) }; }
+  function optsNow() { return { ...readScene(), ...(curUnit?.n==='Archbeing Labyreth'&&role==='SUPPORT'?{debuff:true}:{}), sc: +$('sc').value, el: $('el').value || undefined, focus: $('focus').value, enemyType: $('etype').value || undefined, enemyEl: $('eel').value || undefined, race: $('erace').value || undefined, insight: $('ins').checked && !!(curUnit && curUnit.ins.length), lock: JSON.parse(JSON.stringify(lock)), ...exclOf($('excl').value) }; }
   function exclOf(k) {
     const b = S.saved[+k]; if (k === '' || !b || !b.res) return {};
     return { excludeItems: b.res.items || [], excludeArks: b.res.ark ? [b.res.ark] : [], exclName: b.name };
@@ -657,11 +665,15 @@
 
   // ---------- equipo ----------
   function teamCfg() { if (!S.team) S.team = { n: 1, sq: [[{}, {}, {}, {}]] }; while (S.team.sq.length < 4) S.team.sq.push([{}, {}, {}, {}]); return S.team; }
+  $('auto9').onchange=()=>{$('pool9').hidden=!$('auto9').checked;$('sqs').hidden=$('auto9').checked;};
   function renderTeamSlots() {
+    const sel=new Set([...$('candidates9').selectedOptions].map(o=>o.value));
+    const names=Object.keys(S.u).filter(n=>DB.unitBy.has(n)).sort();
+    $('candidates9').replaceChildren(...names.map(n=>new Option(n,n,false,sel.has(n))));
     const T0 = teamCfg(); $('nsq').value = String(T0.n || 1);
     let h = '';
     for (let s = 0; s < (T0.n || 1); s++) {
-      h += `<div class="card"><h3>${esc(t('squad', s + 1))}</h3><div class="squad">` + T0.sq[s].map((m, k) => `<div class="slot"><b>${esc(t('slotN', k + 1))}</b><input list="allUnits" data-s="${s}" data-k="${k}" data-f="unit" value="${esc(m.unit || '')}" placeholder="${esc(t('unitPh'))}" autocomplete="off"><select data-s="${s}" data-k="${k}" data-f="mode"><option value="">${esc(t('autoRole'))}</option>${MODES.map(x => `<option value="${x}" ${m.mode === x ? 'selected' : ''}>${esc(T.role(x, LCE))}</option>`).join('')}</select><select data-s="${s}" data-k="${k}" data-f="el"><option value="">${esc(t('allMine'))}</option>${ELX.map(e => `<option value="${e}" ${m.el === e ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}</option>`).join('')}</select></div>`).join('') + `</div></div>`;
+      h += `<div class="card"><h3>${esc(t('squad', s + 1))}</h3><div class="squad">` + T0.sq[s].map((m, k) => `<div class="slot"><b>${esc(t('slotN', k + 1))}</b><select data-s="${s}" data-k="${k}" data-f="unit"><option value="">—</option>${names.map(n=>`<option ${m.unit===n?"selected":""}>${esc(n)}</option>`).join("")}</select><select data-s="${s}" data-k="${k}" data-f="mode"><option value="">${esc(t('autoRole'))}</option><option value="DEBUFF" ${m.mode==="DEBUFF"?"selected":""}>Debuffer</option>${MODES.map(x => `<option value="${x}" ${m.mode === x ? 'selected' : ''}>${esc(T.role(x, LCE))}</option>`).join('')}</select><select data-s="${s}" data-k="${k}" data-f="el"><option value="">${esc(t('allMine'))}</option>${ELX.map(e => `<option value="${e}" ${m.el === e ? 'selected' : ''}>${esc(t('only') + ' ' + T.el(e, LCE))}</option>`).join('')}</select></div>`).join('') + `</div></div>`;
     }
     $('sqs').innerHTML = h;
   }
@@ -674,8 +686,45 @@
   });
   $('tgo').addEventListener('click', () => {
     const T0 = teamCfg();
-    const squads = T0.sq.slice(0, T0.n || 1).map(sq => sq.filter(m => m.unit && DB.unitBy.get(m.unit)).map(m => { const U = DB.unitBy.get(m.unit); return { unit: U.n, mode: m.mode || U.modes[0], opts: { el: m.el || undefined, sc: (S.u[U.n] && S.u[U.n].sc) || 100 } }; }));
-    const common = { ...readBattle(),strictAuto:!!$('cm_strictAuto')?.checked,scenario:$('scene').value,seconds:$('cm_seconds')?.value, focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
+    const goal=$('goal9').value;
+    let plan=T0.sq.slice(0,T0.n||1);
+    if($('auto9').checked){
+      const sel=[...$('candidates9').selectedOptions].map(o=>o.value);
+      let pool=(sel.length?sel:Object.keys(S.u)).map(n=>DB.unitBy.get(n)).filter(Boolean);
+      const count=new Set(pool.map(u=>u.c||u.n)).size;
+      if(count<T0.n){$('tres').textContent='Faltan personajes distintos para armar todos los equipos.';return;}
+      plan=plan.map((_,j)=>{
+        const team=[],size=Math.min(4,Math.floor(count/T0.n)+(j<count%T0.n?1:0));
+        while(team.length<size){
+          const ranked=pool.map(u=>{
+            const modes=modesFor(u),target=goal==='DEBUFF'?'SUPPORT':goal;
+            const mode=modes.find(m=>goal==='survive'?['TANK','HEAL','SUPPORT'].includes(m):m===target)||modes[0]||u.modes[0];
+            const [hp,mp,str,def,int,mnd]=u.st||[0,0,0,0,0,0];
+            let score=(goal==='survive'||mode==='TANK'?hp/10+def+mnd:mode==='MAG'?int+mp:mode==='HYB'?str+int:mode==='HEAL'||mode==='SUPPORT'?mp+mnd:str*1.3)/100;
+            if(mode===target)score+=35;
+            if(goal==='DEBUFF'&&/give all enemies.*debuff/i.test(JSON.stringify(u.tr)))score+=35;
+            if(goal==='survive'&&['HEAL','TANK','SUPPORT'].includes(mode))score+=18;
+            if(!goal&&!['MAG','HYB','PHYS','ULTI'].includes(mode))score-=8;
+            const text=(u.tr||[]).map(t=>t[1]).join(' ');
+            if($('encounter').value==='boss'&&/damage (?:dealt )?to boss/i.test(text))score+=8;
+            if(($('waves9').checked||$('encounter').value==='adds')&&/when defeating|each wave|wave end/i.test(text))score+=6;
+            if($('trace').value&&text.toLowerCase().includes('anti-'+$('trace').value.toLowerCase()))score+=10;
+            if(team.length&&/give all allies|give other allies/i.test(text))score+=4;
+            score+=(S.u[u.n].sc||100)/10;
+            const link=(a,b)=>a.n==='Eris Greyrat'&&b.g==='male'&&b.modes.includes('MAG')?32:a.n==='Emperor Lelouch'&&b.els.includes('Light')?16:a.n==='Estelle Bright'&&b.modes.includes('PHYS')?14:a.n==='Spirit Maiden Sera'?12:0;
+            const pair=b=>link(u,b)+link(b,u);
+            score+=team.length?Math.max(...team.map(v=>pair(DB.unitBy.get(v.unit)))):size>1?Math.max(0,...pool.filter(b=>b!==u).map(pair))*.45:0;
+            return {u,mode,score};
+          }).sort((a,b)=>b.score-a.score);
+          const {u,mode}=ranked[0];team.push({unit:u.n,mode});
+          pool=pool.filter(b=>(b.c||b.n)!==(u.c||u.n));
+        }
+        return team;
+      });
+    }
+    const squads=plan.map(sq=>sq.filter(m=>m.unit&&S.u[m.unit]&&DB.unitBy.has(m.unit)).map(m => { const U = DB.unitBy.get(m.unit); return { unit: U.n, mode: m.mode==='DEBUFF'?'SUPPORT':m.mode || modesFor(U).find(v=>goal==='survive'?['TANK','HEAL','SUPPORT'].includes(v):v===(goal==='DEBUFF'?'SUPPORT':goal)) || U.modes[0], opts: { debuff:m.mode==='DEBUFF'||goal==='DEBUFF'||U.n==='Archbeing Labyreth'&&m.mode==='SUPPORT', el: m.el || undefined, sc: (S.u[U.n] && S.u[U.n].sc) || 100 } }; }));
+    if(!squads.some(s=>s.length)){$('tres').textContent='Seleccioná personajes de tu colección.';return;}
+    const common = { ...readScene(),encounter:$('encounter').value,waves:$('waves9').checked,focus:goal==='survive'?'tank':$('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
     const res = LCE.buildTeam(DB, squads, own(), common);
     let h = res.warn.length ? `<div class="card warn"><ul>${res.warn.map(w => `<li>${esc(T.msg(w))}</li>`).join('')}</ul></div>` : '';
     res.squads.forEach((sq, si) => {
@@ -691,12 +740,14 @@
       h += '</div>';
     });
     $('tres').innerHTML = `<div class="bar"><button class="sm" id="tShare">${esc(t('shareTeam'))}</button><span id="tsm" class="count"></span></div>` + h;
-    LAST_TEAM = { squads: T0.sq.slice(0, T0.n || 1), n: T0.n, common };
+    teamResults=res.squads.flatMap(x=>x.members); LAST_TEAM = { squads: plan, n: T0.n, common };
   });
-  let LAST_TEAM = null;
+  let LAST_TEAM = null,teamResults=[];
   $('tres').addEventListener('click', async e => {
     if (e.target.id === 'tShare' && LAST_TEAM) { const link = location.href.split('#')[0] + '#t=' + (await pack(LAST_TEAM)); try { await navigator.clipboard.writeText(link); $('tsm').textContent = t('shareOk'); } catch (er) { prompt('', link); } return; }
-    const b = e.target.closest('button[data-open]'); if (!b) return; $('unit').value = b.dataset.open; role = b.dataset.mode; lock = {}; location.hash = '#armar'; showRoles(); go(); });
+    const b = e.target.closest('button[data-open]'); if (!b) return; $('unit').value = b.dataset.open; role = b.dataset.mode; lock = {}; location.hash='#armar';showRoles();
+    const r=teamResults.find(x=>x.unit.n===b.dataset.open&&x.mode===role);
+    if(r){const o={...r.teamOptions};delete o.party;last={r,o,unit:r.unit.n,mode:role};$('el').value=o.el||'';render(r,o);showRules(r);}else go(); });
 
   // ---------- mis builds ----------
   function renderSaved() {
@@ -860,7 +911,8 @@
   const VIEWS = ['coleccion', 'armar', 'equipo', 'guardadas', 'jefes', 'comunidad', 'herramientas', 'respaldo', 'info'];
   function route() {
     const v = (location.hash || '#coleccion').slice(1);
-    const ok = VIEWS.includes(v) ? v : 'coleccion';
+    $(v==='equipo'?'teamHome':'battleHome').after($('scene').closest('label'),$('pvDetails'));
+    if(v==='equipo'&&DB)renderTeamSlots(); const ok = VIEWS.includes(v) ? v : 'coleccion';
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ok));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
   }

@@ -1,7 +1,8 @@
 /* Pestañas Jefes, Comunidad y Herramientas, perfil, tutorial y novedades. Usa window.APP (app.js). */
 (function () {
-  const VERSION = 8;
+  const VERSION = 9;
   const CHANGES = [
+    [9,'2026-12-26',{es:'Equipos manuales o automáticos con tu colección, objetivo de combate, oleadas, ajustes de jefe y arcas únicas. Revisión de condiciones de habilidades, SC y roles de Labyreth y Lelouch. Análisis plegable.',en:'Automatic teams, unique arks, encounter settings, skill conditions, roles and collapsible analysis.',pt:'Equipes automáticas, arcas únicas, ajustes de combate, condições de habilidades, funções e análise recolhível.'}],
     [8, '2026-12-26', {
       es: 'Arcas, crestas y habilidades por rol. El buscador de arcas y la build automática usan la misma puntuación. Las crestas se comparan por estadísticas fijas y hasta tres rasgos posibles según elemento, armas, debilidad y límite de daño. Las habilidades se priorizan según el objetivo del combate dentro de tus SC y FSS.',
       en: 'Arks, crests and skills by role. Ark search and automatic builds share a scoring system. Crest rankings use fixed stats and up to three possible traits based on element, weapons, weakness and damage cap. Skill priorities follow the battle goal within SC and FSS limits.',

@@ -1,0 +1,4 @@
+Actualización sobre la v8. Guardá una copia previa y reemplazá los archivos en la raíz respetando las carpetas. Conservá data, i18n.js y el resto del sitio. Recargá con Ctrl+F5.
+En Equipos elegí cantidad, escenario, objetivo y ajustes. Para la selección automática marcá la casilla y elegí candidatos con Ctrl o Shift. Sin selección se considera toda tu colección. El orden de asignación influye en las arcas disponibles. Las habilidades enseñadas se pueden compartir.
+La selección usa estadísticas, roles y sinergias reconocidas. Algunas pasivas aparecen en inglés para revisar sus condiciones. No se simulan todas las interacciones. Las recomendaciones de crestas no garantizan rasgos desbloqueados. El motor prioriza consumir SC con habilidades elegibles y respeta el límite.
+Fysolophr requiere informar magias ofensivas ajenas entre lanzamientos. El valor inicial es cero.

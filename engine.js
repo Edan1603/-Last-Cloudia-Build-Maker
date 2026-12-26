@@ -47,6 +47,7 @@
 
   function makeDB(d) {
     const db = { skills: d.skills, arks: d.arks, items: d.items, units: d.units, crests: d.crests, meta: d.meta };
+    for(const u of db.units)if(['Archbeing Labyreth','Emperor Lelouch'].includes(u.n)&&!u.modes.includes('SUPPORT'))u.modes.push('SUPPORT');
     db.skillIdx = new Map(d.skills.map((s, i) => [s[0], i]));
     db.unitBy = new Map(d.units.map(u => [u.n, u]));
     db.itemBy = new Map(d.items.map(it => [it[0], it]));
@@ -3656,6 +3657,7 @@
       if((key==='SandWeapon'||key==='GoldenDango')&&w.length!==1)return 0;
       if(key==='SandWall'&&w.length!==1&&!Object.hasOwn(b.manual,id))return 1;
       if(Object.hasOwn(b.manual,id))return Math.min(1,Math.max(0,Number(b.manual[id])/100))||0;
+      if(id==='261.0')return x.otherSpells/10||0;
       return x.inferred.weights[key]||0;
     }
     if(key==='same'&&b.flags.has('same'))return 1;
@@ -4041,10 +4043,10 @@
     const neutral = opts.el === 'None' && U.modes.includes('MAG');
     let els = neutral ? ['None'] : opts.el && U.els.includes(opts.el) ? [opts.el] : U.els.slice();
     const scenario=opts.scenario || (opts.focus==='farm'?'FARMING':'BOSS_SHORT');
-    const waves=['MULTI_WAVE','FARMING','TOWER'].includes(scenario);
-    const solo=scenario==='SOLO_CHALLENGE';
+    const waves=!!opts.waves||['MULTI_WAVE','FARMING','TOWER'].includes(scenario);
+    const solo=opts.alive===0||scenario==='SOLO_CHALLENGE';
     const base={strictAuto:!!opts.strictAuto,offensive:(!opts.focus||opts.focus==='dmg')&&['MAG','PHYS','HYB','ULTI'].includes(mode),spellOnly:mode==='MAG'&&(!opts.focus||opts.focus==='dmg'),noAura:!!opts.noAura,mode,dmg,race:U.race,els,wtypes:[],atype:null,shape:'one',scenario,solo,waves,
-      farm:scenario==='FARMING' && opts.loot, boss:!waves || !!opts.finalBoss, adds:waves||!!opts.adds,
+      farm:scenario==='FARMING' && opts.loot, boss:opts.encounter?opts.encounter!=="mob":!waves || !!opts.finalBoss, adds:opts.encounter?["mob","adds"].includes(opts.encounter):waves||!!opts.adds,
       long:solo||['TOWER','BOSS_LONG_AUTO','BOSS_LONG_MANUAL'].includes(scenario),
       speed:['TIME_ATTACK','FARMING','BOSS_SHORT'].includes(scenario),
       auto:scenario==='BOSS_LONG_AUTO'||scenario==='FARMING',external:!solo && !!opts.external,
@@ -4053,7 +4055,7 @@
 
     // ---------- equipo y arca (se eligen juntos; con sustitutos) ----------
     const lock = {...opts.lock};
-    Object.assign(base,{battle:battleState(opts,U),guideUnit:String(U.id),skillSet:[...U.bd,...U.bm,...(opts.lock?.skills||[])],profile,rear:!!opts.rear,debuff:!!opts.debuff});
+    Object.assign(base,{battle:battleState(opts,U),guideUnit:String(U.id),skillSet:[...U.bd,...U.bm,...(opts.lock?.skills||[])],profile,otherSpells:Math.max(0,Math.min(10,Number(opts.otherSpells)||0)),rear:!!opts.rear&&!!opts.hasTank&&!solo,debuff:!!opts.debuff});
     // Player observations are estimates; no universal damage formula is assumed.
     const num=(k,max=100)=>Math.max(0,Math.min(max,Number(opts[k])||0));
     const seconds=num('seconds',3600)||(base.long?180:60);
@@ -4247,6 +4249,12 @@
     function check(i) {
       const [n, sc, k, groups, scope, el, cond, fam] = db.skills[i];
       if (el && el !== 'Elem4' && mode !== 'TANK' && !els.includes(el) && !(n === 'Holy Enhance' && (mode === 'HEAL' || mode === 'SUPPORT')) && !/Shield|Wall|Resist|Armor/.test(n)) return 'elemento';
+      const desc=db.skills[i][8]||'';
+      if(wt.length && /no weapon is equipped|when unarmed/i.test(desc))return 'equipo';
+      if(/from behind|from the rear/i.test(desc)&&(!ctx.rear||mode==='TANK'))return 'posición';
+      if(/non-boss enem/i.test(desc)&&!ctx.adds)return 'objetivo';
+      if(/Horror-type enemies/i.test(desc)&&!['Creature','Undead','Spirit'].includes(opts.race))return 'raza';
+      if(/continual movement/i.test(desc)&&(!opts.moving||ctx.solo))return 'movimiento';
       if (!condOk(cond)) return 'equipo';
       if (fam === 'REVIVE' && gRev) return 'equipo-revive';
       for (const g of groups) {
@@ -4382,6 +4390,22 @@
       if(profile[4].test(n)||battery&&batterySpell.test(n)||mimics&&n.startsWith('Mimicry [')||
          keyP==='Mem'&&n==='Backstab'||keyP==='STele'&&n==='Magleon'||keyP==='ALaby'&&/^(Weak|Full Charge)$/.test(n))pool.add(i);
     }
+    // Sustain is secondary to the role's main effects.
+    function sustainScore(i){
+      const [n,c]=db.skills[i];
+      if(!teach.has(i)||ban.has(i)||!has(n)||check(i)||c<=0||U.bm.includes(n))return 0;
+      if(n==='Proud Force'&&canCrit&&DPS)return 5;
+      if(n==='Sorcery Awaken'&&mode==='MAG'||n==='Awaken'&&mode!=='MAG')return 3;
+      if(n==='Auto Protection'&&opts.enemyType!=='mg'||n==='Auto Magic Barrier'&&opts.enemyType!=='ph')return 4;
+      if(n==='Auto Regeneration'&&ctx.long||n==='Decoy'&&!gRev)return 3;
+      if(/^HP Up( |$)/.test(n))return .25*c;
+      return 0;
+    }
+    const reserves=new Map();
+    for(const i of teach.keys()){
+      const v=sustainScore(i);
+      if(v){pool.add(i);reserves.set(i,v);}
+    }
     function merit(i) {
       const [n,c,k,groups,,el,,,d='']=db.skills[i];
       if (!teach.has(i)||ban.has(i)||!has(n)||check(i)||c<=0||U.bm.includes(n)) return 0;
@@ -4454,7 +4478,7 @@
       if(mode==='SUPPORT'&&/all allies/i.test(d))w+=ctx.long?16:8;
       return w;
     }
-    const candidates=[...pool].map(i=>[i,roleMerit(db.skills[i],ctx,merit(i))]).filter(x=>x[1]>0)
+    const candidates=[...pool].map(i=>[i,roleMerit(db.skills[i],ctx,merit(i))||reserves.get(i)||0]).filter(x=>x[1]>0)
       .sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
     const utilityById=new Map(candidates);
     const stride=limit+1, size=stride*(1<<slots.length);
@@ -4477,7 +4501,8 @@
         dp=next;
       }
       let best=0;
-      dp.forEach((x,j)=>{if(x&&(x.value>dp[best].value || (x.value===dp[best].value && j%stride<best%stride))) best=j;});
+      const rank=(x,j)=>Math.floor(x.value/10000)*1000000+(j%stride)*10000+x.value;
+      dp.forEach((x,j)=>{if(x&&rank(x,j)>rank(dp[best],best))best=j;});
       const path=[];
       for(let a=dp[best];a.prev;a=a.prev) path.push(a);
       return path.reverse();
@@ -4653,16 +4678,16 @@
     const out = { squads: [], warn: [] };
     const seen = new Map();
     squads.forEach((sq, si) => sq.forEach(m => { const U = db.unitBy.get(m.unit); if (!U) return; const k = U.c || U.n; if (seen.has(k) && seen.get(k).sq !== si) out.warn.push(`${seen.get(k).n} y ${U.n} son variantes de ${k}: no pueden ir en escuadrones distintos.`); else if (seen.has(k)) out.warn.push(`${seen.get(k).n} y ${U.n} son el mismo personaje (${k}).`); else seen.set(k, { n: U.n, sq: si }); }));
-    for (const sq of squads) {
+    const usedArks=new Set(common.excludeArks||[]); for (const sq of squads) {
       const members = sq.filter(m => db.unitBy.get(m.unit));
-      const runOnce = (extra,previous=[]) => { const party = { S: [], P: [] }; const result=[];
+      const runOnce = (extra,previous=[]) => { const reserved=new Set(usedArks); const party = { S: [], P: [] }; const result=[];
         // Resolve party-wide buffs first while preserving display and lock indices.
         const priority=m=>m.mode==='SUPPORT'?2:m.mode==='HEAL'?1:0;
-        members.map((m,k)=>({m,k})).sort((a,b)=>priority(b.m)-priority(a.m)).forEach(({m,k})=>{ const opts = { ...common, ...m.opts, _friends:members.flatMap((v,index)=>{
+        members.map((m,k)=>({m,k})).sort((a,b)=>priority(b.m)-priority(a.m)).forEach(({m,k})=>{ const opts = { ...common, ...m.opts, excludeArks:[...reserved,...(m.opts?.excludeArks||[])],hasTank:members.some(v=>v!==m&&v.mode==='TANK'), _friends:members.flatMap((v,index)=>{
           if(index===k)return [];
           const u=db.unitBy.get(v.unit),p=previous[index];
           return [{race:u.race.toLowerCase(),g:u.g,els:u.els,mode:v.mode,skills:[...u.bd,...u.bm,...(p?.chosenIdx||[]).map(i=>db.skills[i][0])],str:p?.stats.final[2]||u.st?.[2]||0,items:p?.accs.map(i=>i[1])||[],weapons:p?.ctx.wtypes||[],ark:p?.ark?.[0]}];
-        }), teamTypes:members.map(m=>db.unitBy.get(m.unit).race.toLowerCase()),alive:members.length-1, lock: { ...(m.opts && m.opts.lock || {}), skills: [...((m.opts && m.opts.lock && m.opts.lock.skills) || []), ...((extra[k]) || [])] }, party }; const r = build(db, m.unit, m.mode, own, opts); party.S.push(...r.partyOut.S); party.P.push(...r.partyOut.P); result[k]=r; }); return result; };
+        }), teamTypes:members.map(m=>db.unitBy.get(m.unit).race.toLowerCase()),alive:members.length-1, lock: { ...(m.opts && m.opts.lock || {}), skills: [...((m.opts && m.opts.lock && m.opts.lock.skills) || []), ...((extra[k]) || [])] }, party }; const r = build(db, m.unit, m.mode, own, opts); if(r.ark)reserved.add(r.ark[0]); r.teamOptions=opts; party.S.push(...r.partyOut.S); party.P.push(...r.partyOut.P); result[k]=r; }); return result; };
       let res = runOnce({});
       // habilidades de grupo: si 2 o más pegan con el mismo elemento (o van al especial), las llevan juntos
       const extra = {}, notes = [];
@@ -4690,6 +4715,17 @@
       // buffs de grupo que ya da un compañero
       const shared = [];
       res.forEach((r, k) => r.partyOut.S.forEach(([g]) => shared.push(`${g.toLowerCase()} (${r.unit.n})`)));
+      for(const r of res){
+        if(r.ark)usedArks.add(r.ark[0]);
+        if(r.unit.n==='Eris Greyrat'){
+          const target=res.filter(a=>a.unit.g==='male').sort((a,b)=>b.stats.final[4]-a.stats.final[4])[0];
+          if(target)notes.push('Eris → '+target.unit.n+' (mayor INT masculina estimada). Escudo del 200% de los PV máximos de Eris al inicio y cada 40 s.');
+        }
+        if(res.length>1)for(const [trait,desc] of r.unit.tr||[]){
+          if(/give all allies|all allies'|give other allies|give all enemies/i.test(desc))notes.push(r.unit.n+' · '+trait+' — '+desc);
+        }
+        if(r.unit.n==='Emperor Lelouch'&&res.some(x=>x!==r&&x.els.includes('Light')))notes.push('Lelouch reduce la resistencia a Luz para el equipo.');
+      }
       out.squads.push({ members: res, notes, warn: w, shared: [...new Set(shared)] });
     }
     return out;
