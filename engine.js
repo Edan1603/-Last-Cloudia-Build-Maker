@@ -24,6 +24,27 @@
     });
   }
 
+  // "Solo daño": la habilidad tiene que sumar daño al ataque de ese rol (si no, los SC quedan libres)
+  function addsDamage(desc, mode) {
+    const d = desc || '';
+    if (mode !== 'BREAK' && /close to death|faint|in break|or break|can't be cast/i.test(d)) return false; // condicional o frena el ataque
+    const other = { MAG: /physical|skill|special|regular|counter|pursuit|break/i, PHYS: /magic|special|regular|counter/i,
+      HYB: /special|regular|counter/i, ULTI: /skill|magic|regular|counter/i }[mode];
+    const own = { MAG: /magic/i, PHYS: /skill|physical/i, HYB: /skill|physical|magic/i, ULTI: /special/i }[mode];
+    if (mode === 'ULTI' && /power of specials/i.test(d)) return true;
+    return d.split(/(?<=\.)\s+|,\s+|\/\s*/).some(c => {
+      if (!/damage|critical|\bSTR\b|\bINT\b/i.test(c) || /taken|reduc|cut HP|MP cost|recover|absorb/i.test(c)) return false;
+      if (mode === 'MAG' && /\bSTR\b/.test(c) && !/\bINT\b|magic/i.test(c)) return false;
+      if (mode === 'PHYS' && /\bINT\b/.test(c) && !/\bSTR\b|skill|physical/i.test(c)) return false;
+      return !(other && other.test(c) && !own.test(c));
+    });
+  }
+
+  // [versión anterior, versión mejorada]: para sumar un caso, agregar una línea
+  const UPGRADES = [
+    ['Dimension Wand, Negranze', 'Archon Wand Granezon'],
+  ];
+
   function makeDB(d) {
     const db = { skills: d.skills, arks: d.arks, items: d.items, units: d.units, crests: d.crests, meta: d.meta };
     db.skillIdx = new Map(d.skills.map((s, i) => [s[0], i]));
@@ -184,7 +205,9 @@
     const md = U.md[mode];
     const dmg = md[2];
     const warn = [];
-    const ownItems = db.items.filter(it => own.items.has(it[0]) && canEquip(U, it));
+    // si ya tiene la versión mejorada, la anterior no se usa: se gasta al mejorar
+    const consumed = new Set(UPGRADES.filter(([, up]) => db.items.some(it => it[1] === up && own.items.has(it[0]))).map(([base]) => base));
+    const ownItems = db.items.filter(it => own.items.has(it[0]) && !consumed.has(it[1]) && canEquip(U, it));
     const neutral = opts.el === 'None' && U.modes.includes('MAG');
     let els = neutral ? ['None'] : opts.el && U.els.includes(opts.el) ? [opts.el] : U.els.slice();
     const base = { mode, dmg, race: U.race, els, wtypes: [], atype: null, shape: 'one' };
@@ -379,7 +402,9 @@
     const allOf = arr => arr.filter(has).map(I);
     const trTxt = JSON.stringify(U.tr || '');
     // en "Solo daño" sobran el aguante (incluido Fast Vitality) y, yendo a la Ulti, los contraataques
-    const noDmg = sk => isDef(sk) || sk[0] === 'Fast Vitality' || (mode === 'ULTI' && /^Counter\b/.test(sk[0]));
+    // bonos atados a un elemento que este ataque no usa (ej. magia de hielo en una build sin atributo)
+    const otherElement = d => { const m = /\b(Fire|Ice|Water|Thunder|Earth|Wind|Light|Dark)\b[ -]?(attribute )?(attacks?|magic|damage)/i.exec(d || ''); return !!m && !els.some(x => x.toLowerCase() === m[1].toLowerCase()); };
+    const noDmg = sk => isDef(sk) || sk[0] === 'Fast Vitality' || !addsDamage(sk[8], mode) || otherElement(sk[8]);
     const front = [], defFront = [];
     const r = opts.race;
     if (r) {
@@ -400,14 +425,14 @@
     if (et === 'mg' || et === 'both') defFront.push(...allOf(['Resist Magic', 'Magic Defense Up MAX', 'Magic Defense Up IV', 'Magic Weak Point Shield', ...(mode === 'MAG' || mode === 'HEAL' ? ['Defensive Casting'] : [])]));
     const dropped = [], notes = [];
     const caster = ['MAG', 'HEAL', 'SUPPORT'].includes(mode);
-    if (caster) front.push(...allOf(['Goddess Kiss', "Archangel's Blessing", 'Pose of Honor']));
+    if (caster && !soloDmg) front.push(...allOf(['Goddess Kiss', "Archangel's Blessing", 'Pose of Honor']));
     else cand = cand.filter(i => !isMpRec(db.skills[i]));
     // daño físico que escala con INT
     if (['HYB', 'PHYS', 'ULTI', 'BREAK'].includes(mode) && (dmg === 'hyb' || mode === 'HYB' || /INT/.test(U.scal || ''))) front.push(...allOf(['Thaumaturgy Ring +', 'Thaumaturgy Ring']).filter(i => !U.bd.includes(db.skills[i][0])));
     if (/not be interrupted|can't be interrupted/i.test(trTxt)) { const i = I('Immovable Object'); cand = cand.filter(x => x !== i); if (md[0].includes(i)) skip.unshift(['Immovable Object', 'su rasgo ya hace que no lo interrumpan']); }
     if (farm) front.push(...(db.meta.farm || []).filter(i => teach.has(i) && !U.bd.includes(db.skills[i][0])));
     if (soloDmg) {
-      cand = cand.filter(i => { if (noDmg(db.skills[i]) && !front.includes(i)) { if (teach.has(i)) dropped.push(db.skills[i][0]); return false; } return true; });
+      cand = cand.filter(i => { if (noDmg(db.skills[i]) && !/Thaumaturgy/.test(db.skills[i][0])) { if (teach.has(i)) dropped.push(db.skills[i][0]); return false; } return true; });
       // completar con más habilidades de daño que enseñen sus arcas
       const extra = [...teach.keys()].filter(i => !cand.includes(i) && !front.includes(i) && isOff(db.skills[i], mode) && !noDmg(db.skills[i]) && !U.bd.includes(db.skills[i][0]) && !/Thaumaturgy/.test(db.skills[i][0]))
         .sort((x, y) => val(db.skills[y]) - val(db.skills[x]));
@@ -679,7 +704,7 @@
     if (!db.arks.some(a => own.arks.has(a[0]))) catalog();
     else { // con arcas propias: si no llenan el SC, se conservan su arca y sus habilidades y se completa el resto
       const r = build(db, unitName, mode, out, { ...opts, lock, wishlist: false });
-      if (r.total < Math.min(130, opts.sc || 130) - 4) {
+      if (!r.soloDmg && r.total < Math.min(130, opts.sc || 130) - 4) {
         catalog();
         lock = { ...lock, ark: lock.ark || (r.ark && r.ark[0]), skills: [...(lock.skills || []), ...r.rows.map(x => x.n)] };
       }
