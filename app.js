@@ -21,6 +21,11 @@
   const sceneName=o=>pv(1+Math.max(0,scenarios.indexOf(o?.scenario)));
   const lab=(es,en,pt)=>({es,en,pt}[T.lang]||en);
   const metrics={
+    battery:['Leena · batería SCT en curación','Leena · SCT battery in healing mode','Leena · bateria SCT em cura',true],
+    rear:['Ataques por detrás','Rear attacks','Ataques por trás',true],
+    s1Only:['Telestío · solo S1','Telestío · S1 only','Telestío · apenas S1',true],
+    debuff:['Labyreth · priorizar debilitación','Labyreth · prioritize debuffs','Labyreth · priorizar debuffs',true],
+    profilesOff:['Desactivar perfiles de la guía','Disable guide profiles','Desativar perfis do guia',true],
     rawHit:['Daño estimado antes del límite / golpe','Uncapped estimate per hit','Dano estimado antes do limite por golpe',1000000000],
     hitCap:['Límite de daño por golpe','Damage cap per hit','Limite de dano por golpe',1000000000],
     capState:['Frecuencia al límite de daño','Damage cap frequency','Frequência no limite de dano',['auto','Auto','Auto','Auto'],['never','Nunca','Never','Nunca'],['sometimes','A veces','Sometimes','Às vezes'],['often','Frecuente','Often','Frequente'],['always','Siempre','Always','Sempre']],
@@ -38,6 +43,70 @@
     antiReady:['Anti-Type ya activo contra esta raza','Anti-Type already active for this race','Anti-Type já ativo contra essa raça',true],
     elemWeak:['Lenius Unbound · debilidad base a fuego, hielo, tierra o rayo','Lenius Unbound · base weakness to fire, ice, earth or thunder','Lenius Unbound · fraqueza base a fogo, gelo, terra ou raio',true]
   };
+  const observedKeys=["random","Atrophy","castTime","Demonplate","OrderToCharge","Fear","DT","Chocolat","OL","FoamDeluge","Decay","Wall","SandWeapon","SandWall","chance","Explode","evade","WitchTime","LockOn","critChance","consecutive","FixedTarget","Slayer","hits","Infinity","Recharge","StarsLull","CrossingSouls","slow","Exsanguinate","bruteChance","Ace","undeadAllies","Therion","kick","Alchemy","allyRevive","chest","maleHeal","Geass","counterChance","tasty","GoldenDango","leftMate","rightMate","lowestRes","strongest","earthHit","lightHit","thunderHit","fireHit","iceHit","darkHit","inedible","resistDeath","surviveChance","SoulSpark","guardChance","sins","staffCrit","mysticalDemon","demonGod","topStr","topDef","topInt","topMnd","skillKill","cooking","mysterial","spiritKO","ramp","spendStock","swordArmorTime","neutralWeak","intDown","shield","hitStacks","speedProc","changedClose","captain","intHigher","mndHigher","blackKnights","nonhumanAllies","swordAllies","poisoned","reverence","HydroShell","thunderStacks","knights","sameArk","liveParty","scout","manaStacks","deaths4","humanTypes","plainHit","copies","diffGender","fishStock","femaleAllies","femaleSupport","machineRamp","sharedType","costume","tastyKill","FromZero","fireUnits","iceUnits","cleansed","size","deadUndead","AstralRay","emptyMP","soldiers","mixedGender","startStacks","magicSurvive","Grudge","dragonPresent","fauna","femaleKO","mpChance"];
+  const parameters=[["hpNow","HP %","100"],["mpNow","MP %","100"],["enemyHP","HP enemigo / Target HP %","100"],["specialNow","Special %","100"],["combo","Combo","9999"],["kills","Bajas / Kills","999"],["elapsed","Tiempo / Time (s)","3600"],["unitLevel","Nivel / Level","120"],["enemies","Enemigos / Enemies","999"],["alive","Otros aliados vivos / Living allies","3"],["fallen","Aliados caídos / Fallen","3"],["goodCount","Buffs","99"],["badCount","Debuffs del objetivo / Target","99"],["ownBad","Debuffs propios / Self","99"],["ailCount","Alteraciones / Ailments","6"],["waveN","Oleada / Wave","99"],["breakCount","Breaks","99"],["heals","Curaciones / Heals","99"],["lowHeals","Curaciones ≤80% / Heals","99"],["ailProcs","Alteraciones aplicadas / Inflicted","99"],["specialsUsed","Specials","99"],["moving","Movimiento / Movement (s)","999"],["stock","Stock","99"],["styleRank","Style rank","7"],["defNow","DEF","99999"],["intNow","INT","99999"],["mndNow","MND","99999"]];
+  const flagNames=["Enemigo con alteración","Veneno","Enfermedad","Maldición","Ceguera","Aturdimiento","Enemigo en el aire","Tipo compartido con el objetivo","Unidad con alteración","Unidad envenenada","Unidad congelada","Unidad cegada","Unidad en tierra","Unidad en el aire","Enemigo en guardia","Usando S3","Enemigo cerca de morir","Unidad cerca de morir","HP ≤15 % en oleada de jefe","Aliado incapacitado","En guardia","Contraataque","Golpe crítico","Conjurando","Usando técnica","Unidad revivida","Esquiva activada","Recibió daño","Golpe letal","Curando","Alteración aplicada","Debuff aplicado","Sin alteraciones","Golpe frontal","Débil a luz","Débil a trueno","Enemigo con más HP","Enemigo con HP igual o menor","Objetivo más cercano","Retroceso por golpe","Fuera del foco enemigo","Aliado usa magia no acumulable","Sin moverse","Técnicas al máximo","Primera técnica","Primera magia","Unidad en Faint","Recibe ataque extra","Sello de Lougseus activo","Unidad muerta","Recibe un Special","Special enemigo activado","Sin debilidad","Ataque adicional"];
+  const battleKeys=[...parameters.map(v=>v[0]),'spacing','targetSex','field','partyRaces','eventRates','statuses'];
+  let eventRates={};
+  function drawBattle(o){
+    let root=$('rulePanel');
+    if(!root){root=document.createElement('details');root.id='rulePanel';$('pvDetails').append(root);}
+    eventRates={...(o.eventRates||{})};
+    const states=new Set(String(o.statuses||'').split(','));
+    root.innerHTML='<summary>'+lab('Condiciones de combate y equipo','Battle and gear conditions','Condições de combate e equipamento')+'</summary><p>'+lab('Completá solo lo que conozcas. Los valores son una instantánea de la pelea. Un campo vacío no activa bonos.','Enter known values for one moment in the fight. Empty fields grant no bonus.','Use valores conhecidos de um momento da luta. Campos vazios não ativam bônus.')+'</p><div class="rgrid" id="ruleInputs"></div><details><summary>'+lab('Estados y acciones','States and actions','Estados e ações')+'</summary><div class="rgrid" id="ruleFlags"></div></details><details id="eventEditor"><summary>'+lab('Efectos que requieren confirmación','Effects requiring confirmation','Efeitos que exigem confirmação')+'</summary><p>'+lab('Buscá por objeto o efecto. Indicá qué porcentaje del bono se cumple, de 0 a 100. Para condiciones binarias usá 100 si están activas. Para probabilidades desconocidas dejá el campo vacío.','Search items or effects. Enter 0–100% of each bonus. Use 100 for an active binary condition. Leave unknown chances blank.','Busque itens ou efeitos. Informe de 0 a 100% do bônus. Use 100 para condições ativas. Deixe chances desconhecidas em branco.')+'</p><input type="search" id="eventFind" placeholder="Nombre / Name / Nome"><button type="button" class="sm" id="evClear">'+lab('Borrar porcentajes','Clear percentages','Limpar percentuais')+'</button><div id="evRows"></div></details>';
+    function input(key,title,max,options){
+      const el=document.createElement(options?'select':'input'),l=document.createElement('label');el.id='obs_'+key;
+      if(options){for(const v of options)el.add(new Option(v||'—',v));}
+      else{el.type='number';el.min=0;el.max=max;el.step='1';el.placeholder='—';}
+      el.value=o[key]??'';l.append(title,el);$('ruleInputs').append(l);
+    }
+    for(const a of parameters)input(...a);
+    const l=document.createElement('label'),roster=document.createElement('input');roster.id='obs_partyRaces';roster.type='text';roster.placeholder='God, Knight, Spirit';roster.value=o.partyRaces||'';l.append(lab('Tipos de los otros aliados','Other ally types','Tipos dos outros aliados'),roster);$('ruleInputs').append(l);
+    input('spacing',lab('Distancia','Distance','Distância'),0,['','close','far']);
+    input('targetSex',lab('Género enemigo','Target gender','Gênero inimigo'),0,['','male','female','other']);
+    input('field',lab('Entorno','Environment','Ambiente'),0,['','mountain','town','water','forest','night','heat','desert','foreign']);
+    LCE.FLAG_KEYS.forEach((k,i)=>{
+      const el=document.createElement('input'),l=document.createElement('label');el.type='checkbox';el.value=k;el.checked=states.has(k);
+      l.append(el,' ',T.lang==='es'?flagNames[i]:k.replace(/([A-Z])/g,' $1'));$('ruleFlags').append(l);
+    });
+    const pairs=[['ground','selfAir'],['clean','afflicted','selfPoison','selfFreeze','selfBlind'],['moreHP','lowerHP']];
+    $('ruleFlags').onchange=e=>{if(e.target.checked)for(const g of pairs)if(g.includes(e.target.value))for(const v of $('ruleFlags').querySelectorAll('input'))if(v!==e.target&&g.includes(v.value)&&(v.value===g[0]||e.target.value===g[0]))v.checked=false;};
+    function renderEvents(){
+      const root=$('evRows'),query=$('eventFind').value.toLowerCase().trim();root.replaceChildren();
+      const list=(DB?.events||[]).filter(x=>observedKeys.includes(x.key)&&[x.name,x.desc,x.key].join(' ').toLowerCase().includes(query));
+      list.sort((a,b)=>Number(b.id in eventRates)-Number(a.id in eventRates)||a.name.localeCompare(b.name));
+      for(const x of list){
+        const row=document.createElement('label'),el=document.createElement('input'),span=document.createElement('span');
+        span.textContent=x.name+' · '+x.key+' · '+x.k+' '+(x.p?x.p+'%':x.f||'')+' — '+x.desc;
+        el.type='number';el.min=0;el.max=100;el.placeholder='0 %';el.value=eventRates[x.id]??'';
+        el.oninput=()=>{if(el.value==='')delete eventRates[x.id];else eventRates[x.id]=Math.min(100,Math.max(0,Number(el.value)||0));};
+        row.append(span,el);root.append(row);
+      }
+      if(!list.length)root.textContent=lab('Sin coincidencias','No results','Sem resultados');
+    }
+    $('eventEditor').ontoggle=e=>{if(e.currentTarget.isConnected&&e.currentTarget.open)renderEvents();};
+    $('eventFind').oninput=renderEvents;$('eventFind').onchange=e=>e.stopPropagation();
+    $('evClear').onclick=()=>{eventRates={};renderEvents();if(curUnit)go();};
+  }
+  function readBattle(){
+    if(!$('rulePanel'))return {};
+    const o={eventRates:{...eventRates},statuses:[...$('ruleFlags').querySelectorAll('input:checked')].map(el=>el.value).join(',')};
+    for(const k of battleKeys)if($('obs_'+k))o[k]=$('obs_'+k).value;
+    return o;
+  }
+  function showRules(r){
+    const root=document.querySelector('#res .combatReport');if(!root||!r.analysis?.activeRules?.length)return;
+    const d=document.createElement('details'),s=document.createElement('summary');
+    s.textContent=lab('Comprobar condiciones','Check conditions','Verificar condições')+' · '+r.analysis.activeRules.length;
+    d.append(s);
+    for(const [id,f] of r.analysis.activeRules){
+      const a=DB.events.find(x=>x.id===id);if(!a)continue;
+      const p=document.createElement('p');
+      p.textContent=(f?Math.round(100*f)+'%':'—')+' · '+a.name+' · '+a.k+' · '+a.key+' · '+a.desc;
+      d.append(p);
+    }
+    root.append(d);
+  }
   function drawMetrics(o){
     const root=$('combatMetrics');
     root.innerHTML='';
@@ -72,14 +141,42 @@
       if(a.casts<a.attempts)add('Falta MP. Probá desactivar Magic Aura o aumentar la recuperación.','MP shortage. Try disabling Magic Aura or increasing recovery.','MP insuficiente. Tente desativar Magic Aura ou aumentar a recuperação.');
       if(r.mode==='MAG'&&!a.cost)add('Ingresá el coste de MP para simular la rotación.','Enter MP cost to simulate casts.','Informe o custo de MP para simular conjurações.');
     }
-    if(a.len){
+        if(a.profile){
+      const tips={
+        SShida:['Igualá el tipo del jefe. Hasta siete Mimicry adicionales, además de Sorcerer, God y Creature.','Match the boss type. Up to seven extra Mimicries beyond Sorcerer, God and Creature.','Iguale o tipo do chefe. Até sete Mimicry além de Sorcerer, God e Creature.'],
+        ULeni:['Compará dos bastones con bastón y túnica. Una segunda arma desactiva el bono de túnica.','Compare two staves with staff and robe. A second weapon disables robe bonuses.','Compare dois cajados com cajado e túnica. A segunda arma desativa o bônus da túnica.'],
+        Yuda:['Priorizá debilidad elemental. A −50 de resistencia o menos hay otro aumento del límite. Probá Tierra con Sandwyrm.','Target weakness. Resistance at −50 or less grants another cap increase. Try Earth with Sandwyrm.','Priorize fraqueza. Resistência de −50 ou menos eleva mais o limite. Teste Terra com Sandwyrm.'],
+        SArkh:['Dos armas para el dragón rojo, una para el azul. En jefe ya tiene Anti-Boss. Buscá un arma de fuego.','Two weapons for Red Dragon, one for Blue. Innate Anti-Boss. Look for a fire weapon.','Duas armas para o dragão vermelho, uma para o azul. Anti-Boss inato. Procure uma arma de fogo.'],
+        SLonardo:['Reducí resistencia al hielo. El consumo continuo de MP afecta a los bonos de MP lleno. Ice Raid no acumula con Oldeia.','Lower ice resistance. MP drain disrupts full-MP bonuses. Ice Raid does not stack with Oldeia.','Reduza resistência a gelo. O consumo de MP afeta bônus de MP cheio. Ice Raid não acumula com Oldeia.'],
+        Benimaru:['Buscá un compañero Creature y variedad de tipos. Evitá Dusk y Morningtide con Sharp Eyes o Susanoo.','Aim for one Creature ally and diverse types. Avoid Dusk and Morningtide with Sharp Eyes or Susanoo.','Busque um aliado Creature e tipos diversos. Evite Dusk e Morningtide com Sharp Eyes ou Susanoo.'],
+        Hinata:['S3 → magia → S2 → S1. Esperá a que termine la magia que detiene el tiempo. Buscá debilidad a luz y tipo Demon.','S3 → magic → S2 → S1. Wait for time-stop spells to end. Target light-weak Demons.','S3 → magia → S2 → S1. Aguarde o fim da magia que para o tempo. Procure Demons fracos a luz.'],
+        AMegius:['Una espada potencia el daño y límite durante Break. Vigilá el coste de HP de las técnicas.','One sword raises damage and cap during Break. Watch skill HP costs.','Uma espada aumenta dano e limite durante Break. Observe o custo de HP.'],
+        STele:['Priorizá S1 a distancia. Reservá Magleon para rotaciones exclusivas de S1.','Prioritize ranged S1. Reserve Magleon for S1-only rotations.','Priorize S1 à distância. Reserve Magleon para rotações só de S1.'],
+        SLoug:['Sin armas ni armadura. Solo necesita Slayer adicional contra God. Usá S1 y S3.','No weapons or armor. Only God needs an extra Slayer. Use S1 and S3.','Sem armas nem armadura. Slayer adicional apenas contra God. Use S1 e S3.'],
+        ALaby:['Alterná S1 con Scornblood Blasphemark al activar Laceration. Elegí una fuente principal de SCT.','Cycle S1 and Scornblood Blasphemark when Laceration triggers. Choose one main SCT source.','Alterne S1 e Scornblood Blasphemark ao ativar Laceration. Escolha uma fonte principal de SCT.'],
+        Leena:['Batería SCT · objetivo orientativo de 1650 MP contando el arca. Desactivá hechizos automáticos que interrumpan el ciclo.','SCT battery · aim for 1650 MP including the ark. Disable spells that interrupt the cycle.','Bateria SCT · meta de 1650 MP contando a arca. Desative magias que interrompem o ciclo.'],
+        wipwip:['Ficha probable · lanza única de trueno y armadura. La S3 consume HP.','Probable match · single thunder spear and armor. S3 consumes HP.','Ficha provável · lança única de trovão e armadura. S3 consome HP.'],
+        Mem:['Borrador · atacá por detrás para aprovechar los críticos. Al llegar al límite, reforzá HP y mitigación.','Draft · attack from behind for crits. At cap, improve HP and mitigation.','Rascunho · ataque por trás para aproveitar críticos. No limite, reforce HP e mitigação.'],
+        SMSera:['Borrador · priorizá mitigación de grupo. Los efectos que dependen de seguir con vida requieren proteger a Sera.','Draft · prioritize team mitigation. Keep Sera alive to sustain defensive effects.','Rascunho · priorize mitigação do grupo. Mantenha Sera viva para sustentar os efeitos.']
+      };
+      lines.push(r.unit.n+' · '+lab(...tips[a.profile]));
+      if(a.needDual)lines.push('Dual Wield · SC / FSS');
+    }
+    for(const it of r.accs){
+      if(!['Anthropos Coin','Forbidden Coin'].includes(it[1]))continue;
+      const anth=it[1]==='Anthropos Coin';
+      lines.push(it[1]+' · Break '+(anth?'+30%':'−50%')+' · Faint / Break '+(r.ctx.broken?(anth?'+30% / +20 000':'+15% / +5 000'):lab('inactivo','inactive','inativo')));
+    }
+    if(r.ark?.[0]==='Ancient Fairyland Mamanap')lines.push('Mamanap · INT / MND '+(r.ctx.wtypes.includes('staff')&&r.ctx.atype==='robe'?'+15%':'—')+' · '+lab('Magia no acumulable','Nonstacking magic','Magia não acumulável')+' '+(r.mode==='MAG'&&r.ctx.nonstack?'+25% / +1 500':'—'));
+    if(!r.crest.none)lines.push(r.crest.name+' · '+lab('Rasgos sugeridos, no confirmados','Suggested traits, not verified rolls','Traços sugeridos, sem confirmação')+' · '+r.crest.traits.join(' / '));
+    if(a.len&&!o.profilesOff){
       lines.push('Switch Chant: Omni → Lost Element → Stargazer'+(a.duration?' · '+a.duration+' s':''));
       if(!a.duration||a.seconds>a.duration)add('Al terminar Lost Element, alterná Stargazer con dos hechizos acumulables. Evitá fuego, hielo, tierra y rayo mientras dure el buff.','After Lost Element, cycle Stargazer with two stackable spells. Avoid fire, ice, earth and thunder during the buff.','Após Lost Element, alterne Stargazer com duas magias acumuláveis. Evite fogo, gelo, terra e raio durante o efeito.');
     }
     return lines;
   }
   function readScene(){
-    const o={scenario:$('scene').value||scenarios[0],mpCost:Math.max(0,Number($('mpCost').value)||0)};
+    const o={...readBattle(),scenario:$('scene').value||scenarios[0],mpCost:Math.max(0,Number($('mpCost').value)||0)};
     for(const key of Object.keys(metrics)){
       const e=$('cm_'+key);if(e)o[key]=e.type==='checkbox'?e.checked:e.value;
     }
@@ -88,7 +185,7 @@
     return o;
   }
   function redraw(o=readScene()){
-    drawMetrics(o);
+    drawMetrics(o);drawBattle(o);
     $('scene').innerHTML=scenarios.map((s,i)=>'<option value="'+s+'">'+pv(i+1)+'</option>').join('');
     $('scene').value=scenarios.includes(o.scenario)?o.scenario:scenarios[0];
     $('sceneTitle').textContent=pv(0);
@@ -360,7 +457,7 @@
     const r = ver === 9 ? LCE.build(DB, U.n, role, all, { ...o, lock: {}, excludeArks: [], excludeItems: [], wishlist: false }) : vs[ver];
     o.ver = ver;
     last = { r, o, unit: U.n, mode: role };
-    render(r, o);
+    render(r, o);showRules(r);
     $('res').insertAdjacentHTML('afterbegin', `<div class="bar" style="margin-bottom:10px">${vs.map((v, k) => `<button class="sm ${k === ver ? 'on' : ''}" data-ver="${k}" style="${k === ver ? 'border:3px solid var(--gold)' : ''}">${k === ver ? '✓ ' : ''}Versión ${k + 1}<br><small>${esc(v.ark ? v.ark[0] : '-')}</small></button>`).join('')}<button class="sm" data-ver="9" style="${ver === 9 ? 'border:3px solid var(--gold)' : ''}">${ver === 9 ? '✓ ' : ''}★ ${esc(t('best'))}</button></div>`);
     ownPanel(r);
     renderCompare();
@@ -567,7 +664,7 @@
   $('tgo').addEventListener('click', () => {
     const T0 = teamCfg();
     const squads = T0.sq.slice(0, T0.n || 1).map(sq => sq.filter(m => m.unit && DB.unitBy.get(m.unit)).map(m => { const U = DB.unitBy.get(m.unit); return { unit: U.n, mode: m.mode || U.modes[0], opts: { el: m.el || undefined, sc: (S.u[U.n] && S.u[U.n].sc) || 100 } }; }));
-    const common = { scenario:$('scene').value,seconds:$('cm_seconds')?.value, focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
+    const common = { ...readBattle(),scenario:$('scene').value,seconds:$('cm_seconds')?.value, focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
     const res = LCE.buildTeam(DB, squads, own(), common);
     let h = res.warn.length ? `<div class="card warn"><ul>${res.warn.map(w => `<li>${esc(T.msg(w))}</li>`).join('')}</ul></div>` : '';
     res.squads.forEach((sq, si) => {
@@ -691,7 +788,7 @@
 
   // ---------- build compartida por link ----------
   function sharePayload(r, o) {
-    return { u: r.unit.n, m: r.mode, o: { ...Object.fromEntries([...fields,...Object.keys(metrics),"scenario","mpCost"].map(k=>[k,o[k]])),sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight, ver: o.ver }, fss: r.fss.map(x => x.n), ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
+    return { u: r.unit.n, m: r.mode, o: { ...Object.fromEntries([...fields,...battleKeys,...Object.keys(metrics),"scenario","mpCost"].map(k=>[k,o[k]])),sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight, ver: o.ver }, fss: r.fss.map(x => x.n), ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
   }
   async function handleHash() {
     const h = location.hash;
