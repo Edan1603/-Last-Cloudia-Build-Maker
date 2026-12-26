@@ -1,0 +1,19 @@
+LAST CLOUDIA BUILD MAKER · ACTUALIZACIÓN PvE
+
+1. Guardá una copia de index.html, app.js y engine.js de tu sitio.
+2. Extraé el ZIP en una carpeta aparte. Copiá esos tres archivos juntos a la raíz del repositorio. Conservá data/, extra.js, i18n.js y el resto de tu sitio.
+3. Publicá los cambios como de costumbre. Tras el despliegue, recargá con Ctrl + F5. Para volver atrás restaurá los tres originales juntos.
+4. Para ejecutar las pruebas opcionales, copiá tools/test-analysis.js dentro de tools/ y ejecutá node tools/test-analysis.js desde la raíz con Node.js instalado.
+
+USO
+Abrí las opciones desplegables del escenario PvE. Todos los campos nuevos son opcionales. Generá una build y revisá Análisis estimado. La frecuencia manual prevalece sobre los valores por golpe. En Auto, si completás ambos, se compara el daño previo con el límite. Sin ambos datos se conserva una puntuación neutra. El daño efectivo mostrado es el menor de los dos valores ingresados, no una predicción de daño de cada build.
+
+Ingresá los porcentajes de crítico y lanzamiento anteriores al equipamiento y las habilidades que elegirá el motor. Incluí los efectos innatos relevantes. Se suman solo bonos directos identificables. El techo orientativo de lanzamiento es 80 %. Usá la opción de críticos mágicos para confirmar excepciones. Para Sandwyrm elegí Tierra explícitamente. Pursuit usa el porcentaje que indiques para el arca elegida, no un valor universal. Revisalo al cambiar de versión. Sin porcentaje no se muestra una proyección de daño adicional. La selección usa pesos heurísticos y, si falta la tasa inicial, una referencia de 25 % para ordenar arcas de crítico. La estimación visible omite bonos desconocidos. Icy Guardian aproxima una reducción proporcional a la resistencia al hielo. No se simulan todas las resistencias, activaciones, límites individuales ni tiempos internos.
+
+MP: ingresá coste base antes de Magic Aura. Por defecto se intenta lanzar cada 6 s, empezando en el segundo 0, durante 60 s o 180 s en combates largos. La simulación parte con MP completo, aplica el recargo de Magic Aura y cada 10 s suma el porcentaje de MP máximo y la cantidad fija indicados, hasta el máximo. Incluí en esos valores la recuperación fiable propia y externa. Las recuperaciones por muertes y ataques aleatorios no se presuponen. Para Lenius Unbound con magia neutra, indicá duración de Lost Element y confirmá la extensión solo si la comprobaste. Las rotaciones son orientativas.
+
+La cobertura Anti-Type se infiere de nombres, equipo y datos disponibles. Confirmala manualmente si procede. La opción de debilidad elemental base solo se aplica a Lenius Unbound neutro. En equipo se resuelven primero los buffs de soporte y curación. Los valores individuales de prueba no se transfieren a todo el equipo.
+
+La puntuación ordena opciones y no equivale a DPS real. No se garantiza un óptimo global ni se verificaron las reglas dentro del juego.
+Referencia comunitaria: https://docs.google.com/spreadsheets/d/1ItkGkY3Njrfu8C44_2kpSFL7wCxh2oCWtAp8RxVKnRs/edit?gid=1287394791
+Versión base: 47c6242811661168c9994b6c079986156e2ca56f

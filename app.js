@@ -19,13 +19,76 @@
   };
   const pv=i=>(labels[T.lang]||labels.en).split('|')[i];
   const sceneName=o=>pv(1+Math.max(0,scenarios.indexOf(o?.scenario)));
+  const lab=(es,en,pt)=>({es,en,pt}[T.lang]||en);
+  const metrics={
+    rawHit:['Daño estimado antes del límite / golpe','Uncapped estimate per hit','Dano estimado antes do limite por golpe',1000000000],
+    hitCap:['Límite de daño por golpe','Damage cap per hit','Limite de dano por golpe',1000000000],
+    capState:['Frecuencia al límite de daño','Damage cap frequency','Frequência no limite de dano',['auto','Auto','Auto','Auto'],['never','Nunca','Never','Nunca'],['sometimes','A veces','Sometimes','Às vezes'],['often','Frecuente','Often','Frequente'],['always','Siempre','Always','Sempre']],
+    seconds:['Duración (s)','Fight length (s)','Duração (s)',3600],
+    magicCrit:['¿La magia puede hacer críticos?','Can spells crit?','A magia pode causar críticos?',['auto','Auto','Auto','Auto'],['yes','Sí','Yes','Sim'],['no','No','No','Não']],
+    critBase:['Crítico previo (%)','Initial crit (%)','Crítico inicial (%)',100],
+    castBase:['Velocidad de lanzamiento previa (%)','Initial casting speed (%)','Velocidade de conjuração inicial (%)',80],
+    procPct:['Daño Pursuit por activación (%)','Pursuit per trigger (%)','Pursuit por ativação (%)',1000],
+    iceRes:['Resistencia al hielo (%)','Ice resistance (%)','Resistência ao gelo (%)',100],
+    interval:['Intervalo entre hechizos (s)','Cast interval (s)','Intervalo entre magias (s)',600],
+    regenPct:['MP recuperado cada 10 s (%)','MP recovery per 10 s (%)','MP recuperado a cada 10 s (%)',100],
+    regenFlat:['MP fijo cada 10 s','Flat MP per 10 s','MP fixo a cada 10 s',9999],
+    buffTime:['Duración base de Lost Element (s)','Base Lost Element duration (s)','Duração base de Lost Element (s)',3600],
+    extendOK:['Confirmé que Vell prolonga este buff','I verified Vell extends this buff','Confirmei que Vell prolonga este buff',true],
+    antiReady:['Anti-Type ya activo contra esta raza','Anti-Type already active for this race','Anti-Type já ativo contra essa raça',true],
+    elemWeak:['Lenius Unbound · debilidad base a fuego, hielo, tierra o rayo','Lenius Unbound · base weakness to fire, ice, earth or thunder','Lenius Unbound · fraqueza base a fogo, gelo, terra ou raio',true]
+  };
+  function drawMetrics(o){
+    const root=$('combatMetrics');
+    root.innerHTML='';
+    for(const [key,v] of Object.entries(metrics)){
+      const l=document.createElement('label'),pick=Array.isArray(v[3]);
+      const el=document.createElement(pick?'select':'input');
+      el.id='cm_'+key;
+      if(pick)for(const [val,...names] of v.slice(3))el.add(new Option(lab(...names),val));
+      else if(v[3]===true){el.type='checkbox';el.checked=!!o[key];}
+      else {el.type='number';el.min=0;el.max=v[3];el.step='any';el.placeholder=key==='seconds'?(['BOSS_LONG_AUTO','BOSS_LONG_MANUAL','TOWER','SOLO_CHALLENGE'].includes(o.scenario)?180:60):key==='interval'?6:'—';}
+      if(v[3]!==true)el.value=o[key]??(pick?'auto':'');
+      l.append(lab(...v),el);root.append(l);
+    }
+    $('metricHint').textContent=lab('Opcional. Ingresá valores previos al equipo y las habilidades elegidas. Usá el coste base de MP y sumá la recuperación del equipo de apoyo solo si está disponible.','Optional. Enter rates before selected gear and skills, base MP cost and available recovery including allies.','Opcional. Use valores anteriores ao equipamento e habilidades, custo base de MP e recuperação disponível incluindo aliados.');
+  }
+  function analysisLines(r,o){
+    const a=r.analysis;if(!a)return [];
+    const lines=[lab('Análisis estimado','Estimated build analysis','Análise estimada')+' · '+a.seconds+' s · '+r.total+'/'+r.limit+' SC'];
+    const add=(...args)=>lines.push(lab(...args));
+    if(a.effective)lines.push(lab('Daño efectivo de referencia por golpe','Reference damage per hit','Dano efetivo de referência por golpe')+' · '+a.effective);
+    if(r.ctx.capped) add('Al alcanzar el límite, se priorizan aumentos de límite y golpes extra.','At cap, prioritize higher limits and extra hits.','No limite, priorize limites maiores e golpes extras.');
+    else if(!a.effective&&(!o.capState||o.capState==='auto'))add('Límite desconocido. Indicá con qué frecuencia lo alcanzás para ajustar la build.','Cap unknown. Set how often you reach it to tune the build.','Limite desconhecido. Informe a frequência para ajustar a build.');
+    if(o.race)lines.push('Anti-Type · '+o.race+' · '+(a.covered?lab('ya cubierto','already covered','já coberto'):a.anti?lab('seleccionado','selected','selecionado'):lab('sin confirmar','unconfirmed','não confirmado')));
+    if(a.canCrit)lines.push(lab('Crítico estimado','Estimated crit','Crítico estimado')+' ≈ '+a.crit+'% · '+lab('solo valor inicial y bonos directos detectados','input and detected direct bonuses only','apenas valor inicial e bônus diretos detectados'));
+    if(a.proc){
+      lines.push('Pursuit · '+r.ark[0]+' · '+(a.proc==='earth'?lab('magia de tierra','Earth magic','magia de terra'):lab('por crítico','on critical hit','por crítico'))+(a.extra==null?'':' · ≈ +'+a.extra+'% '+lab('por golpe elegible','per eligible hit','por golpe elegível')));
+      if(a.proc!=='earth')add('Para activar Pursuit importa la frecuencia de críticos, no su daño.','Crit chance drives Pursuit triggers, not crit damage.','A frequência de críticos ativa Pursuit, não o dano crítico.');
+    }
+    if(r.mode==='MAG'||r.mode==='SUPPORT'||r.mode==='HEAL'){
+      lines.push(lab('Lanzamiento estimado','Estimated cast speed','Conjuração estimada')+' · '+a.speed+'/80%');
+      if(a.attempts)lines.push('MP · '+a.cost+' × '+a.casts+'/'+a.attempts+' '+lab('lanzamientos','casts','conjurações')+' · +'+a.tick+' MP / 10 s');
+      if(a.casts<a.attempts)add('Falta MP. Probá desactivar Magic Aura o aumentar la recuperación.','MP shortage. Try disabling Magic Aura or increasing recovery.','MP insuficiente. Tente desativar Magic Aura ou aumentar a recuperação.');
+      if(r.mode==='MAG'&&!a.cost)add('Ingresá el coste de MP para simular la rotación.','Enter MP cost to simulate casts.','Informe o custo de MP para simular conjurações.');
+    }
+    if(a.len){
+      lines.push('Switch Chant: Omni → Lost Element → Stargazer'+(a.duration?' · '+a.duration+' s':''));
+      if(!a.duration||a.seconds>a.duration)add('Al terminar Lost Element, alterná Stargazer con dos hechizos acumulables. Evitá fuego, hielo, tierra y rayo mientras dure el buff.','After Lost Element, cycle Stargazer with two stackable spells. Avoid fire, ice, earth and thunder during the buff.','Após Lost Element, alterne Stargazer com duas magias acumuláveis. Evite fogo, gelo, terra e raio durante o efeito.');
+    }
+    return lines;
+  }
   function readScene(){
     const o={scenario:$('scene').value||scenarios[0],mpCost:Math.max(0,Number($('mpCost').value)||0)};
+    for(const key of Object.keys(metrics)){
+      const e=$('cm_'+key);if(e)o[key]=e.type==='checkbox'?e.checked:e.value;
+    }
     for(const f of fields) o[f]=$('pv_'+f).checked;
     o.nonstack=$('pv_nonstack').value==='auto'?undefined:$('pv_nonstack').value==='yes';
     return o;
   }
   function redraw(o=readScene()){
+    drawMetrics(o);
     $('scene').innerHTML=scenarios.map((s,i)=>'<option value="'+s+'">'+pv(i+1)+'</option>').join('');
     $('scene').value=scenarios.includes(o.scenario)?o.scenario:scenarios[0];
     $('sceneTitle').textContent=pv(0);
@@ -351,7 +414,7 @@
     const want = r.want.length ? `<div class="card"><h3>${esc(t('want'))}</h3><ul>${r.want.map(w => `<li><b>${esc(w.name)}</b> ${rarB(w.r)} — ${esc(w.slot === 'Arca' ? t('ark') : w.slot === 'Arma' ? t('weapon') : w.slot === 'Armadura' ? t('armor') : t('acc'))}${esc(t('wantGain', w.gain))}${w.why ? '<small>' + esc(T.why(w.why)) + '</small>' : ''}</li>`).join('')}</ul></div>` : '';
     const teachable = [...new Set(DB.arks.filter(a => S.a.includes(a[0])).flatMap(a => a[3]))].map(i => DB.skills[i][0]).filter(n => !r.rows.some(x => x.n === n)).sort();
     const notes = r.notes.concat(warn).map(x => T.msg(x));
-    $('res').innerHTML = `<section class="card" style="border-left:3px solid var(--gold)">${summary(r,o).map((s,i)=>i?`<p>${esc(s)}</p>`:`<h3>${esc(s)}</h3>`).join("")}</section><div class="card"><h3>${esc(U.n)} · ${esc(T.role(r.mode, LCE))}${o.el ? ' · ' + esc(t('only') + ' ' + T.el(o.el, LCE)) : ''}</h3>
+    $('res').innerHTML = `<section class="card" style="border-left:3px solid var(--gold)">${summary(r,o).map((s,i)=>i?`<p>${esc(s)}</p>`:`<h3>${esc(s)}</h3>`).join("")}</section><section class="card combatReport">${analysisLines(r,o).map((s,i)=>i?`<p>${esc(s)}</p>`:`<h3>${esc(s)}</h3>`).join("")}</section><div class="card"><h3>${esc(U.n)} · ${esc(T.role(r.mode, LCE))}${o.el ? ' · ' + esc(t('only') + ' ' + T.el(o.el, LCE)) : ''}</h3>
       <p class="count">${esc(t('dmgLine', elTxt, dTxt, r.soloDmg ? t('fSolo') : t('fWith'), o.race ? T.race(o.race) : ''))}</p>
       <table class="eq"><thead><tr><th>${esc(t('slot'))}</th><th>${esc(t('what'))}</th></tr></thead><tbody>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join('')}</tbody></table>
       ${Object.keys(lock).length ? `<button class="sm" id="unlock" style="margin-top:8px">${esc(t('resetAll'))}</button>` : ''}</div>
@@ -504,7 +567,7 @@
   $('tgo').addEventListener('click', () => {
     const T0 = teamCfg();
     const squads = T0.sq.slice(0, T0.n || 1).map(sq => sq.filter(m => m.unit && DB.unitBy.get(m.unit)).map(m => { const U = DB.unitBy.get(m.unit); return { unit: U.n, mode: m.mode || U.modes[0], opts: { el: m.el || undefined, sc: (S.u[U.n] && S.u[U.n].sc) || 100 } }; }));
-    const common = { focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
+    const common = { scenario:$('scene').value,seconds:$('cm_seconds')?.value, focus: $('tfocus').value, race: $('trace').value || undefined, enemyEl: $('teel').value || undefined, enemyType: $('tetype').value || undefined };
     const res = LCE.buildTeam(DB, squads, own(), common);
     let h = res.warn.length ? `<div class="card warn"><ul>${res.warn.map(w => `<li>${esc(T.msg(w))}</li>`).join('')}</ul></div>` : '';
     res.squads.forEach((sq, si) => {
@@ -628,7 +691,7 @@
 
   // ---------- build compartida por link ----------
   function sharePayload(r, o) {
-    return { u: r.unit.n, m: r.mode, o: { ...Object.fromEntries([...fields,"scenario","mpCost"].map(k=>[k,o[k]])),sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight, ver: o.ver }, fss: r.fss.map(x => x.n), ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
+    return { u: r.unit.n, m: r.mode, o: { ...Object.fromEntries([...fields,...Object.keys(metrics),"scenario","mpCost"].map(k=>[k,o[k]])),sc: o.sc, el: o.el, focus: o.focus, race: o.race, enemyEl: o.enemyEl, enemyType: o.enemyType, insight: o.insight, ver: o.ver }, fss: r.fss.map(x => x.n), ark: r.ark && r.ark[0], w1: r.w1 && r.w1[1], w2: r.w2 && r.w2[1], ar: r.armor && r.armor[1], acc: r.accs.map(a => a[1]), cr: [r.crest.name, r.crest.traits], sk: r.rows.map(x => [x.n, x.sc]), cut: r.limit < 130 ? [r.limit, r.cut.remove] : null };
   }
   async function handleHash() {
     const h = location.hash;

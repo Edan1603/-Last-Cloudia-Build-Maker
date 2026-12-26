@@ -101,10 +101,10 @@
       const tagEls = conds.filter(c => c.startsWith('e:')).map(c => c.slice(2)).filter(e => ctx.els.includes(e));
       let v = 0;
       switch (code) {
-        case 'dmg': v = Math.min(Math.max(0, pct), 150) * typeFactor(conds, m); break;
-        case 'cap': v = (Math.min(flat / 300, 25) + Math.min(pct, 60)) * typeFactor(conds, m); break;
+        case 'dmg': v = (1-.85*(ctx.capped||0))* Math.min(Math.max(0, pct), 150) * typeFactor(conds, m); break;
+        case 'cap': v = (1+2*(ctx.capped||0))* (Math.min(flat / 300, 25) + Math.min(pct, 60)) * typeFactor(conds, m); break;
         case 'wk': if(!ctx.weak) continue; v = pct * 0.6 * typeFactor(conds, m); break;
-        case 'crit': case 'cdmg': v = pct * ({ PHYS: 0.6, HYB: 0.6, ULTI: 0.3, BREAK: 0.4 }[m] || 0); break;
+        case 'crit': case 'cdmg': v = m==='MAG'&&ctx.canCrit ? pct*(code==='crit'?1:0.35*(1-(ctx.capped||0))) : pct * ({ PHYS: 0.6, HYB: 0.6, ULTI: 0.3, BREAK: 0.4 }[m] || 0); break;
         case 'str': case 'int': case 'def': case 'mnd': case 'hp': case 'mp': v = (pct * 0.8 + flat / 25) * ((STATW[m] || {})[code] || 0); break;
         case 'tk': v = -pct * ({ TANK: 1, HEAL: 0.5, SUPPORT: 0.5 }[m] || 0.25); break;
         case 'brk': v = pct * (m === 'BREAK' ? 1 : 0.1); break;
@@ -112,7 +112,7 @@
         case 'healcap': v = (flat / 300) * ({ HEAL: 1, SUPPORT: 0.4 }[m] || 0); break;
         case 'attn': v = (flat || 1) * (m === 'TANK' ? 8 : -4); break;
         case 'guard': v = m === 'TANK' ? 8 : 0.5; break;
-        case 'cast': v = -pct * ({ MAG: 0.6, HEAL: 0.8, SUPPORT: 0.6 }[m] || 0); break;
+        case 'cast': v = Math.min(80-(ctx.castBase||0),-pct) * ({ MAG: 0.6, HEAL: 0.8, SUPPORT: 0.6 }[m] || 0); break;
         case 'sct': v = Math.abs(pct) * ({ PHYS: 0.6, HYB: 0.6, BREAK: 0.6, SUPPORT: 0.4, HEAL: 0.3 }[m] || 0.1); break;
         case 'gauge': v = pct * (m === 'ULTI' ? 1 : 0.2); break;
         case 'rev': case 'surv': case 'null': v = m === 'TANK' ? 8 : 4; break;
@@ -232,6 +232,28 @@
 
     // ---------- equipo y arca (se eligen juntos; con sustitutos) ----------
     const lock = {...opts.lock};
+    // Player observations are estimates; no universal damage formula is assumed.
+    const num=(k,max=100)=>Math.max(0,Math.min(max,Number(opts[k])||0));
+    const seconds=num('seconds',3600)||(base.long?180:60);
+    const len=U.n==='Lenius Unbound' && mode==='MAG' && neutral;
+    const traits=U.tr.map(t=>t[1]).join(' ');
+    const innate=[...U.bd,...(opts.insight?U.ins:[])];
+    const canCrit=mode==='MAG' ? (opts.magicCrit==='yes'||(opts.magicCrit!=='no'&&
+      (/attack magic (?:to |can )?deal critical|magic attacks? can critical/i.test(traits)||innate.some(n=>/^(All|No-Attribute|Fire|Ice|Earth|Thunder|Dark|Light) Magic Critical/.test(n)&&(n.startsWith('All ')||els.some(e=>n.startsWith(e==='None'?'No-Attribute':e))))))) : ['PHYS','HYB','BREAK'].includes(mode);
+    const hit=num('rawHit',1e9), ceiling=num('hitCap',1e9);
+    const pressure=({never:0,sometimes:.25,often:.65,always:1})[opts.capState]??(ceiling&&hit>=ceiling?1:0);
+    const capped=typeof pressure==='number'?pressure:0;
+    Object.assign(base,{capped,canCrit,castBase:num('castBase',80)});
+    const pursuit=(a,c)=>!a?'':a[0]==='Sandwyrm'&&mode==='MAG'&&c.els.length===1&&c.els[0]==='Earth'?'earth':
+      a[0]==='Icy Guardian'&&canCrit&&mode!=='MAG'&&num('iceRes')<100?'ice':
+      a[0]==="Heaven's Bow Star-Lord"&&canCrit?'crit':'';
+    const synergy=(a,c)=>{
+      const p=pursuit(a,c);
+      const freq=opts.critBase==null||opts.critBase==='' ? .25:num('critBase')/100;
+      const proc=p==='earth'?1:p?freq*(p==='ice'?1-num('iceRes')/100:1):0;
+      const extend=a[0]==='Vell=de=Org'&&seconds>90&&(mode==='SUPPORT'||len&&opts.extendOK);
+      return proc*(32+60*capped)+(extend?32:0);
+    };
     // lo fijado solo vale si lo tiene marcado y lo puede usar (exclusivos solo su dueño)
     const byId = id => ownItems2.find(it=>it[0]===id);
     const exI = new Set(opts.excludeItems || []), exA = new Set(opts.excludeArks || []);
@@ -246,7 +268,7 @@
     // excluir un arca solo la saca del espacio de arca: sus habilidades se siguen pudiendo usar
     const ownArks = allArks.filter(a => !exA.has(a[0]));
     const rank = (arr, ctxf) => arr.map(it => [scoreItem(U, it, ctxf(it)), it]).filter(x=>x[0]>-99999).sort((a, b) => b[0] - a[0]);
-    const arkScore = (a, c) => tagScore(a[4], c) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0);
+    const arkScore = (a, c) => synergy(a,c) + tagScore(a[4], c) + ({ UR: 2, LR: 2, SSR: 1 }[a[1]] || 0);
     const dualOk = U.dw && !U.one && !['TANK', 'HEAL', 'SUPPORT', 'BREAK'].includes(mode);
     // arma un juego completo con un tipo de arma / armadura pedido (para probar arcas que piden equipo)
     function gearSet(wantW, wantA, forceDual=false) {
@@ -289,7 +311,9 @@
     for(const shape of shapes){
       const [w,b]=shape.split('|'), g=shape==='|'?G:gearSet(w,b==='dual'?'':b,b==='dual');
       for(const a of eligible.length?eligible:[null]){
-        const score=g.total+(a?arkScore(a,g.ctx):0);
+        const pro=pursuit(a,g.ctx);
+        const rate=[g.w1,g.w2,g.armor,...g.accs].filter(Boolean).flatMap(it=>it[11]).reduce((v,[k,cs,p])=>v+(k==='crit'&&condFactor(cs,g.ctx)?p:0),0);
+        const score=g.total+(a?arkScore(a,g.ctx):0)+(['ice','crit'].includes(pro)?Math.min(rate,100-num('critBase')):0);
         if(score>best){best=score;G=g;ark=a;}
       }
     }
@@ -429,6 +453,15 @@
     const noDmg = sk => isDef(sk) || sk[0] === 'Fast Vitality' || !addsDamage(sk[8], mode) || otherElement(sk[8]);
     const front = [], defFront = [];
     const r = opts.race;
+    const proc=pursuit(ark,ctx), procCrit=proc==='crit'||proc==='ice';
+    const sumTag=k=>gearTags.reduce((v,t)=>v+(t[0]===k?t[2]:0),0);
+    const cast0=Math.min(80,num('castBase',80)+Math.max(0,-sumTag('cast')));
+    const types=r?[r,...Object.keys(RACE_GROUP).filter(g=>RACE_GROUP[g].includes(r))]:[];
+    const targetNames=types.flatMap(x=>mode==='MAG'?[x+' Geyser']:[x+' Slayer',x+' Buster']);
+    const sourceText=[traits,...[w1,w2,armor,...accs].filter(Boolean).map(i=>i[10]),ark?.[2]].join(' ').toLowerCase();
+    const covered=!!r&&(!!opts.antiReady||targetNames.some(n=>innate.includes(n)||sourceText.includes(n.toLowerCase()))||
+      (len&&!!opts.elemWeak));
+    const amplifier=n=>/^(Magic Snipe|Anti- ?Type (Boost|Breakthrough.*))$/i.test(n);
     if (r) {
       const grp = Object.keys(RACE_GROUP).filter(g => RACE_GROUP[g].includes(r));
       if (mode === 'MAG') front.push(...firstOf([r + ' Geyser', ...grp.map(g => g + ' Geyser')]), ...allOf(['Magic Snipe']));
@@ -478,13 +511,17 @@
     // DP de mochila 0/1: el estado combina SC usados y máscara de espacios gratuitos.
     // Cada transición parte de la fila anterior. Los pesos son preferencias, no DPS.
     const fss = [], slots = opts.fss === false ? [] : [7,12,20];
-    const sustain = caster && ctx.long && !ctx.external;
+    const sustain = caster && (ctx.long||seconds>90) && !ctx.external;
     const pool = new Set(cand);
     const extraNames = ['Magic Aura','Mad Mage','Staff Boost','Staff High Boost','Robe Boost','Robe Boost +','Robe High Boost +','Advanced Aim: Vitals','Critical Up','Critical Up II','Giant Purge','Giant Purge II','Giant Purge III','Spell Linkage','Reinforce','INT Plus'];
     if (mode==='MAG') allOf(extraNames).forEach(i=>pool.add(i));
     if (caster && !ctx.external && (ctx.long || ctx.waves)) allOf(['MP Up MAX','MP Up III','Goddess Kiss',"Archangel's Blessing",'Pose of Honor','Ale of Honor']).forEach(i=>pool.add(i));
     if (ctx.waves && !caster) allOf(['Pose of Glory']).forEach(i=>pool.add(i));
     if (ctx.breaker && !caster) allOf(['Breaker','Breaker II']).forEach(i=>pool.add(i));
+    if(DPS&&r) allOf(['Anti- Type Boost',...(mode==='MAG'?['Magic Snipe']:[]),...targetNames]).forEach(i=>pool.add(i));
+    if(proc) allOf(['Extra Attack Boost',...(procCrit?['Critical Up','Critical Up II','Critical Up III','Ardor','Auto Critical']:[])]).forEach(i=>pool.add(i));
+    if(caster) allOf(['High Level Magic Chant',...(sustain?['MP Up','MP Up II','MP Up IV','Arcane Up','Arcane Up II','Arcane Up III','Arcane Up IV']:[])]).forEach(i=>pool.add(i));
+    const castGain=i=>Number(/Casting speed \+(\d+)% for all magic/i.exec(db.skills[i][8])?.[1]||0);
     function merit(i) {
       const [n,c,k,groups,,el,,,d='']=db.skills[i];
       if (!teach.has(i)||ban.has(i)||!has(n)||check(i)||c<=0||U.bm.includes(n)) return 0;
@@ -495,19 +532,33 @@
       if (!ctx.broken && /during break|in break|in faint/i.test(d)) return 0;
       if (!ctx.adds && /when defeating|upon defeating|defeat an enemy/i.test(d)) return 0;
       if (!ctx.waves && /battle end|wave end/i.test(d)) return 0;
+      if (targetNames.includes(n)) return covered?0:68*(1-.75*capped);
+      if (/ (Geyser|Slayer|Buster)$/.test(n)&&!forced.includes(i)&&!/^Demon Slayers/.test(n)) return 0;
+      if (amplifier(n)) return r&&DPS&&(mode==='MAG'||n!=='Magic Snipe')?25*(1-.8*capped):0;
+      if (/^Extra Attack Boost/.test(n)) return proc?22:0;
+      if (/^(Critical Up|Ardor$|Auto Critical$)/.test(n)){
+        if(!canCrit||num('critBase')+sumTag('crit')>=100)return 0;
+        if(procCrit)return (n==='Ardor'&&ctx.long?8:15)+c*(1+capped);
+      }
+      if(castGain(i))return caster&&(!len||seconds>num('buffTime',3600)||!num('buffTime',3600))?Math.min(80-cast0,castGain(i))*1.4:0;
       if (n==='Magic Aura' && ctx.noAura) return 0;
       if (n==='Goddess Kiss') return sustain && !ctx.auto ? 75 : 0;
       if (/^(Archangel's Blessing|Ale of Honor|Pose of Honor)$/.test(n)) return caster && !ctx.external && (n==='Pose of Honor'?ctx.adds:ctx.waves) ? (n==='Ale of Honor'?9:36) : 0;
-      if (/^MP Up/.test(n)) return sustain ? c*4 : 0;
+      if (/^MP Up/.test(n)) return sustain ? 3+Number(/MP \+(\d+)/.exec(d)?.[1]||c)*1.6 : 0;
+      if (mode==='MAG'&&sustain&&/^Arcane Up/.test(n))return 9+c*3;
       if (n==='Pose of Glory') return ctx.adds && /^(PHYS|HYB|BREAK)$/.test(mode)?30:0;
       if (ctx.breaker && /break (?:power|value)|^Breaker/i.test(n+' '+d) && !caster) return 65;
       if (ctx.farm && db.meta.farm.includes(i) && (!caster || !/SCT|movement/i.test(d))) return 32;
       if (soloDmg && /^(Fast Speed|Skald|Backfire|Moonlight|Fast Recast|High Level Magic Chant)/.test(n)) return 0;
       if (mode==='MAG') {
         if (otherElement(d)||/physical attack and Special|movement speed|SCT|when near death|close to death/i.test(d)) return 0;
-        if (n==='Magic Aura') return ctx.noAura ? 0 : sustain ? (ctx.auto?0:24) : 64;
+        if (n==='Magic Aura') {
+          const demand=num('mpCost',9999)*Math.ceil(seconds/(num('interval',600)||6));
+          const supply=(U.st?.[1]||0)*(1+num('regenPct')*seconds/1000)+num('regenFlat',9999)*seconds/10;
+          return (1-capped)*(sustain?(ctx.auto||demand*1.5>supply?0:24):64);
+        }
         if (n==='Magic Snipe' && !r) return 0;
-        if (/^Critical Up|Aim: Vitals/.test(n) && !/magic.*critical/i.test(trTxt) && !U.bd.some(s=>/Magic Critical/.test(s))) return 0;
+        if (/^Critical Up|Aim: Vitals/.test(n) && !canCrit) return 0;
         if (soloDmg && !(k==='P' && (/^(Magic Up|Arcane Up|INT Plus|Critical Up|Advanced Aim: Vitals|Aim: Vitals|Giant Purge|Staff (?:High |Mega )?Boost|Robe (?:High )?Boost|Spell Linkage|Mad Mage|Reinforce|Magic Snipe|No-Attribute Attack Raise)/i.test(n) || /(?:magic(?:al)? (?:attack )?(?:damage|power)|attack magic (?:damage|power)|^INT|^no-attributes? attack damage) \+/i.test(d) || (r && front.includes(i) && /Geyser/.test(n))))) return 0;
       } else if (soloDmg && noDmg(db.skills[i]) && !front.includes(i) && !/Thaumaturgy/.test(n)) return 0;
       let w=4+Math.min(30,Math.max(1,val(db.skills[i])*c)) + (front.includes(i)?13:0);
@@ -517,6 +568,12 @@
       if (ctx.speed && /battle start|at the start of battle/i.test(d)) w+=14;
       if (!soloDmg && isDef(db.skills[i])) w+=ctx.solo?22:6;
       if (!DPS) w+=Math.max(0,25-cand.indexOf(i));
+      if(DPS&&capped){
+        if(/damage cap|damage limit/i.test(d))w*=1+2*capped;
+        else if(/damage \+|^Magic Up|^Attack Up/i.test(n+' '+d))w*=1-.85*capped;
+        if(/restore.*SCT|recover.*SCT/i.test(d)&&mode!=='MAG')w+=18*capped;
+      }
+      if(mode==='SUPPORT'&&/all allies/i.test(d))w+=ctx.long?16:8;
       return w;
     }
     const candidates=[...pool].map(i=>[i,merit(i)]).filter(x=>x[1]>0)
@@ -549,9 +606,15 @@
     const baseP=[...chosenP], baseS=[...chosenS];
     for(;;){
       const path=solve(candidates), conflicts=new Set();
+      let anti=covered, casting=cast0;
+      const provider=path.find(x=>targetNames.includes(db.skills[x.i][0]));
       for (const {i,slot} of path) {
+        const name=db.skills[i][0];
+        if((targetNames.includes(name)&&anti)||(amplifier(name)&&!covered&&!provider)||(castGain(i)&&casting>=80)){conflicts.add(i);continue;}
         if(check(i)){conflicts.add(i);continue;}
         add(i);
+        if(targetNames.includes(name))anti=true;
+        casting+=castGain(i);
         if(slot>=0){
           const [n,sc,,,,,,,d]=db.skills[i];total-=sc;
           fss.push({i,max:slots[slot],n,sc,arks:teach.get(i).slice(0,2),d});
@@ -648,7 +711,20 @@
     if (opts.race) play.push(`Contra ${opts.race}: lleva su killer si tus arcas lo enseñan; las técnicas pegan más contra esa raza.`);
     const partyOut = { S: [], P: [] };
     for (const i of chosen) { const [n, sc, k, groups, scope, , , , d] = db.skills[i]; for (const g of groups) { if (k === 'M' && scope >= 2) partyOut.S.push([g, scope]); if (k === 'P' && /all allies/i.test(d)) partyOut.P.push(g); } }
-    return { ctx, stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), fss, subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
+    const selected=chosen.map(i=>db.skills[i][0]);
+    const crit=Math.min(100,Math.max(0,num('critBase')+sumTag('crit')+chosen.reduce((t,i)=>t+Number(/^Critical hit rate \+(\d+)%/i.exec(db.skills[i][8])?.[1]||0),0)));
+    const speed=Math.min(80,cast0+chosen.reduce((t,i)=>t+castGain(i),0));
+    const cost=Math.ceil(num('mpCost',9999)*([...innate,...selected].includes('Magic Aura')?1.5:1));
+    const maxMP=fin6[1], tick=Math.floor(maxMP*num('regenPct')/100+num('regenFlat',9999));
+    let mp=maxMP,casts=0,attempts=0,next=10;
+    if(cost&&mode==='MAG')for(let sec=0;sec<seconds;sec+=Math.max(1,num('interval',600)||6)){
+      while(next<=sec){mp=Math.min(maxMP,mp+tick);next+=10;}
+      attempts++;if(mp>=cost){mp-=cost;casts++;}
+    }
+    const duration=num('buffTime',3600)*(ark?.[0]==='Vell=de=Org'&&opts.extendOK?1.5:1);
+    const analysis={effective:hit&&ceiling?Math.min(hit,ceiling):0,seconds,proc,crit,canCrit,speed,covered,anti:covered||selected.some(n=>targetNames.includes(n)),len,duration,casts,attempts,cost,tick,
+      extra:proc&&num('procPct',1000)?+(num('procPct',1000)*(proc==='earth'?1:crit/100)*(proc==='ice'?1-num('iceRes')/100:1)*(selected.includes('Extra Attack Boost')?1.1:1)).toFixed(2):null};
+    return { analysis, ctx, stats, power, play, notes, partyOut, chosenIdx: chosen.slice(), fss, subs, why, want, dropped: dropped.filter(n => !chosen.some(i => db.skills[i][0] === n)).slice(0, 12), soloDmg, unit: U, mode, dmg, els, ark, w1, w2, armor: armorIt, accs, crest, rows, total, limit, cut, skip: dedupe(skip).slice(0, 10), insight: insHas, warn };
   }
   // ---------- 3 versiones parecidas: cambia el arca y alguna pieza ----------
   function versions(db, unitName, mode, own, opts) {
@@ -674,7 +750,10 @@
     squads.forEach((sq, si) => sq.forEach(m => { const U = db.unitBy.get(m.unit); if (!U) return; const k = U.c || U.n; if (seen.has(k) && seen.get(k).sq !== si) out.warn.push(`${seen.get(k).n} y ${U.n} son variantes de ${k}: no pueden ir en escuadrones distintos.`); else if (seen.has(k)) out.warn.push(`${seen.get(k).n} y ${U.n} son el mismo personaje (${k}).`); else seen.set(k, { n: U.n, sq: si }); }));
     for (const sq of squads) {
       const members = sq.filter(m => db.unitBy.get(m.unit));
-      const runOnce = extra => { const party = { S: [], P: [] }; return members.map((m, k) => { const opts = { ...common, ...m.opts, lock: { ...(m.opts && m.opts.lock || {}), skills: [...((m.opts && m.opts.lock && m.opts.lock.skills) || []), ...((extra[k]) || [])] }, party }; const r = build(db, m.unit, m.mode, own, opts); party.S.push(...r.partyOut.S); party.P.push(...r.partyOut.P); return r; }); };
+      const runOnce = extra => { const party = { S: [], P: [] }; const result=[];
+        // Resolve party-wide buffs first while preserving display and lock indices.
+        const priority=m=>m.mode==='SUPPORT'?2:m.mode==='HEAL'?1:0;
+        members.map((m,k)=>({m,k})).sort((a,b)=>priority(b.m)-priority(a.m)).forEach(({m,k})=>{ const opts = { ...common, ...m.opts, lock: { ...(m.opts && m.opts.lock || {}), skills: [...((m.opts && m.opts.lock && m.opts.lock.skills) || []), ...((extra[k]) || [])] }, party }; const r = build(db, m.unit, m.mode, own, opts); party.S.push(...r.partyOut.S); party.P.push(...r.partyOut.P); result[k]=r; }); return result; };
       let res = runOnce({});
       // habilidades de grupo: si 2 o más pegan con el mismo elemento (o van al especial), las llevan juntos
       const extra = {}, notes = [];
